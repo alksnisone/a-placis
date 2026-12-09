@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="lv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="A-PLACIS">
+<meta name="format-detection" content="telephone=no">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<meta name="theme-color" content="#130d26">
+<title>A-PLACIS: lietotu auto tirgotāja spēle</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="hud"><div class="hud-in">
+  <div class="hud-row">
+    <div class="logo">A-<b>PLACIS</b></div>
+    <button class="chip lvl" onclick="popLevel(this)"><div class="v" id="hLvl">1. līm.</div><div class="mini-bar"><i id="hXp"></i></div></button>
+    <button class="chip" onclick="popMoney(this)"><div class="v num" id="hMoney">€0</div><div class="l">nauda</div></button>
+    <button class="chip" onclick="popEnergy(this)"><div class="v num" id="hEnergy">⚡</div><div class="mini-bar ebar"><i id="hEbar"></i></div></button>
+    <button class="chip" onclick="popKeys(this)"><div class="v num" id="hKeys">🔑 0</div><div class="l">atslēgas</div></button>
+    <button class="chip" onclick="setTab('biz')"><div class="v" id="hRate">★ –</div><div class="l">vērtējums · placis</div></button>
+    <div class="worth">Tavs bizness ir vērts <b id="hWorth2"></b></div>
+    <div class="spacer"></div>
+    <button class="iconbtn" id="sndBtn" title="Skaņa">🔊</button>
+  </div>
+  <div class="hbars" id="hBars"></div>
+  <div class="ticker"><span id="hClock"></span><span class="hint" id="hHint"></span><span>Bizness <b id="hWorth" style="color:var(--acc2)"></b></span></div>
+</div></div>
+
+<main id="view"></main>
+<div id="mentor"></div>
+<nav class="nav"><div class="sidelogo">A-<b>PLACIS</b><span id="sideLot"></span></div><div class="nav-in" id="nav"></div><div class="sidefoot"><button onclick="openGuide()">🧭 Ceļvedis</button><div class="row" style="gap:6px"><button class="iconbtn" onclick="document.getElementById('sndBtn').click()" id="sndBtn2">🔊</button><button class="iconbtn" id="musBtn" onclick="musicToggle()">🎶</button></div><button class="iconbtn bugbtn" onclick="bugDialog()" title="Ziņot par kļūdu">🐞</button></div></nav>
+<aside id="side"></aside>
+<button class="sidebtn" onclick="toggleSide()" title="Telefons">📱</button>
+<div class="toasts" id="toasts"></div>
+<div id="sheetRoot"></div>
+
+<script src="game.js"></script>
+</body>
+</html>

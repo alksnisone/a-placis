@@ -1,0 +1,21 @@
+rules_version = '2';
+// A-PLACIS: katrs spēlētājs var lasīt un rakstīt tikai savu saglabājumu.
+// Publiskā profila (tops, karte) var lasīt visi, bet mainīt tikai īpašnieks.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // kļūdu ziņojumi: var tikai iesūtīt, nevar lasīt citu ziņojumus
+    match /bugs/{id} {
+      allow create: if request.auth != null && request.resource.data.uid == request.auth.uid && request.resource.data.tx is string && request.resource.data.tx.size() <= 1500;
+    }
+    match /saves/{uid} {
+      allow read, write: if request.auth != null && request.auth.uid == uid;
+    }
+    match /players/{uid} {
+      allow read: if true;
+      allow write: if request.auth != null && request.auth.uid == uid
+                   && request.resource.data.name is string
+                   && request.resource.data.name.size() <= 20
+                   && request.resource.data.lot.size() <= 20;
+    }
+  }
+}
