@@ -2231,7 +2231,8 @@ function vBiz(){
     ${BUYERS.map(b=>S.notes.includes(b.type)?`<div class="stat"><span>${b.av} <b>${b.type}</b> · ${b.note}</span><span class="eye">👁️ ${Math.round(b.eye*100)}%</span></div>`:`<div class="stat"><span>❔ ??? vēl nav satikts</span></div>`).join("")}</div>
   <div class="panel"><h3>📓 Žurnāls</h3><div class="log">${S.log.slice(0,25).map(l=>`<div class="${l.c}"><span class="sub2">${l.d}. d.</span> ${l.t}</div>`).join("")}</div></div>
   <div style="text-align:center"><button class="btn ghost sm" onclick="askLotName()">🪧 Pārdēvēt placi</button>${FB.on?`<button class="btn ghost sm" onclick="logout()">🚪 Iziet (${esc(FB.user&&FB.user.email||"")})</button>`:""}<button class="btn ghost sm" onclick="S.tut=0;S.mentorHidden=false;render()">🎓 Atkārtot pamācību</button>
-    <button class="btn ghost sm" onclick="dialog('Sākt no jauna?','Viss progress pazudīs.',[{l:'Jā, sākt',c:'warn',f:()=>{newGame();S.tab='home'}},{l:'Nē'}])">↺ Sākt no jauna</button></div>`;
+    <button class="btn ghost sm" onclick="dialog('Sākt no jauna?','Viss progress pazudīs.',[{l:'Jā, sākt',c:'warn',f:()=>{newGame();S.tab='home'}},{l:'Nē'}])">↺ Sākt no jauna</button></div>
+  <div class="copy">© ${new Date().getFullYear()} sa-mp.lv · SCOT. Visas tiesības aizsargātas.</div>`;
 }
 
 /* ---------------- AUTO KARTĪTE ---------------- */

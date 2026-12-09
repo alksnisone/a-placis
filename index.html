@@ -12,6 +12,8 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/png" href="icon-192.png">
 <meta name="theme-color" content="#130d26">
+<meta name="author" content="SCOT, sa-mp.lv">
+<meta name="copyright" content="© sa-mp.lv · SCOT">
 <title>A-PLACIS: lietotu auto tirgotāja spēle</title>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Russo+One&family=Nunito:wght@400;600;800;900&display=swap');
@@ -716,6 +718,10 @@ button.vcar{cursor:pointer}@media(hover:hover){button.vcar:hover{background:rgba
 .ondot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--mint);margin-right:5px;box-shadow:0 0 6px var(--mint);vertical-align:1px}
 .chatfab .on{position:absolute;bottom:-4px;left:50%;transform:translateX(-50%);background:var(--mint);color:#06301e;font-size:9.5px;font-weight:900;padding:0 5px;border-radius:8px;line-height:14px;border:2px solid var(--bg1)}
 @media(max-width:520px){.vlegend .lc{width:80px}.vlegend .btn{display:none}}
+/* autortiesības */
+.copy{text-align:center;font-size:11.5px;color:var(--dim);margin:14px 0 6px;letter-spacing:.2px}
+.copy.side{text-align:left;margin:4px 0 0;font-size:11px}
+.onb-in::after{content:"© sa-mp.lv · SCOT";display:block;text-align:center;font-size:11.5px;color:var(--dim);margin-top:16px}
 
 </style>
 </head>
@@ -739,7 +745,7 @@ button.vcar{cursor:pointer}@media(hover:hover){button.vcar:hover{background:rgba
 
 <main id="view"></main>
 <div id="mentor"></div>
-<nav class="nav"><div class="sidelogo">A-<b>PLACIS</b><span id="sideLot"></span></div><div class="nav-in" id="nav"></div><div class="sidefoot"><button onclick="openGuide()">🧭 Ceļvedis</button><div class="row" style="gap:6px"><button class="iconbtn" onclick="document.getElementById('sndBtn').click()" id="sndBtn2">🔊</button><button class="iconbtn" id="musBtn" onclick="musicToggle()">🎶</button></div><button class="iconbtn bugbtn" onclick="bugDialog()" title="Ziņot par kļūdu">🐞</button></div></nav>
+<nav class="nav"><div class="sidelogo">A-<b>PLACIS</b><span id="sideLot"></span></div><div class="nav-in" id="nav"></div><div class="sidefoot"><button onclick="openGuide()">🧭 Ceļvedis</button><div class="row" style="gap:6px"><button class="iconbtn" onclick="document.getElementById('sndBtn').click()" id="sndBtn2">🔊</button><button class="iconbtn" id="musBtn" onclick="musicToggle()">🎶</button></div><button class="iconbtn bugbtn" onclick="bugDialog()" title="Ziņot par kļūdu">🐞</button><div class="copy side">© sa-mp.lv · SCOT</div></div></nav>
 <aside id="side"></aside>
 <button class="sidebtn" onclick="toggleSide()" title="Telefons">📱</button>
 <div class="toasts" id="toasts"></div>
@@ -2979,7 +2985,8 @@ function vBiz(){
     ${BUYERS.map(b=>S.notes.includes(b.type)?`<div class="stat"><span>${b.av} <b>${b.type}</b> · ${b.note}</span><span class="eye">👁️ ${Math.round(b.eye*100)}%</span></div>`:`<div class="stat"><span>❔ ??? vēl nav satikts</span></div>`).join("")}</div>
   <div class="panel"><h3>📓 Žurnāls</h3><div class="log">${S.log.slice(0,25).map(l=>`<div class="${l.c}"><span class="sub2">${l.d}. d.</span> ${l.t}</div>`).join("")}</div></div>
   <div style="text-align:center"><button class="btn ghost sm" onclick="askLotName()">🪧 Pārdēvēt placi</button>${FB.on?`<button class="btn ghost sm" onclick="logout()">🚪 Iziet (${esc(FB.user&&FB.user.email||"")})</button>`:""}<button class="btn ghost sm" onclick="S.tut=0;S.mentorHidden=false;render()">🎓 Atkārtot pamācību</button>
-    <button class="btn ghost sm" onclick="dialog('Sākt no jauna?','Viss progress pazudīs.',[{l:'Jā, sākt',c:'warn',f:()=>{newGame();S.tab='home'}},{l:'Nē'}])">↺ Sākt no jauna</button></div>`;
+    <button class="btn ghost sm" onclick="dialog('Sākt no jauna?','Viss progress pazudīs.',[{l:'Jā, sākt',c:'warn',f:()=>{newGame();S.tab='home'}},{l:'Nē'}])">↺ Sākt no jauna</button></div>
+  <div class="copy">© ${new Date().getFullYear()} sa-mp.lv · SCOT. Visas tiesības aizsargātas.</div>`;
 }
 
 /* ---------------- AUTO KARTĪTE ---------------- */
