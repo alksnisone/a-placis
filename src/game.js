@@ -1591,7 +1591,19 @@ function pine(x,y,s,col,dark){const[bx,by]=P(x,y,0);const w=U*.95*s,h=U*1.25*s;
 function house(x,y,w,d,h,wall,rc,nf,seed){const win=nf>.35&&seed%3!==0?"#ffd36b":"#9fb6c9";let s=box(x,y,0,w,d,h,wall);
   for(let i=0;i<Math.floor(w/1.3);i++)s+=qY(x+.4+i*1.3,x+.4+i*1.3+.6,y+d+.001,h*.4,h*.75,win);
   for(let i=0;i<Math.floor(d/1.4);i++)s+=qX(x+w+.001,y+.4+i*1.4,y+.4+i*1.4+.6,h*.4,h*.75,win);
-  return s+roof(x,y,h,w,d,1.1,rc,wall)+box(x+w*.3,y+d*.25,h,.4,.4,1,"#7a3b2c")}
+  return s+roof(x,y,h,w,d,1.1,rc,wall)+box(x+w*.3,y+d*.25,h,.4,.4,1,"#7a3b2c")+smoke(x+w*.3+.2,y+d*.25+.2,h+1,seed)}
+/* skursteÅ†a dÅ«mi: pelÄ“ki mÄkonÄ«Åi, kas kÄpj un izplÅ«st */
+function smoke(x,y,z,seed=0){const[a,b]=P(x,y,z),d=5+(seed%3);let s="";
+  for(let i=0;i<4;i++){const bg=(-(i*d/4)-(seed%5)*.7).toFixed(1);
+    s+=`<circle cx="${a}" cy="${b}" r="3" fill="#e9e6ef" opacity="0"><animate attributeName="cy" values="${b};${b-46}" dur="${d}s" begin="${bg}s" repeatCount="indefinite"/><animate attributeName="cx" values="${a};${a+8};${a+20}" dur="${d}s" begin="${bg}s" repeatCount="indefinite"/><animate attributeName="r" values="3;7;12" dur="${d}s" begin="${bg}s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;.55;.3;0" dur="${d}s" begin="${bg}s" repeatCount="indefinite"/></circle>`}
+  return `<g pointer-events="none">${s}</g>`}
+/* karodziÅ†u virtene starp diviem stabiem (x,y,z punkti), ÅÅ«pojas vÄ“jÄ */
+function bunting(p0,p1,n,cols,sway){const[a0,b0]=P(...p0),[a1,b1]=P(...p1),sag=14+n*.6,mx=(a0+a1)/2,my=(b0+b1)/2+sag;
+  const q=t=>{const u=1-t;return[u*u*a0+2*u*t*mx+t*t*a1,u*u*b0+2*u*t*my+t*t*b1]};let fl="";
+  for(let i=1;i<n;i++){const[x,y]=q(i/n),[x2,y2]=q((i+.5)/n);const dx=(x2-x)*.7,dy=(y2-y)*.7;
+    fl+=`<path d="M${x.toFixed(1)},${y.toFixed(1)} l${dx.toFixed(1)},${dy.toFixed(1)} l${(-dx/2).toFixed(1)},${(9-dy/2).toFixed(1)} Z" fill="${cols[i%cols.length]}" stroke="rgba(0,0,0,.25)" stroke-width=".5"/>`}
+  return `<g pointer-events="none"><g>${sway?`<animateTransform attributeName="transform" type="skewX" values="0;2.5;0;-1.5;0" dur="${sway}s" repeatCount="indefinite"/>`:""}<path d="M${a0},${b0} Q${mx},${my} ${a1},${b1}" stroke="#3a3346" stroke-width="1" fill="none"/>${fl}</g></g>`}
+function flagPole(x,y,h){return box(x,y,0,.1,.1,h,"#55505f")+box(x-.03,y-.03,h,.16,.16,.08,"#ffc83d")}
 function streetLamp(x,y,nf,g){const[a,b]=P(x+.06,y+.06,3.1);
   if(nf>.3)g.push(`<ellipse cx="${a}" cy="${b+68}" rx="54" ry="22" fill="url(#lampG)" opacity="${nf.toFixed(2)}"/><circle cx="${a}" cy="${b+3}" r="4" fill="#fff6c8" opacity="${nf.toFixed(2)}"/>`);
   return box(x,y,0,.12,.12,3.1,"#3c3a48")+box(x-.1,y-.1,3.05,.32,.32,.12,"#2c2a36")}
@@ -1719,7 +1731,7 @@ function sceneSvg(){
   // ēkas pēc vietas
   if(S.tier===0){
     add(4.6,box(.6,.6,0,4.2,3.2,2.2,"#ead7b0")+qY(1.0,1.8,3.801,.9,1.7,nf>.35?"#ffd36b":"#9cc7e8")+qY(3.4,4.2,3.801,.9,1.7,nf>.35?"#ffd36b":"#9cc7e8")+qY(2.2,2.9,3.801,0,1.5,"#6b4326")+qX(4.801,1.3,2.2,.9,1.7,nf>.35?"#ffd36b":"#9cc7e8")+
-      roof(.6,.6,2.2,4.2,3.2,1.5,"#b4482f","#ead7b0")+box(1.3,1.2,3.0,.45,.45,1.2,"#8a3a2a"));
+      roof(.6,.6,2.2,4.2,3.2,1.5,"#b4482f","#ead7b0")+box(1.3,1.2,3.0,.45,.45,1.2,"#8a3a2a")+smoke(1.52,1.42,4.2,2));
     add(8.5,box(6.2,.7,0,3,2.4,1.7,"#9a7a55")+qY(6.6,8.8,3.101,0,1.35,"#5a4632")+[0,1,2,3,4].map(i=>qY(6.6,8.8,3.102,.2+i*.25,.23+i*.25,"#4a3828")).join("")+box(6,.5,1.7,3.4,2.8,.14,"#6d6a72"));
     add(9,[0,1,2].map(i=>{const[a,b]=P(10.5,1.3,.08+i*.22);return`<ellipse cx="${a}" cy="${b+3}" rx="10" ry="6" fill="#1d1c24"/><ellipse cx="${a}" cy="${b}" rx="10" ry="6" fill="#2c2b35"/><ellipse cx="${a}" cy="${b}" rx="4.5" ry="2.6" fill="#55536a"/>`}).join(""));
   } else if(S.tier===1){
@@ -1733,6 +1745,10 @@ function sceneSvg(){
   // izkārtne pie iebrauktuves (tikai pirmajās vietās)
   add(H+8.5,box(4.35,H-.5,0,.12,.12,1.9,"#4a3a2a")+box(6.05,H-.5,0,.12,.12,1.9,"#4a3a2a")+box(4.2,H-.52,1.05,2.1,.1,.85,"#ffd36b",{left:"#ffd36b",top:"#e8b730"})+
     qY(4.26,6.24,H-.419,1.09,1.86,"none",'stroke="#3a2400" stroke-width="1.2"')+faceText(5.25,H-.418,1.43,esc(lotName().toUpperCase()),Math.min(12,96/Math.max(6,lotName().length)),"#3a2400")+faceText(5.25,H-.418,1.16,"lietoti auto · pērk · pārdod",5.5,"#6b4a10"));
+  // karodziÅ†u virtene gar plaÄ¨a priekÅu un sÄnu (tirgus noskaÅ†a)
+  if(S.tier<9){const BC=["#ff7a45","#ffc83d","#3ddc97","#6fc3ff","#ff5470","#fff"],ph=2.6,sw=S.wx?.cur==="rain"||S.wx?.cur==="snow"?2.2:4.5;
+    add(W+H+3.2,flagPole(W-.5,H-.45,ph)+flagPole(9.6,H-.45,ph)+bunting([6.3,H-.5,1.95],[9.65,H-.4,ph],7,BC,sw)+bunting([9.65,H-.4,ph],[W-.45,H-.4,ph],14,BC,sw+.7));
+    add(W+3.5,flagPole(W-.45,3.4,ph)+bunting([W-.4,3.45,ph],[W-.4,H-.45,ph],13,BC,sw+1.3))}
   // koki
   const backStart=S.tier>=5||S.tier===1?13.6:S.tier>=3?12.4:10.9;
   for(let x=backStart,i=0;x<W-.3;x+=1.15,i++)add(x+.1,pine(x,.25+(i%2)*.25,.9+(i%3)*.12,SEA.tree));
@@ -1759,6 +1775,8 @@ function sceneSvg(){
   // stāvvietas un auto
   const n=slotsMax();let slots="",ui="";
   for(let i=0;i<n;i++){const[x,y]=slotPos(i,n);const c=S.owned[i];
+    {const[oa,ob]=P(x+1.2+(i%3)*.4,y+.9,.007);slots+=`<ellipse cx="${oa.toFixed(1)}" cy="${ob.toFixed(1)}" rx="${9+(i%2)*4}" ry="${4+(i%2)*2}" fill="#1c1a22" opacity=".15"/><ellipse cx="${(oa+5).toFixed(1)}" cy="${(ob+3).toFixed(1)}" rx="4" ry="2" fill="#1c1a22" opacity=".12"/>`;
+      if(S.wx?.cur==="rain"){const[pa,pb]=P(x+2.9,y+1.6,.008);slots+=`<ellipse cx="${pa.toFixed(1)}" cy="${pb.toFixed(1)}" rx="16" ry="6" fill="#9fc0e0" opacity=".45"/><ellipse cx="${(pa-3).toFixed(1)}" cy="${(pb-1).toFixed(1)}" rx="8" ry="2" fill="#fff" opacity=".35"/>${true?`<ellipse cx="${pa.toFixed(1)}" cy="${pb.toFixed(1)}" rx="2" ry="1" fill="none" stroke="#fff" stroke-width=".7" opacity="0"><animate attributeName="rx" values="2;12" dur="1.3s" begin="-${(i*.4).toFixed(1)}s" repeatCount="indefinite"/><animate attributeName="ry" values="1;4.5" dur="1.3s" begin="-${(i*.4).toFixed(1)}s" repeatCount="indefinite"/><animate attributeName="opacity" values=".8;0" dur="1.3s" begin="-${(i*.4).toFixed(1)}s" repeatCount="indefinite"/></ellipse>`:""}`}}
     slots+=qZ(x-.2,y-.25,x+3.6,y+1.85,.006,"none",`stroke="rgba(255,255,255,.55)" stroke-width="1.5" stroke-dasharray="${c?"0":"5 4"}"`);
     const[lx,ly]=P(x+1.7,y+.8,1.7);
     if(c&&!c.arrive){add(x+y+2.4,`<g class="car3d" onclick="openCar('${c.id}')">${isoCar(c,x,y)}</g>`);
@@ -1806,7 +1824,10 @@ function sceneSvg(){
   const dels=S.owned.filter(c=>c.arrive&&c.arrive>t);
   dels.forEach((c,i)=>{trf+=deliverySvg(c,t,(c.tow?4.2:5.9)-i*6.5,Y2+.08)});
   [[0,Y2+.08,false,19],[1,Y2+1.6,true,24]].forEach(([i,yy,rev,du])=>{if((pol||dels.length)&&!rev)return;const c=TRAFFIC[(Math.floor(t/(du*1000))+i)%TRAFFIC.length],ph=((t/1000)%du).toFixed(1);
-    trf+=`<g pointer-events="none"><animateTransform attributeName="transform" type="translate" from="${rev?DX:0} ${rev?DY:0}" to="${rev?0:DX} ${rev?0:DY}" dur="${du}s" begin="-${ph}s" repeatCount="indefinite"/>${isoCar(c,-16,yy,{rev})}</g>`});
+    const mv=`<animateTransform attributeName="transform" type="translate" from="${rev?DX:0} ${rev?DY:0}" to="${rev?0:DX} ${rev?0:DY}" dur="${du}s" begin="-${ph}s" repeatCount="indefinite"/>`;
+    trf+=`<g pointer-events="none">${mv}${isoCar(c,-16,yy,{rev})}</g>`;
+    if(nf>.35){const Lc=L0(c),fx=rev?-16:-16+Lc,dir=rev?-1:1,o=(nf*.55).toFixed(2);
+      glow.push(`<g pointer-events="none" opacity="${o}">${mv}${poly([P(fx,yy+.2,.3),P(fx+dir*3.2,yy-.25,0),P(fx+dir*3.2,yy+1.85,0),P(fx,yy+1.35,.3)],"url(#beamG)")}${(()=>{const bx=rev?-16+Lc:-16,[ra,rb]=P(bx,yy+.3,.4),[rc,rd]=P(bx,yy+1.25,.4);return`<circle cx="${ra}" cy="${rb}" r="3" fill="#ff3a3a"/><circle cx="${rc}" cy="${rd}" r="3" fill="#ff3a3a"/>`})()}</g>`)}});
   if(pol){trf+=isoCar(POLICE_CAR,5.4,Y2+.08,{police:true,light:true,rev:true});const[pa,pb]=P(7,H+.6,0);
     trf+=`<text x="${pa}" y="${pb}" font-size="18" text-anchor="middle">👮</text>`;const[ga,gb]=P(7,Y2+.8,0);
     glow.push(`<ellipse cx="${ga}" cy="${gb}" rx="70" ry="30" fill="#2f6bff" opacity=".0"><animate attributeName="fill" values="#2f6bff;#ff3048;#2f6bff" dur=".7s" repeatCount="indefinite"/><animate attributeName="opacity" values=".35;.15;.35" dur=".35s" repeatCount="indefinite"/></ellipse>`)}
@@ -1818,15 +1839,18 @@ function sceneSvg(){
         :`<text x="${x0.toFixed(0)}" y="0" font-size="10">🍂<animate attributeName="y" from="${vb[1]-10}" to="${vb[1]+vb[3]+10}" dur="${d.toFixed(1)}s" begin="-${ph}s" repeatCount="indefinite"/></text>`}}
   if(WXC==="rain"||WXC==="fog"||WXC==="cloud"||WXC==="snow")wx=`<rect x="${vb[0]}" y="${vb[1]}" width="${vb[2]}" height="${vb[3]}" fill="${WXC==="fog"?"#dfe6ee":"#5b6a80"}" opacity="${WXC==="fog"?.35:WXC==="cloud"?.08:.16}" pointer-events="none"/>`+wx;
   const lights=nf>.35?`<g opacity="${nf}">${S.tier===0?(()=>{const[a,b]=P(2.6,3.9,1.3);return`<ellipse cx="${a}" cy="${b+30}" rx="60" ry="22" fill="#ffd36b" opacity=".12"/>`})():""}</g>`:"";
+  let birds="";if(nf<.4&&WXC!=="rain"&&WXC!=="snow"){for(let k=0;k<2;k++){const du=38+k*14,ph=((t/1000+k*17)%du).toFixed(1),y0=vb[1]+40+k*38;
+    birds+=`<g pointer-events="none" opacity=".75"><animateTransform attributeName="transform" type="translate" from="${vb[0]-60} ${y0}" to="${vb[0]+vb[2]+60} ${y0-30}" dur="${du}s" begin="-${ph}s" repeatCount="indefinite"/>${[[0,0],[-14,6],[-12,-7],[-26,10]].slice(0,3+k).map(([bx,by],i)=>`<path d="M${bx-5},${by} Q${bx-2.5},${by-4} ${bx},${by} Q${bx+2.5},${by-4} ${bx+5},${by}" stroke="#2b2150" stroke-width="1.4" fill="none"><animate attributeName="d" values="M${bx-5},${by} Q${bx-2.5},${by-4} ${bx},${by} Q${bx+2.5},${by-4} ${bx+5},${by};M${bx-5},${by-1} Q${bx-2.5},${by+2} ${bx},${by} Q${bx+2.5},${by+2} ${bx+5},${by-1};M${bx-5},${by} Q${bx-2.5},${by-4} ${bx},${by} Q${bx+2.5},${by-4} ${bx+5},${by}" dur="${(.5+i*.07).toFixed(2)}s" repeatCount="indefinite"/></path>`).join("")}</g>`}}
   const zz=S.zoom||1,zvb=[vb[0]+vb[2]*(1-1/zz)/2,vb[1]+vb[3]*(1-1/zz)*.62,vb[2]/zz,vb[3]/zz];
   return `<svg viewBox="${zvb.map(v=>v.toFixed(1)).join(" ")}" role="img" aria-label="Tavs placis">
     <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${sk.t}"/><stop offset="1" stop-color="${sk.b}"/></linearGradient>
+      <linearGradient id="beamG" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff3c0" stop-opacity=".85"/><stop offset="1" stop-color="#fff3c0" stop-opacity="0"/></linearGradient>
       <radialGradient id="lampG"><stop offset="0" stop-color="#ffe7a0" stop-opacity=".6"/><stop offset="1" stop-color="#ffe7a0" stop-opacity="0"/></radialGradient></defs>
     <rect x="${vb[0]}" y="${vb[1]}" width="${vb[2]}" height="${vb[3]}" fill="url(#sky)"/>${stars}${orb}
     <g opacity=".35">${[0,1,2].map(i=>`<ellipse cx="${vb[0]+120+i*210+((t/900)%vb[2])*(i%2?1:-1)*.2}" cy="${vb[1]+60+i*25}" rx="${50+i*10}" ry="12" fill="#fff"/>`).join("")}</g>
     ${ground}${slots}${items.map(i=>i.s).join("")}${trf}
     <rect x="${vb[0]}" y="${vb[1]}" width="${vb[2]}" height="${vb[3]}" fill="#0b0a2a" opacity="${(nf*.42).toFixed(2)}" pointer-events="none"/>
-    ${glow.join("")}${lights}<g pointer-events="none">${wx}</g>${ui}
+    ${glow.join("")}${lights}${birds}<g pointer-events="none">${wx}</g>${ui}
   </svg>`;
 }
 
@@ -1872,21 +1896,28 @@ function sideGeom(s){
   w.push(`M${L0[0].toFixed(1)},${bot} L${L0[1].toFixed(1)},${top} L${b1.toFixed(1)},${top} L${b0.toFixed(1)},${bot} Z`);
   return {p,w,door:B,belt,wy,wr,wb,a1,top};
 }
-function wheel(x,y,r){let sp="";for(let i=0;i<5;i++){const a=i*72*Math.PI/180;sp+=`<line x1="${x}" y1="${y}" x2="${(x+Math.cos(a)*r*.55).toFixed(1)}" y2="${(y+Math.sin(a)*r*.55).toFixed(1)}" stroke="#8d8aa0" stroke-width="2.4"/>`}
-  return `<circle cx="${x}" cy="${y}" r="${r}" fill="#1b1a22"/><circle cx="${x}" cy="${y}" r="${r*.6}" fill="#c9c6d6"/>${sp}<circle cx="${x}" cy="${y}" r="${r*.18}" fill="#55536a"/>`}
+function wheel(x,y,r){let sp="";for(let i=0;i<5;i++){const a=(i*72-90)*Math.PI/180,b=a+.32,c=a-.32,ri=r*.2,ro=r*.56;
+    sp+=`<path d="M${(x+Math.cos(c)*ri).toFixed(1)},${(y+Math.sin(c)*ri).toFixed(1)} L${(x+Math.cos(a-.14)*ro).toFixed(1)},${(y+Math.sin(a-.14)*ro).toFixed(1)} L${(x+Math.cos(a+.14)*ro).toFixed(1)},${(y+Math.sin(a+.14)*ro).toFixed(1)} L${(x+Math.cos(b)*ri).toFixed(1)},${(y+Math.sin(b)*ri).toFixed(1)} Z" fill="#e4e2ee"/>`}
+  return `<circle cx="${x}" cy="${y}" r="${r}" fill="#17161d"/><circle cx="${x}" cy="${y}" r="${r-1.2}" fill="none" stroke="#2c2b36" stroke-width="1.4"/><path d="M${x-r*.72},${y-r*.62} A${r*.95},${r*.95} 0 0 1 ${x+r*.2},${y-r*.93}" stroke="rgba(255,255,255,.18)" stroke-width="1.3" fill="none"/>`+
+    `<circle cx="${x}" cy="${y}" r="${r*.64}" fill="#7d7a8e"/><circle cx="${x}" cy="${y}" r="${r*.58}" fill="#3a3946"/>${sp}<circle cx="${x}" cy="${y}" r="${r*.22}" fill="#cfccdc" stroke="#55536a" stroke-width=".8"/><circle cx="${x-r*.05}" cy="${y-r*.06}" r="${r*.08}" fill="#fff" opacity=".7"/>`}
 function carSvg(c,w=220){
   const s=shapeOf(c),G=sideGeom(s),g=++gid,col=c.color,known=k=>c.faults.some(f=>f.key===k&&f.known&&!f.fix);
   const dirtO=clamp((70-c.clean)/90,0,.6),{x1,x2,belt,wy,wr,wb,hood,dk}=s;
-  const chromeC="#dfe3ea",trim=s.chrome?chromeC:"#2a2833";
+  const chromeC="#dfe3ea",trim=s.chrome?chromeC:"#2a2833",OF=y=>clamp((y-s.roof)/(wy-s.roof),0,1).toFixed(3),HZ=belt+(wy-belt)*.5,R=wr+3;
   return `<svg width="${w}" height="${(w*100/240).toFixed(1)}" viewBox="0 0 240 100" style="display:block;margin:0 auto;overflow:visible">
-  <defs><linearGradient id="b${g}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${shade(col,.35)}"/><stop offset=".45" stop-color="${col}"/><stop offset="1" stop-color="${shade(col,-.35)}"/></linearGradient>
+  <defs><linearGradient id="b${g}" gradientUnits="userSpaceOnUse" x1="0" y1="${s.roof}" x2="0" y2="${wy}"><stop offset="0" stop-color="${shade(col,.42)}"/><stop offset="${OF(belt-1)}" stop-color="${shade(col,.18)}"/><stop offset="${OF(belt+1)}" stop-color="${shade(col,.5)}"/><stop offset="${OF(belt+5)}" stop-color="${col}"/><stop offset="${OF(HZ-.5)}" stop-color="${shade(col,.08)}"/><stop offset="${OF(HZ+.5)}" stop-color="${shade(col,-.2)}"/><stop offset="1" stop-color="${shade(col,-.42)}"/></linearGradient>
+    <radialGradient id="h${g}"><stop offset="0" stop-color="#fffbe6"/><stop offset=".6" stop-color="#ffe9a0"/><stop offset="1" stop-color="#e0b850"/></radialGradient>
+    <clipPath id="g${g}">${G.w.map(p=>`<path d="${p}"/>`).join("")}</clipPath>
     <linearGradient id="w${g}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#bfe6ff"/><stop offset=".55" stop-color="#5b88b8"/><stop offset="1" stop-color="#2a3d63"/></linearGradient>
     <linearGradient id="d${g}" x1="0" y1="0" x2="0" y2="1"><stop offset=".45" stop-color="#6b4a2a" stop-opacity="0"/><stop offset="1" stop-color="#5a3c1f" stop-opacity="${dirtO}"/></linearGradient>
     <clipPath id="k${g}"><path d="${G.p}"/></clipPath></defs>
   <ellipse cx="${(x1+x2)/2}" cy="${wy+wr-1}" rx="${(x2-x1)/2}" ry="5" fill="rgba(0,0,0,.35)"/>
   ${s.spare?`<circle cx="${x1-3}" cy="${(dk+wy)/2-2}" r="13" fill="#1b1a22"/><circle cx="${x1-3}" cy="${(dk+wy)/2-2}" r="9" fill="${shade(col,-.2)}"/>`:""}
+  ${wb.map(x=>`<path d="M${x-R},${wy+1} A${R},${R} 0 0 1 ${x+R},${wy+1} Z" fill="#0d0c12"/>`).join("")}
   <path d="${G.p}" fill="url(#b${g})" stroke="${shade(col,-.55)}" stroke-width="1.5"/>
   <g clip-path="url(#k${g})">
+    <path d="M0,${HZ} Q120,${HZ-3} 240,${HZ}" stroke="rgba(255,255,255,.22)" stroke-width="1" fill="none"/>
+    <ellipse cx="${(x1+x2)/2-20}" cy="${belt+7}" rx="46" ry="3" fill="#fff" opacity=".16"/>
     <rect x="0" y="${belt+16}" width="240" height="${wy-belt}" fill="rgba(0,0,0,.18)"/>
     <line x1="0" y1="${belt}" x2="240" y2="${belt}" stroke="${shade(col,.5)}" stroke-width="1.2" opacity=".7"/>
     <line x1="${G.door}" y1="${G.top-2}" x2="${G.door}" y2="${wy-2}" stroke="${shade(col,-.5)}" stroke-width="1.2"/>
@@ -1899,17 +1930,18 @@ function carSvg(c,w=220){
     <rect x="0" y="0" width="240" height="100" fill="url(#d${g})"/>
   </g>
   ${G.w.map(p=>`<path d="${p}" fill="url(#w${g})" stroke="${shade(col,-.6)}" stroke-width="1.2"/>`).join("")}
+  <g clip-path="url(#g${g})" opacity=".5"><path d="M${G.a1+10},${G.top-2} l14,0 l-22,${belt-G.top+4} l-14,0 Z" fill="#fff" opacity=".45"/><path d="M${G.a1+32},${G.top-2} l5,0 l-22,${belt-G.top+4} l-5,0 Z" fill="#fff" opacity=".35"/><path d="M${G.door+6},${G.top-2} l18,0 l-22,${belt-G.top+4} l-18,0 Z" fill="#fff" opacity=".3"/><rect x="0" y="${belt-5}" width="240" height="6" fill="#1d2a44" opacity=".55"/></g>
   ${s.kink?`<path d="M${G.door-30},${G.top} l6,0 l-2,6" stroke="${shade(col,-.6)}" stroke-width="1.2" fill="none"/>`:""}
   ${known("glass")?`<path d="M${s.ws-24},${belt-14} l6,5 l-3,4 l7,5" stroke="#fff" stroke-width="1" fill="none"/>`:""}
   <path d="M${G.a1+4},${G.top+3} l14,0" stroke="rgba(255,255,255,.55)" stroke-width="2" stroke-linecap="round"/>
   ${s.rails?`<path d="M${s.rx1+4},${s.roof-2.5} L${s.rx2-14},${s.roof-2.5}" stroke="#2a2833" stroke-width="2.6" stroke-linecap="round"/>`:""}
   ${s.spoiler?`<path d="M${x1-2},${dk-1} l18,0" stroke="${shade(col,-.4)}" stroke-width="3" stroke-linecap="round"/>`:""}
   ${s.grille?`<rect x="${x2-4}" y="${hood+9}" width="5" height="10" fill="#cfd3da"/>`:""}
-  <rect x="${x2-(s.boxy?11:10)}" y="${hood+(s.boxy?7:5)}" width="${s.boxy?10:9}" height="${s.boxy?7:6}" rx="${s.round?3:s.boxy?1:2}" fill="#fff4c2"/>
-  <rect x="${x1-.5}" y="${dk+3}" width="${s.tall?4:5}" height="${s.tall?Math.max(14,belt-dk+6):8}" rx="1.5" fill="#e23a3a"/>
+  <rect x="${x2-(s.boxy?11:10)}" y="${hood+(s.boxy?7:5)}" width="${s.boxy?10:9}" height="${s.boxy?7:6}" rx="${s.round?3:s.boxy?1:2}" fill="url(#h${g})" stroke="${shade(col,-.5)}" stroke-width=".6"/>
+  <rect x="${x1-.5}" y="${dk+3}" width="${s.tall?4:5}" height="${s.tall?Math.max(14,belt-dk+6):8}" rx="1.5" fill="#e23a3a" stroke="#7a1010" stroke-width=".5"/><rect x="${x1+.5}" y="${dk+4}" width="1.6" height="${s.tall?Math.max(10,belt-dk+2):4}" rx=".8" fill="#ffb3b3" opacity=".8"/>
   <rect x="${x2-14}" y="${wy-12}" width="15" height="${s.chrome?4:5}" rx="2" fill="${trim}"/><rect x="${x1-1}" y="${wy-12}" width="15" height="${s.chrome?4:5}" rx="2" fill="${trim}"/>
   ${known("mirror")?"":`<path d="M${s.ws-12},${belt-4} l7,-3 l2,4 Z" fill="${shade(col,-.3)}"/>`}
-  ${wheel(wb[0],wy,wr)}${wheel(wb[1],wy,wr)}
+  ${wb.map(x=>`<ellipse cx="${x}" cy="${wy+wr-1}" rx="${wr+4}" ry="2.6" fill="rgba(0,0,0,.45)"/>`).join("")}${wheel(wb[0],wy,wr)}${wheel(wb[1],wy,wr)}
   ${known("smoke")?`<g fill="#b9b4d6" opacity=".55"><circle cx="${x1-8}" cy="${wy-2}" r="5"/><circle cx="${x1-18}" cy="${wy-8}" r="7"/><circle cx="${x1-29}" cy="${wy-14}" r="8"/></g>`:""}
   </svg>`;
 }

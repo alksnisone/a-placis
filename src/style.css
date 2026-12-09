@@ -547,3 +547,14 @@ body:has(#auth) .sheet-bg{z-index:85}
 body:has(#auth) .instbar{bottom:calc(14px + env(safe-area-inset-bottom))}
 @media(min-width:1200px){.instbar{right:440px;left:260px}}
 .oalist{margin-top:10px;display:grid;gap:4px;text-align:left}.oalist div{display:flex;justify-content:space-between;padding:5px 10px;border-radius:9px;background:rgba(0,0,0,.2);font-size:13px}.oalist div.me{background:rgba(111,195,255,.18)}
+
+/* Auto kartīšu „foto studija”: prožektors, grīda ar horizonta līniju, auto atspulgs */
+.stage{overflow:hidden;isolation:isolate}
+.stage:before{content:"";position:absolute;left:0;right:0;bottom:0;height:34%;z-index:-1;background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(0,0,0,.18));border-top:1px solid rgba(255,255,255,.12)}
+.stage:after{content:"";position:absolute;left:50%;top:-30%;width:70%;height:120%;transform:translateX(-50%);z-index:-1;background:radial-gradient(50% 50% at 50% 50%,rgba(255,236,190,.16),transparent 70%);pointer-events:none}
+.stage>svg,.hero>svg{position:relative;filter:drop-shadow(0 6px 6px rgba(0,0,0,.25))}
+.car:hover .stage>svg{animation:carBob .9s ease-in-out infinite alternate}
+@keyframes carBob{to{transform:translateY(-2px)}}
+.hero:after{content:"";position:absolute;left:15%;right:15%;top:-40%;height:120%;background:radial-gradient(50% 50% at 50% 50%,rgba(255,236,190,.14),transparent 70%);pointer-events:none}
+.ribbon{box-shadow:0 2px 6px rgba(0,0,0,.35);background-image:repeating-linear-gradient(90deg,transparent 0 6px,rgba(255,255,255,.12) 6px 7px)}
+@media (prefers-reduced-motion:reduce){.car:hover .stage>svg{animation:none}}
