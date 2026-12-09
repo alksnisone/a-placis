@@ -17,5 +17,15 @@ service cloud.firestore {
                    && request.resource.data.name.size() <= 20
                    && request.resource.data.lot.size() <= 20;
     }
+    // čats: lasa ielogojušies spēlētāji; raksta tikai savā vārdā, īsas ziņas, servera laiks; labot/dzēst nevar
+    match /chat/{id} {
+      allow read: if request.auth != null;
+      allow create: if request.auth != null
+                    && request.resource.data.keys().hasOnly(['uid','nm','tx','t'])
+                    && request.resource.data.uid == request.auth.uid
+                    && request.resource.data.nm is string && request.resource.data.nm.size() <= 40
+                    && request.resource.data.tx is string && request.resource.data.tx.size() > 0 && request.resource.data.tx.size() <= 200
+                    && request.resource.data.t == request.time;
+    }
   }
 }

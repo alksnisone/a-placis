@@ -617,3 +617,65 @@ body:has(#auth) .instbar{bottom:calc(14px + env(safe-area-inset-bottom))}
 .pmin{flex:1;min-width:0;max-width:180px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:rgba(0,0,0,.25);color:var(--text);font-weight:800;font-size:15px}
 .pmin.sm{max-width:110px;padding:6px 9px;font-size:13px}
 .pminc{border:1px solid rgba(61,220,151,.35);border-radius:14px;padding:9px 11px;margin-top:7px;background:rgba(61,220,151,.06)}
+/* ===== Spēlētāju profils, apciemojums, čats ===== */
+.rank.click{cursor:pointer;transition:background .15s}
+@media(hover:hover){.rank.click:hover{background:rgba(255,255,255,.09)}}
+.pprof{max-width:520px;padding-top:14px}
+.pp-hero{display:flex;gap:12px;align-items:center;padding:14px;border-radius:18px;margin-bottom:12px;background:linear-gradient(135deg,var(--pc),color-mix(in srgb,var(--pc) 45%,#1d1639));box-shadow:inset 0 -3px 0 rgba(0,0,0,.25)}
+.pp-hero .av,.vban .av{width:52px;height:52px;flex:none;border-radius:15px;display:grid;place-items:center;font-family:var(--display);font-size:24px;background:rgba(0,0,0,.25);color:#fff}
+.pp-hero h2{color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.25);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pp-sub{font-size:12.5px;font-weight:800;color:rgba(255,255,255,.82)}
+.pp-x{width:34px;height:34px;flex:none;align-self:flex-start;border-radius:11px;background:rgba(0,0,0,.25);color:#fff;font-weight:900}
+.pp-sec{background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-top:10px}
+.pp-sec h4{margin:0 0 6px;font-size:13px;color:var(--acc2)}
+.pp-hl{margin:0;padding-left:18px;font-size:14px}.pp-hl li{margin:2px 0}
+.pp-ach{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:6px}
+.pp-ach>div{border-radius:11px;padding:6px 3px;text-align:center;background:rgba(255,255,255,.04);opacity:.45}
+.pp-ach>div.on{opacity:1;background:rgba(255,179,71,.14);border:1px solid rgba(255,179,71,.45)}
+.pp-ach span{font-size:22px;display:block}.pp-ach small{display:block;font-size:10px;line-height:1.15;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pp-coll{display:flex;flex-wrap:wrap;gap:5px}.pp-coll span{background:rgba(255,179,71,.12);border:1px solid rgba(255,179,71,.3);border-radius:9px;padding:3px 8px;font-size:12.5px;font-weight:800}
+.pp-btns{display:flex;flex-direction:column;gap:8px;margin-top:14px;position:sticky;bottom:-1px;padding:10px 0 2px;background:linear-gradient(180deg,transparent,#1d1639 35%)}
+.pp-vis{display:flex;gap:8px;align-items:center;padding:6px 4px;border-radius:10px;cursor:pointer}.pp-vis b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(hover:hover){.pp-vis:hover{background:rgba(255,255,255,.06)}}
+.vhead{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px;border-radius:20px;margin-bottom:12px;background:linear-gradient(135deg,var(--pc),color-mix(in srgb,var(--pc) 40%,#1d1639))}
+.vhead .btn.ghost{color:#fff;background:rgba(0,0,0,.2)}
+.vban{display:flex;gap:12px;align-items:center;flex:1;min-width:200px}
+.vban h2{margin:0;font-family:var(--display);font-weight:400;font-size:24px;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.25);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vcars{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.vcar{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 6px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid var(--line);text-align:center;color:inherit;font:inherit}
+button.vcar{cursor:pointer}@media(hover:hover){button.vcar:hover{background:rgba(255,255,255,.08)}}
+.vcar svg{width:100%;height:auto;max-width:170px}.vcar b{font-size:13px;line-height:1.2}.vcar span{font-size:12px;color:var(--muted)}.vcar em{font-style:normal;color:var(--acc2);font-weight:900}
+.vcollp{background:linear-gradient(180deg,#2c2140,#1c1530);border-color:rgba(255,179,71,.35)}.vcollp h3{color:var(--acc2)}
+.vmarks{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px;margin-top:10px}
+.vmark{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:11px 12px;border-radius:14px;background:var(--card2);border:1px solid var(--line);color:inherit;font:inherit;cursor:pointer}
+.vmark b{font-size:15px}.vmark span{font-size:12px;color:var(--muted)}
+.vmark.on{background:linear-gradient(180deg,#5af0ad,var(--mint));color:#06301e}.vmark.on span{color:#06301e}
+.vmark:disabled:not(.on){opacity:.45;cursor:default}
+/* čats: maza poga stūrī, atveras kā panelis (telefonā kā apakšējā lapa) */
+.chatfab{position:fixed;right:12px;bottom:calc(72px + env(safe-area-inset-bottom));z-index:19;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-size:21px;
+  background:rgba(43,33,80,.92);border:1px solid rgba(255,255,255,.18);box-shadow:0 6px 18px rgba(0,0,0,.4);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);opacity:.88;transition:opacity .15s,transform .15s}
+.chatfab:active{transform:scale(.94)}@media(hover:hover){.chatfab:hover{opacity:1}}
+.chatfab .dot{position:absolute;top:-3px;right:-3px;background:var(--bad);color:#fff;font-size:10.5px;font-weight:900;min-width:19px;height:19px;border-radius:10px;display:grid;place-items:center;padding:0 4px;border:2px solid var(--bg1)}
+.chatbox{position:fixed;z-index:25;display:flex;flex-direction:column;background:linear-gradient(180deg,#2b2150,#1d1639);border:1px solid rgba(255,255,255,.14);box-shadow:0 12px 40px rgba(0,0,0,.55);overflow:hidden;
+  left:0;right:0;bottom:0;height:min(62dvh,480px);border-radius:20px 20px 0 0;padding-bottom:env(safe-area-inset-bottom);animation:fade .15s}
+.chhead{display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid var(--line)}
+.chhead span{flex:1;font-size:11.5px;color:var(--muted)}
+.chhead button{width:32px;height:32px;border-radius:10px;background:rgba(255,255,255,.07);font-weight:900;color:var(--text)}
+.chlist{flex:1;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:8px 10px;display:flex;flex-direction:column;gap:6px}
+.chm{max-width:85%;align-self:flex-start;background:rgba(255,255,255,.06);border-radius:4px 14px 14px 14px;padding:6px 10px}
+.chm.me{align-self:flex-end;background:rgba(255,122,69,.18);border-radius:14px 4px 14px 14px}
+.chmh{display:flex;gap:8px;align-items:baseline;font-size:11.5px}.chmh a{font-weight:900;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.chmh i{font-style:normal;color:var(--dim);margin-left:auto;flex:none}
+.chtx{font-size:14px;word-wrap:break-word;overflow-wrap:anywhere}
+.chempty{margin:auto;text-align:center;color:var(--muted);font-size:13px;padding:20px}
+.chform{display:flex;gap:6px;padding:8px;border-top:1px solid var(--line)}
+.chform input{flex:1;min-width:0;font:inherit;font-size:16px;color:var(--text);background:rgba(0,0,0,.25);border:1px solid var(--line);border-radius:12px;padding:9px 12px;outline:none}
+.chform input:focus{border-color:var(--acc)}
+@media(min-width:760px){
+  .chatfab{bottom:84px;right:18px}
+  .chatbox{left:auto;right:18px;bottom:84px;width:340px;height:min(460px,70vh);border-radius:20px;padding-bottom:0}
+}
+@media(min-width:1200px){
+  .chatfab{right:438px;bottom:18px}
+  .chatbox{right:438px;bottom:74px}
+  body.sidehide .chatfab{right:18px}body.sidehide .chatbox{right:18px}
+}

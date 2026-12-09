@@ -1549,9 +1549,9 @@ function newDay(){myMorning();S.keys=(S.keys||0)+1;if(!SILENT)setTimeout(()=>toa
 function topList(){
   const el=clamp((now()-S.weekStart)/(DAY_MS*7),0,1);
   const live=typeof onlineRivals==="function"?onlineRivals():null;
-  const arr=live||S.rivals.map(r=>({n:r.n,a:r.a,c:r.c,lvl:r.lvl,p:Math.round(r.rate*el*(1+S.level*.3)*(.85+.3*((r.seed%7)/7))),fun:FUN[r.fun](r.seed)+" · "+FUN[r.fun2](r.seed*3)}));
+  const arr=live||S.rivals.map((r,i)=>({id:"b"+i,n:r.n,a:r.a,c:r.c,lvl:r.lvl,p:Math.round(r.rate*el*(1+S.level*.3)*(.85+.3*((r.seed%7)/7))),fun:FUN[r.fun](r.seed)+" · "+FUN[r.fun2](r.seed*3)}));
   const myFun=[S.stats.trash?`savāca ${S.stats.trash} atkritumus`:"vēl tikai sāk",S.stats.repairs?`salaboja ${S.stats.repairs} vainas`:`izdzēra ${S.stats.energy} ⚡`].join(" · ");
-  arr.push({n:"Tu · "+lotName(),a:"🙂",c:"#ff7a45",lvl:S.level,p:Math.round(S.week.profit),fun:myFun,me:true});
+  arr.push({id:"me",n:"Tu · "+lotName(),a:"🙂",c:"#ff7a45",lvl:S.level,p:Math.round(S.week.profit),fun:myFun,me:true});
   return arr.sort((a,b)=>b.p-a.p);
 }
 
@@ -2020,8 +2020,8 @@ function render(){
   document.getElementById("nav").innerHTML=navs.map(([k,ic,l,b,cl])=>`<button class="${S.tab===k?"on":""} ${cl||""}" onclick="setTab('${k}')"><span class="ic">${ic}</span>${l}${b&&b!=="0/3"?`<span class="dot">${b}</span>`:""}</button>`).join("");
   document.body.classList.toggle("sidehide",!!S.sideHide);const wide=isWide()&&!S.sideHide,sd=document.getElementById("side");if(wide&&S.tab==="phone")S.tab="home";
   if(sd)sd.innerHTML=wide?vPhone():"";const sl=document.getElementById("sideLot");if(sl)sl.textContent=lotName();
-  document.getElementById("view").innerHTML=({home:vHome,market:vMarket,phone:vPhone,goals:vGoals,top:vTop,biz:vBiz,shed:vShed,shop:vShop}[S.tab]||vHome)();
-  renderMentor();updTimers();save();
+  document.getElementById("view").innerHTML=({home:vHome,market:vMarket,phone:vPhone,goals:vGoals,top:vTop,visit:vVisit,biz:vBiz,shed:vShed,shop:vShop}[S.tab]||vHome)();
+  renderMentor();updTimers();save();try{chatPaint()}catch(e){}
 
 }
 function renderMentor(){
@@ -2184,12 +2184,12 @@ function vTop(){
   const place=`<div class="myplace"><div>Tava vieta: <b>${mi+1}.</b> <span class="sub2">no ${list.length}</span></div>
     ${tgt?`<div class="mp-goal">🎯 Līdz ${mi>2?"3.":mi+". "} vietai vēl <b>${eur(Math.max(1,tgt.p-me.p+1))}</b> nedēļas peļņas</div><div class="pb big"><i style="width:${tgt.p>0?clamp(me.p/tgt.p*100,2,100):2}%"></i></div>`:`<div class="mp-goal">👑 Tu esi pirmais! Noturi vietu līdz nedēļas beigām.</div>`}</div>`;
   const tiles=[["pārdoti auto",S.stats.sold],["peļņa kopā",eur(S.stats.profit||0)],["labākais darījums",eur(S.stats.best||0)],["šonedēļ",eur(S.week.profit)],["Google",rt===null?"–":rt.toFixed(1)+"★"],["līmenis",S.level]];
-  const rows=list.map((r,i)=>`<div class="rank ${r.me?"me":""}"><div class="pl">${["🥇","🥈","🥉"][i]||i+1}</div><div class="av" style="background:${r.c}">${r.a}</div>
-    <div style="min-width:0;flex:1"><div class="nm">${esc(r.n)} <span class="lvchip">${r.lvl}. līm.</span></div><div class="fun">${r.fun}</div></div><div class="pr ${r.p>=0?"pos":"neg"}">${eur(r.p)}${PRZ[i]?`<small>balva ${eur(PRZ[i])}</small>`:""}</div></div>`).join("");
-  return `<h2 class="t">Tops</h2><p class="lead">Šīs nedēļas peļņa. Nedēļa beigsies pēc ${cd(S.weekStart+DAY_MS*7)}.</p>
+  const rows=list.map((r,i)=>`<div class="rank ${r.me?"me":""} click" onclick="openPlayer('${r.id}')"><div class="pl">${["🥇","🥈","🥉"][i]||i+1}</div><div class="av" style="background:${r.c}">${r.a}</div>
+    <div style="min-width:0;flex:1"><div class="nm">${isFav(r.id)?"⭐ ":""}${esc(r.n)} <span class="lvchip">${r.lvl}. līm.</span></div><div class="fun">${r.fun}</div></div><div class="pr ${r.p>=0?"pos":"neg"}">${eur(r.p)}${PRZ[i]?`<small>balva ${eur(PRZ[i])}</small>`:""}</div></div>`).join("");
+  return `<h2 class="t">Tops</h2><p class="lead">Šīs nedēļas peļņa. Nedēļa beigsies pēc ${cd(S.weekStart+DAY_MS*7)}. Pieskaries placim, lai to apskatītu.</p>
   <div class="two toptwo"><div class="panel">${place}${rows}</div>
   <div><div class="panel"><h3>📊 Mana statistika</h3><div class="stiles">${tiles.map(([l,v])=>`<div><b>${v}</b><span>${l}</span></div>`).join("")}</div></div>
-    <div class="panel"><div class="row between"><h3>🗺️ Karte · ${esc(S.city||"")}</h3><button class="btn ghost sm" onclick="askLotName()">✏️ ${esc(lotName())}</button></div>${mapSvg(list)}<div class="sub2" style="margin-top:6px">Tavs placis ir oranžā adata. Pārējie ir konkurenti.</div></div></div></div>`;
+    <div class="panel"><div class="row between"><h3>🗺️ Karte · ${esc(S.city||"")}</h3><button class="btn ghost sm" onclick="askLotName()">✏️ ${esc(lotName())}</button></div>${mapSvg(list)}<div class="sub2" style="margin-top:6px">Tavs placis ir oranžā adata. Pārējie ir konkurenti.</div></div>${visInHtml()}</div></div>`;
 }
 function vBiz(){
   const T=TIERS[S.tier],rt=rating();
@@ -2422,7 +2422,7 @@ function oaHtml(c){const top=oaTop(),me=top&&top.uid===FB.user.uid,list=[...OA.b
     ${list.length?`<div class="oalist">${list.map((b,i)=>`<div class="${b.uid===FB.user.uid?"me":""}"><span>${i===0?"👑":"·"} ${esc(b.nm)}</span><b>${eur(b.amt)}</b></div>`).join("")}</div>`:""}
     <div class="sub2" style="margin-top:6px">Šo auto redz un sola visi A-PLACIS spēlētāji. Uzvar augstākā likme beigu brīdī. Jauna izsole ik pēc 15 min.</div></div></div>`}
 function publicProfile(){const rt=rating();return{name:S.player||"",lot:S.lotName||"",city:S.city||"",level:S.level,week:Math.round(S.week.profit),profit:Math.round(S.stats.profit),
-  sold:S.stats.sold,rating:rt===null?0:Math.round(rt*10)/10,tier:S.tier,t:Date.now(),ob:S.ob&&S.ob.s>=oaSlot(Date.now())-1?S.ob:null,...pmPub()}}
+  sold:S.stats.sold,rating:rt===null?0:Math.round(rt*10)/10,tier:S.tier,t:Date.now(),ob:S.ob&&S.ob.s>=oaSlot(Date.now())-1?S.ob:null,...pmPub(),...socialPub()}}
 /* ===== Spēlētāju tirgus: auto, ko pārdod citi spēlētāji =====
    Katrs raksta tikai savā publiskajā profilā (players/{uid}), tāpēc Firestore noteikumi nav jāmaina:
    pm = mani sludinājumi, pmR = manas atbildes pircējiem, pt = mani piedāvājumi pārdevējiem ({pārdevēja uid: {...}}). */
@@ -2535,10 +2535,10 @@ function vPlayerMarket(){
    ${PMK.list.length?`<div class="grid">${PMK.list.map(c=>carCard(c,false)).join("")}</div>`:`<div class="empty"><div class="e">📭</div>${PMK.at?"Pašlaik neviens spēlētājs neko nepārdod. Esi pirmais!":"Ielādē…"}</div>`}`}
 function cloudPush(force){if(!FB.user||!S||!S.player)return Promise.resolve();if(!force&&!FB.dirty)return Promise.resolve();FB.dirty=false;FB.lastPush=Date.now();
   const uid=FB.user.uid;return Promise.all([FB.db.collection("saves").doc(uid).set({state:JSON.stringify(S),t:Date.now()}),FB.db.collection("players").doc(uid).set(publicProfile())]).catch(()=>{FB.dirty=true})}
-function pullPlayers(){if(!FB.on)return;FB.db.collection("players").orderBy("week","desc").limit(30).get().then(q=>{FB.players=[];q.forEach(d=>{if(!FB.user||d.id!==FB.user.uid)FB.players.push(d.data())});if(S&&S.tab==="top"&&!document.querySelector(".sheet-bg"))render()}).catch(()=>{})}
+function pullPlayers(){if(!FB.on)return;FB.db.collection("players").orderBy("week","desc").limit(30).get().then(q=>{FB.players=[];q.forEach(d=>{if(!FB.user||d.id!==FB.user.uid)FB.players.push({...d.data(),uid:d.id})});visPull();if(S&&S.tab==="top"&&!document.querySelector(".sheet-bg"))render()}).catch(()=>{})}
 function onlineRivals(){if(!FB.players||!FB.players.length)return null;
   const col=s=>{let h=0;for(const ch of s)h=(h*31+ch.charCodeAt(0))%360;return`hsl(${h},60%,55%)`};
-  return FB.players.map(p=>({n:p.lot||p.name,a:(p.name||"?")[0].toUpperCase(),c:col(p.name||"x"),lvl:p.level||1,p:p.week||0,fun:`${esc(p.name||"")} · ${esc(p.city||"")} · ★ ${p.rating||"–"} · pārdoti ${p.sold||0}`}))}
+  return FB.players.map(p=>({id:p.uid,n:p.lot||p.name,a:(p.name||"?")[0].toUpperCase(),c:col(p.name||"x"),lvl:p.level||1,p:p.week||0,fun:`${esc(p.name||"")} · ${esc(p.city||"")} · ★ ${p.rating||"–"} · pārdoti ${p.sold||0}`}))}
 async function onlineBoot(){
   renderAuth();AUTHV.busy=true;renderAuth();
   try{for(const m of ["app","auth","firestore"])await loadScript(`https://www.gstatic.com/firebasejs/${FB_VER}/firebase-${m}-compat.js`)}
@@ -2551,12 +2551,159 @@ async function onlineBoot(){
     if(cloud&&cloud.v===3){S=cloud;fixState();catchUp()}
     else{newGame();if(u.displayName)ONB.nick=u.displayName.split(" ")[0]}
     const el=document.getElementById("auth");if(el)el.remove();
-    FB.dirty=true;startLoop();pullPlayers();
+    FB.dirty=true;startLoop();pullPlayers();chatStart();
     setInterval(()=>{if(FB.dirty&&Date.now()-FB.lastPush>15000)cloudPush()},5000);
     setInterval(pullPlayers,60000);
     document.addEventListener("visibilitychange",()=>{if(document.hidden)cloudPush(true)});
   });
 }
+
+/* ===== Citu spēlētāju plači: profils, apciemojums, zīmes =====
+   Profils atveras no Topa. Online spēlētāju dati nāk no publiskā profila (players/{uid}),
+   konkurentu (botu) dati tiek ģenerēti no to sēklas, lai katru reizi būtu tie paši. */
+const MARKS=[{k:"wave",ic:"👋",n:"Pamāt",d:"bez maksas · redzēs, ka tu biji"},{k:"coffee",ic:"☕",n:"Atstāt kafiju",d:"tev −3 ⚡ · viņam +10 ⚡",e:3},{k:"tip",ic:"📣",n:"Ieteikt draugiem",d:"bez maksas · viņam +15 XP"}];
+const srng=s=>{s=(Math.abs(Math.round(s))%233280)||7;return()=>{s=(s*9301+49297)%233280;return s/233280}};
+const plCol=s=>{let h=0;for(const ch of String(s||"x"))h=(h*31+ch.charCodeAt(0))%360;return`hsl(${h},60%,55%)`};
+const todayKey=()=>new Date().toDateString();
+const PCACHE={};
+function visSnap(c){return{make:c.make,model:c.model,body:c.body,year:c.year,color:c.color,clean:Math.round(c.clean||80)}}
+function visPub(){const t=Date.now();S.visOut=S.visOut||{};for(const k of Object.keys(S.visOut))if(t-S.visOut[k].at>3*864e5)delete S.visOut[k];return S.visOut}
+function socialPub(){return{best:Math.round(S.stats.best||0),rp:S.stats.repairs||0,hon:S.stats.honest||0,tr:S.stats.trash||0,auc:S.stats.auctions||0,
+  ach:(S.ach||[]).slice(0,30),builds:(S.builds||[]).slice(0,24),coll:(S.coll||[]).slice(0,12).map(x=>visSnap(x.car)),
+  cars:S.owned.filter(c=>c.listed&&!c.arrive).slice(0,16).map(c=>({...visSnap(c),price:Math.round(c.price||0)})),vis:visPub()}}
+function hlOf(p){return[p.sold?`pārdeva ${p.sold} auto`:"",p.rp?`salaboja ${p.rp} vainas`:"",p.hon?`godīgi pārdeva ${p.hon} auto`:"",p.auc?`uzvarēja ${p.auc} izsolēs`:"",p.tr?`savāca ${p.tr} atkritumus`:""].filter(Boolean)}
+function botProfile(i){const r=S.rivals&&S.rivals[i];if(!r)return null;const R=srng(r.seed*7+i*131),pk=a=>a[Math.floor(R()*a.length)];
+  const tier=clamp(Math.floor(r.lvl/3),0,4),slots=TIERS[tier].slots,row=topList().find(x=>x.id==="b"+i)||{p:0};
+  const pool=MODELS.filter(m=>m.lvl<=r.lvl+1);
+  const mk=m=>({make:m.make,model:m.model,body:m.body,year:m.yr[0]+Math.floor(R()*(m.yr[1]-m.yr[0]+1)),color:pk(COLORS),clean:Math.round(70+R()*30)});
+  const cars=Array.from({length:1+Math.floor(R()*slots)},()=>{const m=pk(pool);return{...mk(m),price:r10((m.base[0]+R()*(m.base[1]-m.base[0]))*1.25)}});
+  const rare=[...MODELS].sort((a,b)=>b.base[1]-a.base[1]).slice(0,14);
+  const coll=r.lvl>=5?Array.from({length:2+Math.floor(R()*4)},()=>mk(pk(rare))):[];
+  const builds=Object.entries(BUILDS).filter(([k,B])=>B.tier<=tier&&B.lvl<=r.lvl&&R()<.6).map(([k])=>k).slice(0,TIERS[tier].builds);
+  const sold=Math.round(r.lvl*22+R()*160);
+  return{id:"b"+i,kind:"bot",nm:r.n,who:pk(SELLERS),city:pk(CITIES),a:r.a,c:r.c,lvl:r.lvl,tier,week:row.p,sold,profit:Math.round(sold*(260+R()*420)),best:Math.round(600+R()*r.lvl*700),
+    rating:Math.round((3.6+R()*1.3)*10)/10,ach:ACH.filter(a=>!["salon","empire"].includes(a.key)&&R()<.2+r.lvl*.06).map(a=>a.key),builds,cars,coll,
+    hl:[FUN[r.fun](r.seed),FUN[r.fun2](r.seed*3),`pārdeva ${sold} auto`]}}
+function onlineProfile(p,uid){if(!p)return null;return{id:uid,kind:"pl",nm:p.lot||p.name||"Spēlētājs",who:p.name||"",city:p.city||"",a:((p.name||"?")[0]||"?").toUpperCase(),c:plCol(p.name),
+  lvl:p.level||1,tier:clamp(p.tier||0,0,TIERS.length-1),week:p.week||0,sold:p.sold||0,profit:p.profit||0,best:p.best||0,rating:p.rating||0,ach:p.ach||[],builds:(p.builds||[]).filter(k=>BUILDS[k]),
+  cars:p.cars||[],coll:p.coll||[],hl:hlOf(p),pm:p.pm||[],t:p.t||0}}
+function meProfile(){const rt=rating();return{id:"me",kind:"me",nm:lotName(),who:S.player||"",city:S.city||"",a:((S.player||"?")[0]||"?").toUpperCase(),c:"#ff7a45",lvl:S.level,tier:S.tier,
+  week:Math.round(S.week.profit),sold:S.stats.sold,profit:Math.round(S.stats.profit),best:S.stats.best||0,rating:rt===null?0:Math.round(rt*10)/10,ach:S.ach||[],builds:S.builds,
+  cars:S.owned.filter(c=>c.listed&&!c.arrive).map(c=>({...visSnap(c),price:c.price})),coll:S.coll.map(x=>visSnap(x.car)),
+  hl:hlOf({sold:S.stats.sold,rp:S.stats.repairs,hon:S.stats.honest,auc:S.stats.auctions,tr:S.stats.trash})}}
+function profileOf(id){if(!id)return null;if(id==="me"||(typeof FB!=="undefined"&&FB.user&&id===FB.user.uid))return meProfile();
+  if(id[0]==="b"&&/^b\d+$/.test(id))return botProfile(+id.slice(1));
+  const p=(FB.players||[]).find(x=>x.uid===id)||PCACHE[id];return onlineProfile(p,id)}
+async function fetchProfile(id){if(profileOf(id)||!FB.on)return profileOf(id);
+  try{const d=await FB.db.collection("players").doc(id).get();if(d.exists)PCACHE[id]=d.data()}catch(e){}return profileOf(id)}
+const isFav=id=>(S.favs||[]).some(f=>f.id===id);
+function toggleFav(id){const p=profileOf(id);if(!p||p.kind==="me")return;S.favs=S.favs||[];
+  if(isFav(id)){S.favs=S.favs.filter(f=>f.id!==id);toast("Izņemts no izlases.")}else{S.favs.push({id,nm:p.nm});toast(`⭐ ${esc(p.nm)} pievienots izlasei.`,"good")}
+  snd("pop");save();if(document.querySelector(".pprof"))openPlayer(id);render()}
+function gCar(c,i){return{...c,id:"g"+i,faults:[],insp:{},listed:true,price:c.price||0,km:c.km||150000,clean:c.clean||85}}
+function ghostScene(p){const keep=S;let out="";
+  try{S={...keep,tier:p.tier,builds:p.builds||[],owned:(p.cars||[]).slice(0,TIERS[p.tier].slots).map(gCar),offers:[],trash:[],police:null,my:null,lotName:p.nm,zoom:1};out=sceneSvg()}
+  catch(e){console.warn("apciemojums",e);out=""}finally{S=keep}
+  return out.replace(/openCar\('g(\d+)'\)/g,`visCar('${p.id}',$1)`)}
+function achHtml(p){const have=ACH.filter(a=>(p.ach||[]).includes(a.key));
+  return`<div class="pp-ach">${ACH.map(a=>{const ok=have.includes(a);return`<div class="${ok?"on":""}" title="${esc(a.name)}: ${esc(a.desc)}"><span>${ok?a.ic:"🔒"}</span><small>${esc(a.name)}</small></div>`}).join("")}</div>`}
+function ppTiles(p){return[["šonedēļ",eur(p.week)],["peļņa kopā",eur(p.profit)],["pārdoti",p.sold],["labākais",eur(p.best)],["Google",p.rating?p.rating.toFixed(1)+"★":"–"],["līmenis",p.lvl]]}
+async function openPlayer(id){let p=profileOf(id);if(!p&&FB.on){p=await fetchProfile(id)}if(!p)return toast("Šo spēlētāju neizdevās atrast.","bad");snd("click");
+  const hl=p.hl.length?`<ul class="pp-hl">${p.hl.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:`<div class="sub2">Vēl nekā, ar ko lepoties.</div>`;
+  const coll=p.coll.length?`<div class="pp-coll">${p.coll.map(c=>`<span>${esc(c.make)} ${esc(c.model)}</span>`).join("")}</div>`:`<div class="sub2">Kolekcija tukša.</div>`;
+  const me=p.kind==="me";
+  document.getElementById("sheetRoot").innerHTML=`<div class="sheet-bg" onclick="if(event.target===this)closeSheet()"><div class="sheet pprof">
+    <div class="pp-hero" style="--pc:${p.c}"><div class="av">${esc(p.a)}</div><div style="min-width:0;flex:1"><h2>${esc(p.nm)}</h2>
+      <div class="pp-sub">${p.who?`👤 ${esc(p.who)}`:""}${p.city?` · 📍 ${esc(p.city)}`:""} · ${p.lvl}. līm.</div><div class="pp-sub">${TIERS[p.tier].name}${p.kind==="bot"?" · konkurents":p.kind==="pl"?" · spēlētājs":" · tu"}</div></div>
+      <button class="pp-x" onclick="closeSheet()" aria-label="Aizvērt">✕</button></div>
+    <div class="stiles">${ppTiles(p).map(([l,v])=>`<div><b>${v}</b><span>${l}</span></div>`).join("")}</div>
+    <div class="pp-sec"><h4>Ar ko lepojas</h4>${hl}</div>
+    <div class="pp-sec"><h4>🏅 Sasniegumi · ${p.ach.length} no ${ACH.length}</h4>${achHtml(p)}</div>
+    <div class="pp-sec"><h4>🏛️ Kolekcija · ${p.coll.length}</h4>${coll}</div>
+    <div class="pp-btns"><button class="btn pri block" onclick="visitLot('${p.id}')">🚗 ${me?"Uz savu placi":"Apskatīt placi"}</button>
+      ${me?"":`<button class="btn block" onclick="toggleFav('${p.id}')">${isFav(p.id)?"★ Izlasē":"☆ Pievienot izlasei"}</button>`}</div></div></div>`;
+  document.getElementById("mentor").innerHTML=""}
+function visitLot(id){if(id==="me"||(FB.user&&id===FB.user.uid))return setTab("home");S.visit=id;setTab("visit")}
+function visCar(pid,i){const p=profileOf(pid),c=p&&p.cars[i];if(!c)return;const g=gCar(c,i);
+  const pmc=p.kind==="pl"?PMK.list.find(x=>x.pl&&x.pl.uid===p.id&&x.make===c.make&&x.model===c.model):null;
+  dialog(`${esc(c.make)} ${esc(c.model)}`,`<div style="text-align:center">${carSvg(g,280)}</div><div class="row between"><span>${c.year||""} · ${esc(p.nm)}</span><b class="price" style="margin:0">${eur(c.price)}</b></div>
+    <div class="sub2" style="margin-top:8px">${pmc?"Šis auto ir spēlētāju tirgū. Vari to pirkt vai kaulēties.":p.kind==="pl"?`Šis auto stāv ${esc(p.nm)} placī. Ja viņš to liks spēlētāju tirgū, varēsi to pirkt sadaļā Tirgus → 👥 Spēlētāji.`:"Konkurenta auto. Viņš to pārdod saviem pircējiem."}</div>`,
+    pmc?[{l:"👥 Atvērt sludinājumu",c:"pri",f:()=>setTimeout(()=>openCar(pmc.id),0)},{l:"Aizvērt"}]:[{l:"Labi",c:"pri"}])}
+function markLeft(id){const m=(S.marksOut||{})[id];return m&&m.d===todayKey()?m.k:null}
+function leaveMark(id,k){const p=profileOf(id),M=MARKS.find(x=>x.k===k);if(!p||!M||p.kind==="me")return;
+  if(markLeft(id))return toast("Šodien zīmi jau atstāji. Rīt atkal!","bad");
+  if(M.e&&!useE(M.e))return;
+  S.marksOut=S.marksOut||{};S.marksOut[id]={k,d:todayKey()};
+  if(p.kind==="pl"&&FB.user){visPub()[id]={k,at:Date.now(),nm:lotName().slice(0,30)};FB.dirty=true;cloudPush(true)}
+  addXp(2);snd("pop");
+  toast(k==="wave"?`👋 Tu pamāji ${esc(p.nm)}.`:k==="coffee"?`☕ Kafija atstāta. ${esc(p.nm)} saņems +10 ⚡.`:`📣 Tu ieteici ${esc(p.nm)} draugiem.`,"good");
+  if(p.kind==="bot"&&Math.random()<.6)setTimeout(()=>toast(`${p.a} ${esc(p.nm)}: ${pick(["Paldies, kaimiņ!","Nāc vēl!","Ha, redzēju tevi!","Kafija laba, auto vēl labāki."])}`),1400);
+  render()}
+// ienākošās zīmes: citi spēlētāji raksta vis.{mans uid} savā profilā
+function visPull(){if(!FB.on||!FB.user||!S)return;const me=FB.user.uid;
+  FB.db.collection("players").where(`vis.${me}.at`,">",Date.now()-3*864e5).get().then(q=>{let ch=false;S.visSeen=S.visSeen||{};
+    q.forEach(d=>{const e=(d.data().vis||{})[me];if(!e||e.at<=(S.visSeen[d.id]||0))return;S.visSeen[d.id]=e.at;ch=true;
+      const nm=String(e.nm||d.data().lot||"Spēlētājs").slice(0,30);
+      if(e.k==="coffee")S.energy=Math.min(maxE()+10,S.energy+10);else if(e.k==="tip")addXp(15);
+      S.visIn=[{uid:d.id,nm,k:e.k,at:e.at},...(S.visIn||[])].slice(0,12);
+      log(`${e.k==="coffee"?"☕":e.k==="tip"?"📣":"👋"} ${nm} apciemoja tavu placi.`,"pos");
+      if(!SILENT)toast(e.k==="coffee"?`☕ ${esc(nm)} atstāja tev kafiju! +10 ⚡`:e.k==="tip"?`📣 ${esc(nm)} ieteica tevi draugiem! +15 XP`:`👋 ${esc(nm)} pamāja tev no sava plača.`,"good")});
+    if(ch){save();if(!document.querySelector(".sheet-bg"))render();else renderHud()}}).catch(()=>{})}
+function visInHtml(){const v=S.visIn||[];if(!v.length)return"";
+  return`<div class="panel"><h3>👋 Pie tevis bija</h3>${v.slice(0,6).map(x=>`<div class="pp-vis" onclick="openPlayer('${x.uid}')"><span>${x.k==="coffee"?"☕":x.k==="tip"?"📣":"👋"}</span><b>${esc(x.nm)}</b><span class="sub2">${fmt(Date.now()-x.at)} atpakaļ</span></div>`).join("")}</div>`}
+function vVisit(){const p=profileOf(S.visit);
+  if(!p||p.kind==="me")return`<div class="empty"><div class="e">🚧</div><b>Šis placis vairs nav atrodams.</b><div style="margin-top:10px"><button class="btn pri" onclick="setTab('top')">← Uz Topu</button></div></div>`;
+  const left=markLeft(p.id),slots=TIERS[p.tier].slots;
+  const cars=p.cars.length?`<div class="vcars">${p.cars.map((c,i)=>`<button class="vcar" onclick="visCar('${p.id}',${i})">${carSvg(gCar(c,i),170)}<b>${esc(c.make)} ${esc(c.model)}</b><span>${c.year||""} · <em>${eur(c.price)}</em></span></button>`).join("")}</div>`
+    :`<div class="sub2">Šobrīd nekas nav pārdošanā. Ieskaties vēlāk: auto te mainās ātri.</div>`;
+  const coll=p.coll.length?`<div class="vcars coll">${p.coll.map((c,i)=>`<div class="vcar">${carSvg(gCar(c,i),170)}<b>${esc(c.make)} ${esc(c.model)}</b><span>${c.year||""}</span></div>`).join("")}</div>`:"";
+  return`<div class="vhead" style="--pc:${p.c}"><button class="btn ghost sm" onclick="setTab('top')">← Tops</button>
+    <div class="vban"><div class="av">${esc(p.a)}</div><div style="min-width:0"><h2>${esc(p.nm)}</h2><div class="pp-sub">${p.who?`👤 ${esc(p.who)}`:""}${p.city?` · 📍 ${esc(p.city)}`:""} · ${p.lvl}. līm. · ★ ${p.rating?p.rating.toFixed(1):"–"} · pārdoti ${p.sold}</div></div></div>
+    <button class="btn sm ${isFav(p.id)?"pri":""}" onclick="toggleFav('${p.id}')">${isFav(p.id)?"★ Izlasē":"☆ Izlasei"}</button></div>
+  <div class="scene">${ghostScene(p)}<div class="scene-cap" style="right:10px"><span>${TIERS[p.tier].name} · 🚗 ${Math.min(p.cars.length,slots)}/${slots}</span><span>${esc(p.nm)}</span></div></div>
+  <div class="panel"><h3>🏷️ Pārdošanā: ${p.cars.length}</h3>${cars}</div>
+  ${coll?`<div class="panel vcollp"><h3>🏛️ Kolekcija <span class="sub2">nav pārdošanā</span></h3>${coll}</div>`:""}
+  <div class="two"><div class="panel"><h3>Ar ko lepojas</h3>${p.hl.length?`<ul class="pp-hl">${p.hl.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:`<div class="sub2">Vēl nekā.</div>`}</div>
+    <div class="panel"><h3>🏅 Sasniegumi · ${p.ach.length}/${ACH.length}</h3>${achHtml(p)}</div></div>
+  <div class="panel"><div class="row between"><h3 style="margin:0">Atstāt zīmi</h3><span class="sub2">Reizi dienā. ${esc(p.who||p.nm)} redzēs, ka tas biji tu.</span></div>
+    <div class="vmarks">${MARKS.map(M=>`<button class="vmark ${left===M.k?"on":""}" ${left?"disabled":""} onclick="leaveMark('${p.id}','${M.k}')"><b>${M.ic} ${M.n}</b><span>${left===M.k?"✓ šodien atstāts":M.d}</span></button>`).join("")}</div></div>
+  <div class="row" style="gap:8px;margin-bottom:12px"><button class="btn pri" style="flex:2" onclick="setTab('home')">Uz savu placi</button><button class="btn" style="flex:1" onclick="openPlayer('${p.id}')">Profils</button></div>`}
+
+/* ===== Čats: viena kopīga istaba visiem online spēlētājiem (kolekcija chat) ===== */
+const CHAT={msgs:[],open:false,unread:0,seen:0,unsub:null,last:0,err:false};
+try{CHAT.seen=+localStorage.getItem("aplChatSeen")||Date.now()}catch(e){CHAT.seen=Date.now()}
+function chatStart(){if(CHAT.unsub||!FB.on||!FB.user)return;
+  try{CHAT.unsub=FB.db.collection("chat").orderBy("t","desc").limit(40).onSnapshot(q=>{CHAT.err=false;const arr=[];
+    q.forEach(d=>{const x=d.data({serverTimestamps:"estimate"});arr.push({uid:x.uid,nm:String(x.nm||"?"),tx:String(x.tx||""),t:x.t&&x.t.toMillis?x.t.toMillis():Date.now()})});
+    CHAT.msgs=arr.reverse();chatCount();chatPaint(true)},e=>{console.warn("čats",e);CHAT.err=true;chatPaint(true)})}catch(e){CHAT.err=true}
+  chatPaint()}
+function chatCount(){if(CHAT.open){chatSeen();CHAT.unread=0}else CHAT.unread=CHAT.msgs.filter(m=>m.t>CHAT.seen&&m.uid!==FB.user.uid).length}
+function chatSeen(){const t=Math.max(CHAT.seen,...CHAT.msgs.map(m=>m.t));CHAT.seen=t;try{localStorage.setItem("aplChatSeen",t)}catch(e){}}
+function chatToggle(v){CHAT.open=v===undefined?!CHAT.open:v;if(CHAT.open){chatSeen();CHAT.unread=0}snd("click");chatPaint();
+  if(CHAT.open&&isWide())setTimeout(()=>{const i=document.getElementById("chIn");if(i)i.focus()},50)}
+function chatTime(t){const d=new Date(t);return String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0")}
+function chatList(){if(CHAT.err)return`<div class="chempty">Čats vēl nav ieslēgts serverī. Mēģini vēlāk.</div>`;
+  if(!CHAT.msgs.length)return`<div class="chempty">Vēl neviens nav neko uzrakstījis. Esi pirmais! 👋</div>`;
+  const me=FB.user&&FB.user.uid;
+  return CHAT.msgs.map(m=>`<div class="chm ${m.uid===me?"me":""}"><div class="chmh"><a onclick="openPlayer('${esc(m.uid)}')" style="color:${plCol(m.nm.split(" · ")[0])}">${esc(m.nm)}</a><i>${chatTime(m.t)}</i></div><div class="chtx">${esc(m.tx)}</div></div>`).join("")}
+function chatPaint(listOnly){let root=document.getElementById("chat");
+  if(!FB.on||!FB.user||!S||!S.player){if(root)root.innerHTML="";return}
+  if(!root){root=document.createElement("div");root.id="chat";document.body.appendChild(root)}
+  const badge=CHAT.unread?`<span class="dot">${CHAT.unread>9?"9+":CHAT.unread}</span>`:"";
+  if(listOnly&&CHAT.open&&document.getElementById("chList")){const L=document.getElementById("chList"),near=L.scrollHeight-L.scrollTop-L.clientHeight<80;L.innerHTML=chatList();if(near)L.scrollTop=L.scrollHeight;return}
+  if(listOnly&&!CHAT.open){const f=root.querySelector(".chatfab");if(f){f.innerHTML="💬"+badge;return}}
+  root.innerHTML=CHAT.open?`<div class="chatbox" role="dialog" aria-label="Čats"><div class="chhead"><b>💬 Čats</b><span>visi A-PLACIS spēlētāji</span><button onclick="chatToggle(false)" aria-label="Aizvērt">✕</button></div>
+    <div class="chlist" id="chList">${chatList()}</div>
+    <form class="chform" onsubmit="chatSend(event)"><input id="chIn" maxlength="200" placeholder="Raksti ziņu…" autocomplete="off" enterkeyhint="send"><button class="btn pri sm" type="submit" aria-label="Sūtīt">➤</button></form></div>`
+    :`<button class="chatfab" onclick="chatToggle(true)" title="Čats" aria-label="Atvērt čatu">💬${badge}</button>`;
+  if(CHAT.open){const L=document.getElementById("chList");if(L)L.scrollTop=L.scrollHeight}}
+function chatSend(ev){ev.preventDefault();const i=document.getElementById("chIn");if(!i||!FB.user)return;
+  const tx=i.value.replace(/\s+/g," ").trim().slice(0,200);if(!tx)return;
+  if(Date.now()-CHAT.last<3000)return toast("Mazliet lēnāk 🙂","bad");CHAT.last=Date.now();
+  const nm=((S.player||"Spēlētājs").slice(0,18)+(S.lotName?" · "+S.lotName.slice(0,18):"")).slice(0,40);
+  i.value="";FB.db.collection("chat").add({uid:FB.user.uid,nm,tx,t:firebase.firestore.FieldValue.serverTimestamp()})
+    .then(()=>snd("pop")).catch(()=>{i.value=tx;toast("Ziņa neaizgāja. Čats vēl nav ieslēgts vai nav interneta.","bad")})}
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&CHAT.open)chatToggle(false)});
 
 /* ---------------- STARTS ---------------- */
 function catchUp(){
