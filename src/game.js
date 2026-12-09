@@ -192,7 +192,7 @@ function newGame(){
 }
 function save(){try{localStorage.setItem("ratuBode3",JSON.stringify(S))}catch(e){}if(typeof FB!=="undefined"&&FB.user)FB.dirty=true}
 function load(){try{const d=JSON.parse(localStorage.getItem("ratuBode3"));if(d&&d.v===3){S=d;fixState();return true}}catch(e){}return false}
-function fixState(){if(S.my===undefined)S.my=myStarter();for(const[k,v]of Object.entries({keys:2,shed:[],wx:null,snowC:0,tv:0,news:0,music:false,zoom:1,luckAt:0}))if(S[k]===undefined)S[k]=v;myFix(S.my);if(!S.coll)S.coll=[];const d={heat:0,scandal:0,viral:0,police:null,claims:[],events:[],warned:false,lotName:null,player:null,city:null,inbox:[],nextMsg:0,repDisc:0,rep:50,buzz:0,buzzM:1,revF:"all"};for(const k in d)if(S[k]===undefined)S[k]=d[k];
+function fixState(){if(!S.sideV2){S.sideV2=1;S.sideHide=false}if(S.my===undefined)S.my=myStarter();for(const[k,v]of Object.entries({keys:2,shed:[],wx:null,snowC:0,tv:0,news:0,music:false,zoom:1,luckAt:0}))if(S[k]===undefined)S[k]=v;myFix(S.my);if(!S.coll)S.coll=[];const d={heat:0,scandal:0,viral:0,police:null,claims:[],events:[],warned:false,lotName:null,player:null,city:null,inbox:[],nextMsg:0,repDisc:0,rep:50,buzz:0,buzzM:1,revF:"all"};for(const k in d)if(S[k]===undefined)S[k]=d[k];
   for(const k of ["fines","raids","refunds","ignored"])if(S.stats[k]===undefined)S.stats[k]=0;
   S.reviews.forEach(r=>{if(!r.id)r.id=id();if(r.rep===undefined)r.rep=null});
   if(S.lotName&&!S.player)S.player="Tirgotājs";if(S.player&&!S.city)S.city="Rīga"}
@@ -1907,7 +1907,7 @@ function render(){
   const offers=S.offers.length;
   const navs=[["home","🏠","Placis"],["market","🏷️","Tirgus",S.market.filter(c=>c.hot).length?"🔥":0],["shed","🏚️","Šķūnis",(S.shed||[]).filter(b=>!b.open&&now()>=b.end).length,"desk"],["phone","📱","Telefons",offers+S.claims.length+S.inbox.length],["goals","🏁","Mērķi",S.daily.tasks.filter(t=>t.done).length+"/3"],["top","🏆","Tops"],["biz","🧰","Bizness"],["shop","🛒","Veikals",0,"desk"]];
   document.getElementById("nav").innerHTML=navs.map(([k,ic,l,b,cl])=>`<button class="${S.tab===k?"on":""} ${cl||""}" onclick="setTab('${k}')"><span class="ic">${ic}</span>${l}${b&&b!=="0/3"?`<span class="dot">${b}</span>`:""}</button>`).join("");
-  const wide=isWide()&&!S.sideHide,sd=document.getElementById("side");if(wide&&S.tab==="phone")S.tab="home";
+  document.body.classList.toggle("sidehide",!!S.sideHide);const wide=isWide()&&!S.sideHide,sd=document.getElementById("side");if(wide&&S.tab==="phone")S.tab="home";
   if(sd)sd.innerHTML=wide?vPhone():"";const sl=document.getElementById("sideLot");if(sl)sl.textContent=lotName();
   document.getElementById("view").innerHTML=({home:vHome,market:vMarket,phone:vPhone,goals:vGoals,top:vTop,biz:vBiz,shed:vShed,shop:vShop}[S.tab]||vHome)();
   renderMentor();updTimers();save();
