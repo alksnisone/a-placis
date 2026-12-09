@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="lv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>A-PLACIS · Admin panelis</title>
+<link rel="icon" type="image/png" href="icon-192.png">
+<style>
+:root{--bg1:#130d26;--bg2:#1b1436;--card:#241c44;--card2:#30275b;--line:rgba(255,255,255,.1);--text:#f7f2ff;--muted:#b3a6d9;--dim:#7f73a8;--acc:#ff7a45;--acc2:#ffb347;--mint:#3ddc97;--bad:#ff5470;--sky:#6fc3ff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg1);color:var(--text);font:15px/1.45 "Nunito",system-ui,-apple-system,Segoe UI,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+a{color:var(--sky)}
+.top{position:sticky;top:0;z-index:5;background:rgba(19,13,38,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.top-in{max-width:1180px;margin:0 auto;padding:10px 16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.logo{font:22px Impact,system-ui;letter-spacing:.5px}.logo b{color:var(--acc);font-weight:400}.logo small{font:600 12px system-ui;color:var(--muted);margin-left:6px}
+.tabs{display:flex;gap:4px;flex-wrap:wrap}
+.tab{padding:7px 12px;border-radius:10px;color:var(--muted);font-weight:700}
+.tab.on{background:var(--card2);color:var(--text)}
+.tab .bd{background:var(--bad);color:#fff;border-radius:9px;padding:0 6px;font-size:12px;margin-left:4px}
+.sp{flex:1}
+.who{font-size:13px;color:var(--muted)}
+main{max-width:1180px;margin:0 auto;padding:18px 16px 60px}
+h2{margin:0 0 12px;font-size:22px}
+h3{margin:0 0 10px;font-size:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px}
+.grid{display:grid;gap:12px}
+.g4{grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}
+.g2{grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}
+.stat .v{font-size:28px;font-weight:900;font-variant-numeric:tabular-nums}
+.stat .l{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.7px}
+.btn{background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:8px 14px;font-weight:800}
+.btn:hover{filter:brightness(1.15)}
+.btn.pri{background:linear-gradient(135deg,var(--acc),#ff4f6d);border:0;color:#fff}
+.btn.ok{background:var(--mint);color:#0d2a1e;border:0}
+.btn.bad{background:var(--bad);color:#fff;border:0}
+.btn.sm{padding:5px 10px;font-size:13px;border-radius:8px}
+.btn:disabled{opacity:.5;cursor:default}
+input,select,textarea{background:#0f0a20;border:1px solid var(--line);border-radius:10px;padding:8px 10px;width:100%}
+textarea{min-height:110px;resize:vertical}
+label{display:block;font-size:12px;color:var(--muted);font-weight:700;margin:8px 0 4px;text-transform:uppercase;letter-spacing:.5px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.between{justify-content:space-between}
+.muted{color:var(--muted)}.dim{color:var(--dim);font-size:13px}
+.pos{color:var(--mint)}.neg{color:var(--bad)}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:8px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+tr.click{cursor:pointer}tr.click:hover td{background:rgba(255,255,255,.04)}
+tr.sel td{background:rgba(255,122,69,.12)}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--dim);margin-right:6px}.dot.on{background:var(--mint)}
+.pill{display:inline-block;border-radius:20px;padding:1px 9px;font-size:12px;font-weight:800;background:var(--card2)}
+.pill.open{background:rgba(255,84,112,.2);color:#ff9fb0}.pill.done{background:rgba(61,220,151,.18);color:var(--mint)}.pill.ban{background:var(--bad);color:#fff}
+.bug{border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px;background:var(--bg2)}
+.bug.done{opacity:.6}
+.bug .tx{white-space:pre-wrap;margin:8px 0;font-size:15px}
+.bug details{font-size:13px;color:var(--muted)}
+.bug ul{margin:4px 0;padding-left:18px}
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.cur{font-size:12px;color:var(--dim);margin-top:3px}
+.slider{display:flex;gap:10px;align-items:center}.slider input{flex:1;padding:0}.slider b{min-width:54px;text-align:right;font-variant-numeric:tabular-nums}
+.presets{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}
+.preset{border:2px solid var(--line);border-radius:12px;padding:10px;text-align:left;background:var(--bg2)}
+.preset.on{border-color:var(--acc)}
+.preset b{display:block}.preset span{font-size:12px;color:var(--muted)}
+.news{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px;background:var(--bg2)}
+.news .b{white-space:pre-wrap;margin-top:4px}
+.chat{display:flex;gap:10px;padding:7px 4px;border-bottom:1px solid var(--line);align-items:flex-start}
+.chat .tx{flex:1}
+.login{max-width:380px;margin:10vh auto;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px}
+.err{color:var(--bad);font-weight:700;margin-top:8px}
+.toasts{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;gap:6px;z-index:50}
+.toast{background:var(--card2);border:1px solid var(--line);padding:9px 16px;border-radius:12px;font-weight:700;box-shadow:0 8px 24px rgba(0,0,0,.4)}
+.toast.good{border-color:var(--mint)}.toast.bad{border-color:var(--bad)}
+code{background:#0f0a20;padding:2px 6px;border-radius:6px;user-select:all}
+.empty{color:var(--dim);padding:20px;text-align:center}
+.plgrid{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);align-items:start}
+@media(max-width:820px){.plgrid{grid-template-columns:1fr}.top-in{gap:8px}table{font-size:13px}}
+</style>
+</head>
+<body>
+<div id="app"><div class="login"><b>Ielādē…</b></div></div>
+<div class="toasts" id="toasts"></div>
+<script>
+"use strict";
+const FB_CONFIG={apiKey:"AIzaSyDn035BODRnsHJfwTWV6MGyUjSHF3sqa-U",authDomain:"a-placis-4f2a1.firebaseapp.com",projectId:"a-placis-4f2a1",storageBucket:"a-placis-4f2a1.firebasestorage.app",messagingSenderId:"497260467738",appId:"1:497260467738:web:0865f612945b5a06ce23a3"};
+const FB_VER="10.12.2";
+let auth,db,ME=null;
+const A={tab:"home",players:[],pmap:{},bugs:[],news:[],chat:[],bans:{},cfg:null,sel:null,save:null,bugF:"open",q:"",editNews:null,chatUnsub:null};
+const $=id=>document.getElementById(id);
+const esc=x=>String(x??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const eur=n=>"€"+Math.round(+n||0).toLocaleString("lv-LV");
+const dt=t=>{if(!t)return"–";const d=new Date(t.toMillis?t.toMillis():t);return d.toLocaleDateString("lv-LV")+" "+d.toLocaleTimeString("lv-LV",{hour:"2-digit",minute:"2-digit"})};
+const ago=t=>{if(!t)return"–";const s=(Date.now()-t)/1000;if(s<60)return"tikko";if(s<3600)return Math.floor(s/60)+" min";if(s<86400)return Math.floor(s/3600)+" h";return Math.floor(s/86400)+" d"};
+const online=p=>p&&p.t>Date.now()-180000;
+const pname=uid=>{const p=A.pmap[uid];return p?(p.name||"?")+(p.lot?" · "+p.lot:""):uid.slice(0,8)+"…"};
+function toast(t,c=""){const el=document.createElement("div");el.className="toast "+c;el.textContent=t;$("toasts").appendChild(el);setTimeout(()=>el.remove(),3200)}
+function loadScript(src){return new Promise((ok,bad)=>{const s=document.createElement("script");s.src=src;s.onload=ok;s.onerror=bad;document.head.appendChild(s)})}
+
+// Grūtības pakāpes: cenas pie pārdevējiem, ko maksā pircēji, enerģijas atjaunošanās ātrums, XP, NPC
+const DIFF={
+  easy:{n:"🙂 Viegla",d:"lētāki auto, pircēji maksā vairāk, ātrāka enerģija",price:.9,pay:1.06,eReg:.75,xp:1.25,hag:.7},
+  normal:{n:"😐 Normāla",d:"kā spēle iecerēta",price:1,pay:1,eReg:1,xp:1,hag:1},
+  hard:{n:"😤 Grūta",d:"dārgāki auto, skopāki pircēji, lēnāka enerģija",price:1.1,pay:.94,eReg:1.3,xp:.9,hag:1.3},
+  extreme:{n:"💀 Ekstrēma",d:"tikai pieredzējušiem tirgotājiem",price:1.2,pay:.88,eReg:1.6,xp:.75,hag:1.7},
+};
+const CFGDEF={diff:"normal",price:1,pay:1,eReg:1,xp:1,hag:1,motd:""};
+const SLIDERS=[
+  ["hag","🎭 Cik grūti apmānīt NPC",.4,2.5,.05,v=>v<.7?"ļoti viegli":v<.95?"viegli":v<=1.05?"normāli":v<1.5?"grūti":v<2?"ļoti grūti":"gandrīz neiespējami",
+    "Pārdevēji ātrāk zaudē pacietību un retāk piekāpjas; pircēji biežāk atrod slēptās vainas, mazāk tic blefam un argumentiem."],
+  ["price","🏷️ Auto cenas pie pārdevējiem",.5,2,.01,v=>"×"+v.toFixed(2),"Cik dārgi tirgū prasa par auto (jauniem sludinājumiem)."],
+  ["pay","💶 Ko maksā pircēji",.5,2,.01,v=>"×"+v.toFixed(2),"Pircēju piedāvājumi par taviem auto."],
+  ["eReg","⚡ Enerģijas atjaunošanās laiks",.25,4,.05,v=>"×"+v.toFixed(2)+" ("+Math.round(40*v)+" s)","Mazāk = ātrāk. Parasti 1 ⚡ ik pēc 40 s."],
+  ["xp","⭐ XP reizinātājs",.25,5,.05,v=>"×"+v.toFixed(2),"Cik ātri spēlētāji kāpj līmeņos."],
+];
+
+async function boot(){
+  try{for(const m of["app","auth","firestore"])await loadScript(`https://www.gstatic.com/firebasejs/${FB_VER}/firebase-${m}-compat.js`)}
+  catch(e){$("app").innerHTML=`<div class="login"><h2>Nav savienojuma</h2><p class="muted">Neizdevās ielādēt Firebase.</p></div>`;return}
+  firebase.initializeApp(FB_CONFIG);auth=firebase.auth();db=firebase.firestore();
+  auth.onAuthStateChanged(async u=>{
+    if(!u){ME=null;return loginView()}
+    // kļūdu ziņojumus drīkst lasīt tikai admins (sk. firestore.rules), tāpēc ar to pārbauda tiesības
+    let ok=false;try{await db.collection("bugs").limit(1).get();ok=true}catch(e){}
+    if(!ok)return notAdminView(u);
+    ME=u;loadAll();render();
+  });
+}
+function loginView(err){
+  $("app").innerHTML=`<form class="login" onsubmit="doLogin(event)"><div class="logo">A-<b>PLACIS</b><small>admin</small></div>
+  <p class="muted">Ielogojies ar savu spēles kontu.</p>
+  <label>E-pasts</label><input id="em" type="email" autocomplete="username" required>
+  <label>Parole</label><input id="pw" type="password" autocomplete="current-password" required>
+  <div style="margin-top:14px"><button class="btn pri" style="width:100%">Ieiet</button></div>${err?`<div class="err">${esc(err)}</div>`:""}</form>`}
+function doLogin(e){e.preventDefault();auth.signInWithEmailAndPassword($("em").value.trim(),$("pw").value).catch(er=>loginView(er.code==="auth/invalid-credential"||er.code==="auth/wrong-password"?"Nepareizs e-pasts vai parole.":er.message))}
+function notAdminView(u){
+  $("app").innerHTML=`<div class="login" style="max-width:560px"><div class="logo">A-<b>PLACIS</b><small>admin</small></div>
+  <h2 style="margin-top:12px">Šim kontam nav admina tiesību</h2>
+  <p class="muted">Ielogojies ar galvenā admina e-pastu. Ja tas ir pareizais konts, pārbaudi, vai Firebase konsolē <b>Rules</b> cilnē ir publicēts jaunais <code>firestore.rules</code>.</p>
+  <p>Lai pievienotu vēl vienu adminu (citu kontu):</p>
+  <ol>
+    <li>Atver <a href="https://console.firebase.google.com/project/a-placis-4f2a1/firestore/data" target="_blank" rel="noopener">Firebase konsoli → Firestore Database</a>.</li>
+    <li><b>+ Start collection</b> → Collection ID: <code>admins</code></li>
+    <li>Document ID: <code>${esc(u.uid)}</code></li>
+    <li>Pievieno lauku, piem. <code>name</code> = <code>admins</code> → <b>Save</b>.</li>
+    <li>Pārliecinies, ka <b>Rules</b> cilnē ir ielīmēts jaunais <code>firestore.rules</code>.</li>
+    <li>Pārlādē šo lapu.</li>
+  </ol>
+  <div class="row"><button class="btn pri" onclick="location.reload()">Pārlādēt</button><button class="btn" onclick="auth.signOut()">Iziet</button></div></div>`}
+
+async function loadAll(){
+  await Promise.all([loadPlayers(),loadBugs(),loadNews(),loadCfg(),loadBans()]);render();
+  if(!A.chatUnsub)A.chatUnsub=db.collection("chat").orderBy("t","desc").limit(120).onSnapshot(q=>{A.chat=[];q.forEach(d=>A.chat.push({id:d.id,...d.data()}));if(A.tab==="chat")render()},()=>{});
+}
+async function loadPlayers(){try{const q=await db.collection("players").orderBy("t","desc").limit(500).get();A.players=[];A.pmap={};q.forEach(d=>{const p={uid:d.id,...d.data()};A.players.push(p);A.pmap[d.id]=p})}catch(e){toast("Spēlētāji neielādējās: "+e.code,"bad")}}
+async function loadBugs(){try{const q=await db.collection("bugs").orderBy("at","desc").limit(300).get();A.bugs=[];q.forEach(d=>A.bugs.push({id:d.id,...d.data()}))}catch(e){toast("Kļūdas neielādējās: "+e.code+" (vai noteikumi publicēti?)","bad")}}
+async function loadNews(){try{const q=await db.collection("news").orderBy("t","desc").limit(100).get();A.news=[];q.forEach(d=>A.news.push({id:d.id,...d.data()}))}catch(e){}}
+async function loadCfg(){try{const d=await db.collection("config").doc("game").get();A.cfg={...CFGDEF,...(d.exists?d.data():{})}}catch(e){A.cfg={...CFGDEF}}}
+async function loadBans(){try{const q=await db.collection("bans").get();A.bans={};q.forEach(d=>A.bans[d.id]=d.data())}catch(e){}}
+
+function setTab(t){A.tab=t;render();scrollTo(0,0)}
+function render(){if(!ME)return;
+  const openBugs=A.bugs.filter(b=>b.st!=="done").length;
+  const T=[["home","📊 Pārskats"],["players","👥 Spēlētāji"],["bugs","🐞 Kļūdas",openBugs],["news","📰 Jaunumi"],["server","⚙️ Serveris"],["chat","💬 Čats"]];
+  $("app").innerHTML=`<div class="top"><div class="top-in"><div class="logo">A-<b>PLACIS</b><small>admin</small></div>
+    <div class="tabs">${T.map(([k,n,b])=>`<button class="tab ${A.tab===k?"on":""}" onclick="setTab('${k}')">${n}${b?`<span class="bd">${b}</span>`:""}</button>`).join("")}</div>
+    <div class="sp"></div><span class="who">${esc(ME.email)}</span><button class="btn sm" onclick="refresh()">↻</button><button class="btn sm" onclick="auth.signOut()">Iziet</button></div></div>
+    <main>${VIEWS[A.tab]()}</main>`}
+async function refresh(){toast("Atjauno…");await loadAll();toast("Atjaunots","good")}
+
+const VIEWS={
+home(){const P=A.players,on=P.filter(online).length,day=P.filter(p=>p.t>Date.now()-864e5).length,open=A.bugs.filter(b=>b.st!=="done").length,c=A.cfg,D=DIFF[c.diff];
+  return`<h2>Pārskats</h2><div class="grid g4">
+  <div class="card stat"><div class="v">${P.length}</div><div class="l">spēlētāji kopā</div></div>
+  <div class="card stat"><div class="v pos">${on}</div><div class="l">online tagad</div></div>
+  <div class="card stat"><div class="v">${day}</div><div class="l">aktīvi 24 h</div></div>
+  <div class="card stat"><div class="v ${open?"neg":""}">${open}</div><div class="l">atvērtas kļūdas</div></div></div>
+  <div class="grid g2">
+  <div class="card"><h3>⚙️ Serveris</h3><p>Grūtība: <b>${D?D.n:"✏️ Pielāgota"}</b><br>NPC apmānīšana: <b>${SLIDERS[0][5](c.hag)}</b> (×${(+c.hag).toFixed(2)})</p>${c.motd?`<p>📢 ${esc(c.motd)}</p>`:""}<button class="btn" onclick="setTab('server')">Mainīt</button></div>
+  <div class="card"><h3>🐞 Jaunākās kļūdas</h3>${A.bugs.filter(b=>b.st!=="done").slice(0,4).map(b=>`<div class="dim" style="margin-bottom:6px"><b style="color:var(--text)">${esc(pname(b.uid||""))}</b> · ${ago(b.at)}<br>${esc(String(b.tx).slice(0,120))}</div>`).join("")||`<div class="dim">Nav atvērtu kļūdu 🎉</div>`}<button class="btn" onclick="setTab('bugs')">Visas</button></div>
+  <div class="card"><h3>🏆 Top (nedēļas peļņa)</h3>${[...P].sort((a,b)=>(b.week||0)-(a.week||0)).slice(0,6).map((p,i)=>`<div class="row between"><span>${i+1}. <a href="#" onclick="openPl('${p.uid}');return false">${esc(p.name||"?")}</a> <span class="dim">${esc(p.lot||"")}</span></span><b>${eur(p.week)}</b></div>`).join("")||`<div class="dim">Nav datu</div>`}</div>
+  <div class="card"><h3>📰 Pēdējais jaunums</h3>${A.news[0]?`<b>${esc(A.news[0].title)}</b><div class="dim">${dt(A.news[0].t)}</div>`:`<div class="dim">Vēl nav neviena</div>`}<div style="margin-top:8px"><button class="btn" onclick="setTab('news')">Rakstīt jaunumu</button></div></div>
+  </div>`},
+
+players(){const q=A.q.toLowerCase(),L=A.players.filter(p=>!q||[p.name,p.lot,p.city,p.uid].some(x=>String(x||"").toLowerCase().includes(q)));
+  return`<h2>Spēlētāji</h2><div class="grid plgrid">
+  <div class="card"><input placeholder="🔍 Meklēt pēc vārda, plača, pilsētas vai UID" value="${esc(A.q)}" oninput="A.q=this.value;clearTimeout(window._qt);window._qt=setTimeout(()=>{render();const i=document.querySelector('main input');i.focus();i.setSelectionRange(i.value.length,i.value.length)},250)">
+  <table style="margin-top:10px"><tr><th>Spēlētājs</th><th>Līm.</th><th>★</th><th>Pārdoti</th><th>Nedēļa</th><th>Redzēts</th></tr>
+  ${L.map(p=>`<tr class="click ${A.sel===p.uid?"sel":""}" onclick="openPl('${p.uid}')"><td><span class="dot ${online(p)?"on":""}"></span><b>${esc(p.name||"?")}</b> ${A.bans[p.uid]?'<span class="pill ban">bloķēts</span>':""}<div class="dim">${esc(p.lot||"")} · ${esc(p.city||"")}</div></td><td>${p.level||1}</td><td>${p.rating||"–"}</td><td>${p.sold||0}</td><td>${eur(p.week)}</td><td class="dim">${ago(p.t)}</td></tr>`).join("")}</table>
+  ${L.length?"":`<div class="empty">Neviens neatrasts</div>`}</div>
+  <div>${A.sel?plPanel():`<div class="card empty">Izvēlies spēlētāju sarakstā</div>`}</div></div>`},
+
+bugs(){const L=A.bugs.filter(b=>A.bugF==="all"||(A.bugF==="open"?b.st!=="done":b.st==="done"));
+  return`<div class="row between"><h2>Kļūdu ziņojumi</h2><div class="row">${[["open","Atvērtās"],["done","Atrisinātās"],["all","Visas"]].map(([k,n])=>`<button class="btn sm ${A.bugF===k?"pri":""}" onclick="A.bugF='${k}';render()">${n}</button>`).join("")}</div></div>
+  ${L.map(b=>`<div class="bug ${b.st==="done"?"done":""}"><div class="row between"><div><span class="pill ${b.st==="done"?"done":"open"}">${b.st==="done"?"✓ atrisināts":"atvērts"}</span> <b>${esc(pname(b.uid||""))}</b> <span class="dim">· ${dt(b.at)}</span></div>
+    <div class="row">${b.st==="done"?`<button class="btn sm" onclick="bugSt('${b.id}','open')">↺ Atvērt</button>`:`<button class="btn sm ok" onclick="bugSt('${b.id}','done')">✓ Atrisināts</button>`}${b.uid?`<button class="btn sm" onclick="openPl('${b.uid}')">👤 Spēlētājs</button>`:""}<button class="btn sm" onclick="bugToNews('${b.id}')">📰 Uz jaunumiem</button><button class="btn sm bad" onclick="bugDel('${b.id}')">Dzēst</button></div></div>
+    <div class="tx">${esc(b.tx)}</div>
+    <details><summary>Tehniskā info: līm. ${esc(b.lvl)} · placis ${esc(b.tier)} · diena ${esc(b.day)} · ${eur(b.money)} · ${esc(b.scr)}</summary>
+    <div style="margin-top:6px">${esc(b.ua)}</div>${Array.isArray(b.log)&&b.log.length?`<div style="margin-top:6px">Pēdējie notikumi:</div><ul>${b.log.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:""}<div>UID: <code>${esc(b.uid||"")}</code></div></details></div>`).join("")||`<div class="card empty">Šeit tukšs 🎉</div>`}`},
+
+news(){const e=A.editNews?A.news.find(n=>n.id===A.editNews):null;
+  return`<h2>Jaunumi</h2><div class="grid g2" style="align-items:start">
+  <div class="card"><h3>${e?"✏️ Labot jaunumu":"➕ Jauns ieraksts"}</h3>
+    <label>Veids</label><select id="nTag">${[["new","✨ Jaunums (jauna iespēja)"],["upd","⬆️ Uzlabots"],["fix","🔧 Salabots"],["info","📢 Paziņojums"]].map(([k,n])=>`<option value="${k}" ${(e?e.tag:"new")===k?"selected":""}>${n}</option>`).join("")}</select>
+    <label>Virsraksts</label><input id="nTitle" maxlength="80" value="${esc(e?e.title:"")}" placeholder="piem. Jauna online izsole">
+    <label>Teksts</label><textarea id="nBody" maxlength="2000" placeholder="Kas mainījies? Katru punktu jaunā rindā.">${esc(e?e.body:"")}</textarea>
+    <div class="row" style="margin-top:12px"><button class="btn pri" onclick="newsSave()">${e?"Saglabāt":"Publicēt spēlētājiem"}</button>${e?`<button class="btn" onclick="A.editNews=null;render()">Atcelt</button>`:""}</div>
+    <p class="dim">Spēlētāji to redzēs logā „📰 Kas jauns” nākamajā ielogošanās reizē un sadaļā Bizness → 📰 Jaunumi.</p></div>
+  <div>${A.news.map(n=>`<div class="news"><div class="row between"><b>${({new:"✨",upd:"⬆️",fix:"🔧",info:"📢"})[n.tag]||"📢"} ${esc(n.title)}</b><span class="dim">${dt(n.t)}</span></div><div class="b">${esc(n.body)}</div>
+    <div class="row" style="margin-top:8px"><button class="btn sm" onclick="A.editNews='${n.id}';render()">✏️ Labot</button><button class="btn sm bad" onclick="newsDel('${n.id}')">Dzēst</button></div></div>`).join("")||`<div class="card empty">Vēl nav jaunumu</div>`}</div></div>`},
+
+server(){const c=A.cfg;
+  return`<h2>Servera iestatījumi</h2><p class="muted">Izmaiņas darbojas visiem spēlētājiem uzreiz (arī tiem, kas tagad spēlē). Cenas attiecas uz jauniem auto tirgū un jauniem pircējiem.</p>
+  <div class="card"><h3>Grūtības pakāpe</h3><div class="presets">${Object.entries(DIFF).map(([k,D])=>`<button class="preset ${c.diff===k?"on":""}" onclick="preset('${k}')"><b>${D.n}</b><span>${D.d}</span></button>`).join("")}
+    <button class="preset ${!DIFF[c.diff]?"on":""}" onclick="A.cfg.diff='custom';render()"><b>✏️ Pielāgota</b><span>pats iestati slīdņus zemāk</span></button></div></div>
+  <div class="card"><h3>Detalizēti</h3>${SLIDERS.map(([k,n,lo,hi,st,f,d])=>`<label>${n}</label><div class="slider"><input type="range" min="${lo}" max="${hi}" step="${st}" value="${c[k]}" oninput="sl('${k}',this.value)"><b id="sv_${k}">${f(+c[k])}</b></div><div class="dim">${d}</div>`).join("")}</div>
+  <div class="card"><h3>📢 Servera paziņojums</h3><input id="motd" maxlength="300" value="${esc(c.motd||"")}" placeholder="piem. Šovakar 22:00 serveris tiks atjaunots"><div class="dim">Parādās spēlētājiem kā paziņojums un jaunumu loga augšā. Atstāj tukšu, lai noņemtu.</div></div>
+  <div class="row"><button class="btn pri" onclick="cfgSave()">💾 Saglabāt un ieslēgt</button><button class="btn" onclick="preset('normal')">Atjaunot normālo</button></div>`},
+
+chat(){return`<h2>Čats</h2><div class="card">${A.chat.map(m=>`<div class="chat"><div class="tx"><b>${esc(m.nm)}</b> ${A.bans[m.uid]?'<span class="pill ban">bloķēts</span>':""} <span class="dim">${m.t&&m.t.toMillis?dt(m.t):""}</span><div>${esc(m.tx)}</div></div>
+  <button class="btn sm" onclick="openPl('${esc(m.uid)}')">👤</button><button class="btn sm bad" onclick="chatDel('${m.id}')">Dzēst</button></div>`).join("")||`<div class="empty">Čatā nav ziņu</div>`}</div>`}
+};
+
+// ===== Spēlētāja pārvaldība =====
+async function openPl(uid){A.sel=uid;A.save=null;if(A.tab!=="players"){A.tab="players"}render();
+  try{const [s,a]=await Promise.all([db.collection("saves").doc(uid).get(),db.collection("adm").doc(uid).get()]);
+    A.save=s.exists?JSON.parse(s.data().state):{};A.saveT=s.exists?s.data().t:0;A.adm=a.exists?a.data():null}catch(e){A.save={err:e.code||String(e)}}
+  if(A.sel===uid)render()}
+function rating(S){const r=(S.reviews||[]).slice(0,25);return r.length?r.reduce((s,x)=>s+x.s,0)/r.length:null}
+function plPanel(){const p=A.pmap[A.sel]||{uid:A.sel},S=A.save,ban=A.bans[A.sel];
+  if(!S)return`<div class="card">Ielādē saglabājumu…</div>`;
+  if(S.err)return`<div class="card"><b class="neg">Nevar nolasīt saglabājumu (${esc(S.err)})</b><p class="dim">Vai jaunais firestore.rules ir publicēts?</p></div>`;
+  const rt=rating(S),pend=A.adm&&A.adm.id&&A.adm.id!==S.admId;
+  const f=(k,n,cur,ph)=>`<div><label>${n}</label><input id="f_${k}" type="number" placeholder="${esc(ph??"")}"><div class="cur">tagad: ${cur}</div></div>`;
+  return`<div class="card"><div class="row between"><h3 style="margin:0"><span class="dot ${online(p)?"on":""}"></span>${esc(p.name||S.player||"?")}</h3>${ban?'<span class="pill ban">⛔ bloķēts</span>':""}</div>
+  <div class="dim">${esc(p.lot||S.lotName||"")} · ${esc(p.city||S.city||"")} · redzēts ${ago(p.t)} · saglabāts ${dt(A.saveT)}</div>
+  <div class="dim">UID: <code>${esc(A.sel)}</code></div>
+  <div class="grid g4" style="margin-top:10px;grid-template-columns:repeat(3,1fr)">
+    <div class="stat"><div class="v" style="font-size:18px">${eur(S.money)}</div><div class="l">nauda</div></div>
+    <div class="stat"><div class="v" style="font-size:18px">⚡ ${S.energy??"–"}</div><div class="l">enerģija</div></div>
+    <div class="stat"><div class="v" style="font-size:18px">🔑 ${S.keys??0}</div><div class="l">atslēgas</div></div>
+    <div class="stat"><div class="v" style="font-size:18px">${S.level||1}.</div><div class="l">līmenis</div></div>
+    <div class="stat"><div class="v" style="font-size:18px">★ ${rt?rt.toFixed(1):"–"}</div><div class="l">vērtējums</div></div>
+    <div class="stat"><div class="v" style="font-size:18px">${S.rep??"–"}</div><div class="l">reputācija</div></div></div>
+  ${pend?`<p class="pos">⏳ Iepriekšējās izmaiņas vēl gaida, kad spēlētājs ielogosies. Jaunās tiks pievienotas klāt.</p>`:""}</div>
+  <div class="card"><h3>✏️ Iestatīt vērtības</h3><div class="dim">Aizpildi tikai to, ko gribi mainīt. Spēlētājs to saņems uzreiz (ja spēlē) vai nākamajā ielogošanās reizē.</div>
+  <div class="fields">${f("money","💶 Nauda (€)",eur(S.money))}${f("energy","⚡ Enerģija",S.energy??"–")}${f("keys","🔑 Atslēgas",S.keys??0)}${f("rating","★ Vērtējums (1–5)",rt?rt.toFixed(1):"–","piem. 4.5")}${f("level","🎚️ Līmenis",S.level||1)}${f("rep","🤝 Reputācija (0–100)",S.rep??"–")}</div>
+  <label>Pievienot klāt (+/−)</label><div class="fields">${f("amoney","💶 + nauda","","piem. 500")}${f("aenergy","⚡ + enerģija","","piem. 20")}${f("akeys","🔑 + atslēgas","","piem. 3")}</div>
+  <label>Ziņa spēlētājam (nav obligāta)</label><input id="f_msg" maxlength="500" placeholder="piem. Kompensācija par kļūdu. Paldies, ka ziņoji!">
+  <div class="row" style="margin-top:12px"><button class="btn pri" onclick="plSend()">📤 Nosūtīt izmaiņas</button></div></div>
+  <div class="card"><h3>⚠️ Bīstamās darbības</h3><div class="row">
+    ${ban?`<button class="btn ok" onclick="plUnban()">✓ Atbloķēt</button>`:`<button class="btn bad" onclick="plBan()">⛔ Bloķēt</button>`}
+    <button class="btn" onclick="plReset(false)">↺ Sākt no nulles (vārds paliek)</button></div></div>`}
+function num(id){const v=$("f_"+id).value.trim();return v===""?undefined:+v}
+async function plSend(extra){const uid=A.sel,set={},add={};
+  if(!extra){for(const k of["money","energy","keys","rating","level","rep"]){const v=num(k);if(v!==undefined)set[k]=v}
+    for(const k of["money","energy","keys"]){const v=num("a"+k);if(v!==undefined)add[k]=v}
+    if(set.rating!==undefined&&(set.rating<1||set.rating>5))return toast("Vērtējumam jābūt no 1 līdz 5","bad")}
+  const msg=extra?"":$("f_msg").value.trim();
+  if(!extra&&!Object.keys(set).length&&!Object.keys(add).length&&!msg)return toast("Nav ko sūtīt","bad");
+  let cmd={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),set,add,msg,t:Date.now(),by:ME.uid,...(extra||{})};
+  // ja iepriekšējā komanda vēl nav izpildīta, apvieno
+  if(A.adm&&A.adm.id&&A.adm.id!==(A.save&&A.save.admId)){const o=A.adm;cmd.set={...(o.set||{}),...cmd.set};cmd.add={...(o.add||{})};
+    for(const k in add)cmd.add[k]=(+cmd.add[k]||0)+add[k];if(!cmd.msg&&o.msg)cmd.msg=o.msg;if(o.reset&&!cmd.reset)cmd.reset=o.reset}
+  try{await db.collection("adm").doc(uid).set(cmd);A.adm=cmd;toast("Nosūtīts ✓","good");render()}catch(e){toast("Neizdevās: "+e.code,"bad")}}
+async function plBan(){const why=prompt("Bloķēšanas iemesls (spēlētājs to redzēs):","Rupjības čatā");if(why===null)return;
+  try{await db.collection("bans").doc(A.sel).set({why:why.slice(0,300),t:Date.now(),by:ME.uid});A.bans[A.sel]={why};toast("Bloķēts","good");render()}catch(e){toast("Neizdevās: "+e.code,"bad")}}
+async function plUnban(){try{await db.collection("bans").doc(A.sel).delete();delete A.bans[A.sel];toast("Atbloķēts","good");render()}catch(e){toast("Neizdevās: "+e.code,"bad")}}
+function plReset(){if(!confirm("Tiešām dzēst šī spēlētāja progresu? Nauda, auto, līmenis un būves sāksies no nulles. Vārds un placis paliks. To nevar atsaukt."))return;plSend({reset:"keep",set:{},add:{},msg:"Tavs progress tika sākts no jauna."})}
+
+// ===== Kļūdas =====
+async function bugSt(id,st){try{await db.collection("bugs").doc(id).update({st,stAt:Date.now()});A.bugs.find(b=>b.id===id).st=st;render()}catch(e){toast("Neizdevās: "+e.code,"bad")}}
+async function bugDel(id){if(!confirm("Dzēst šo ziņojumu pavisam? To nevar atsaukt."))return;try{await db.collection("bugs").doc(id).delete();A.bugs=A.bugs.filter(b=>b.id!==id);render()}catch(e){toast("Neizdevās: "+e.code,"bad")}}
+function bugToNews(id){const b=A.bugs.find(x=>x.id===id);A.editNews=null;A.tab="news";render();$("nTag").value="fix";$("nTitle").value="Salabota kļūda";$("nBody").value=String(b.tx).slice(0,300);$("nTitle").focus()}
+
+// ===== Jaunumi =====
+async function newsSave(){const title=$("nTitle").value.trim(),body=$("nBody").value.trim(),tag=$("nTag").value;if(!title)return toast("Ieraksti virsrakstu","bad");
+  try{if(A.editNews)await db.collection("news").doc(A.editNews).update({title,body,tag});else await db.collection("news").add({title,body,tag,t:Date.now(),by:ME.uid});
+    A.editNews=null;await loadNews();toast("Publicēts ✓","good");render()}catch(e){toast("Neizdevās: "+e.code,"bad")}}
+async function newsDel(id){if(!confirm("Dzēst šo jaunumu?"))return;try{await db.collection("news").doc(id).delete();A.news=A.news.filter(n=>n.id!==id);render()}catch(e){toast("Neizdevās: "+e.code,"bad")}}
+
+// ===== Serveris =====
+function preset(k){const D=DIFF[k];A.cfg={...A.cfg,diff:k,price:D.price,pay:D.pay,eReg:D.eReg,xp:D.xp,hag:D.hag};render()}
+function sl(k,v){A.cfg[k]=+v;const S=SLIDERS.find(x=>x[0]===k);$("sv_"+k).textContent=S[5](+v);
+  if(A.cfg.diff!=="custom"){A.cfg.diff="custom";document.querySelectorAll(".preset").forEach((b,i,all)=>b.classList.toggle("on",i===all.length-1))}}
+async function cfgSave(){const c={...A.cfg,motd:$("motd").value.trim().slice(0,300),t:Date.now(),by:ME.uid};
+  try{await db.collection("config").doc("game").set(c);A.cfg=c;toast("Saglabāts. Spēlētājiem jau darbojas ✓","good");render()}catch(e){toast("Neizdevās: "+e.code,"bad")}}
+
+// ===== Čats =====
+async function chatDel(id){try{await db.collection("chat").doc(id).delete();toast("Ziņa dzēsta","good")}catch(e){toast("Neizdevās: "+e.code,"bad")}}
+
+boot();
+</script>
+</body>
+</html>

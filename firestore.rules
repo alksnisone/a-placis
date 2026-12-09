@@ -1,28 +1,62 @@
 rules_version = '2';
 // A-PLACIS: katrs spēlētājs var lasīt un rakstīt tikai savu saglabājumu.
 // Publiskā profila (tops, karte) var lasīt visi, bet mainīt tikai īpašnieks.
+// Admins: galvenais admina e-pasts zemāk, vai arī tas, kam datubāzē ir dokuments admins/{viņa uid} (izveido Firebase konsolē).
 service cloud.firestore {
   match /databases/{database}/documents {
-    // kļūdu ziņojumi: var tikai iesūtīt, nevar lasīt citu ziņojumus
+    function isAdmin() {
+      return request.auth != null && (
+        request.auth.token.email == 'aartursalksnis1234@gmail.com'
+        || exists(/databases/$(database)/documents/admins/$(request.auth.uid)));
+    }
+    // admins: katrs var pārbaudīt tikai, vai pats ir admins; izveidot var tikai konsolē
+    match /admins/{uid} {
+      allow read: if request.auth != null && request.auth.uid == uid;
+    }
+    // servera iestatījumi (grūtība, NPC) un jaunumi: lasa visi, maina admins
+    match /config/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+    match /news/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+    // admina izmaiņas spēlētājam (nauda, enerģija, atslēgas...): spēlētājs lasa savu, raksta tikai admins
+    match /adm/{uid} {
+      allow read: if request.auth != null && (request.auth.uid == uid || isAdmin());
+      allow write: if isAdmin();
+    }
+    // bloķētie spēlētāji
+    match /bans/{uid} {
+      allow read: if request.auth != null && (request.auth.uid == uid || isAdmin());
+      allow write: if isAdmin();
+    }
+    // kļūdu ziņojumi: spēlētājs var tikai iesūtīt; admins lasa, atzīmē un dzēš
     match /bugs/{id} {
       allow create: if request.auth != null && request.resource.data.uid == request.auth.uid && request.resource.data.tx is string && request.resource.data.tx.size() <= 1500;
+      allow read, update, delete: if isAdmin();
     }
     match /saves/{uid} {
       allow read, write: if request.auth != null && request.auth.uid == uid;
+      allow read: if isAdmin();
     }
     match /players/{uid} {
       allow read: if true;
       allow write: if request.auth != null && request.auth.uid == uid;
+      allow delete: if isAdmin();
     }
-    // čats: lasa ielogojušies spēlētāji; raksta tikai savā vārdā, īsas ziņas, servera laiks; labot/dzēst nevar
+    // čats: lasa ielogojušies spēlētāji; raksta tikai savā vārdā, īsas ziņas, servera laiks; labot nevar; dzēst var admins
     match /chat/{id} {
       allow read: if request.auth != null;
       allow create: if request.auth != null
+                    && !exists(/databases/$(database)/documents/bans/$(request.auth.uid))
                     && request.resource.data.keys().hasOnly(['uid','nm','tx','t'])
                     && request.resource.data.uid == request.auth.uid
                     && request.resource.data.nm is string && request.resource.data.nm.size() <= 40
                     && request.resource.data.tx is string && request.resource.data.tx.size() > 0 && request.resource.data.tx.size() <= 200
                     && request.resource.data.t == request.time;
+      allow delete: if isAdmin();
     }
   }
 }
