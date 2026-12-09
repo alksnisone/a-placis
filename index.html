@@ -10,7 +10,7 @@
 <meta name="format-detection" content="telephone=no">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
-<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="icon" type="image/svg+xml" href="logo.svg"><link rel="icon" type="image/png" href="icon-192.png">
 <meta name="theme-color" content="#130d26">
 <meta name="author" content="SCOT, sa-mp.lv">
 <meta name="copyright" content="© sa-mp.lv · SCOT">
@@ -36,8 +36,10 @@ b.pos,.pos{color:var(--mint)} .neg{color:var(--bad)}
 .hud{position:sticky;top:0;z-index:15;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);padding-top:env(safe-area-inset-top);background:rgba(19,13,38,.86);border-bottom:1px solid var(--line)}
 .hud-in{max-width:860px;margin:0 auto;padding:8px 12px 7px;display:flex;flex-direction:column;gap:6px}
 .hud-row{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
-.logo{font-family:var(--display);font-size:21px;line-height:1;margin-right:2px;white-space:nowrap}
-.logo b{color:var(--acc);font-weight:400}
+.logo{font-family:var(--display);font-size:21px;line-height:1;margin-right:2px;white-space:nowrap;display:flex;align-items:center;gap:6px}
+.mk{display:block;flex:none}
+.logo .mk{width:30px;height:30px;filter:drop-shadow(0 2px 6px rgba(255,122,69,.35))}
+.logo b{background:linear-gradient(90deg,#ffb347,#ff7a45 45%,#ff4f6d);-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:400}
 .chip{display:flex;flex-direction:column;justify-content:center;background:var(--card);border:1px solid var(--line);border-radius:13px;padding:3px 9px;min-height:40px;line-height:1.1;text-align:left}
 .chip .v{font-weight:900;font-size:14.5px;white-space:nowrap}
 .chip .l{font-size:9.5px;text-transform:uppercase;letter-spacing:.7px;color:var(--muted);white-space:nowrap}
@@ -315,8 +317,9 @@ main{padding-bottom:calc(190px + env(safe-area-inset-bottom))}
 #onb{position:fixed;inset:0;z-index:70;overflow:auto;background:radial-gradient(900px 500px at 50% 0%,#4a2b7a,transparent 70%),linear-gradient(180deg,#2a1b47,#130d26);
   padding:max(24px,env(safe-area-inset-top)) 16px max(24px,env(safe-area-inset-bottom));display:flex;justify-content:center}
 .onb-in{width:100%;max-width:480px;margin:auto 0}
-.onb-logo{font-family:var(--display);font-size:46px;text-align:center;line-height:1;text-shadow:0 6px 24px rgba(255,122,69,.35)}
-.onb-logo b{color:var(--acc);font-weight:400}
+.onb-logo{font-family:var(--display);font-size:46px;text-align:center;line-height:1;filter:drop-shadow(0 6px 24px rgba(255,122,69,.35))}
+.onb-logo .mk{width:92px;height:92px;margin:0 auto 14px}
+.onb-logo b{background:linear-gradient(90deg,#ffb347,#ff7a45 45%,#ff4f6d);-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:400}
 .onb-tag{text-align:center;color:var(--muted);margin:6px 0 18px}
 .onb-card{background:linear-gradient(180deg,#2b2150,#1d1639);border:1px solid var(--line);border-radius:24px;padding:18px;box-shadow:0 20px 50px -20px rgba(0,0,0,.8);animation:slide .3s}
 .onb-card h2{font-family:var(--display);font-weight:400;font-size:24px;margin:4px 0 2px}
@@ -405,8 +408,9 @@ main{padding-bottom:calc(190px + env(safe-area-inset-bottom))}
   main{padding:16px 20px 40px}
   .nav{top:0;bottom:0;right:auto;width:250px;border-top:0;border-right:1px solid var(--line);display:flex;flex-direction:column;padding:22px 14px;background:rgba(15,10,30,.96)}
   .sidelogo{display:block;font-family:var(--display);font-size:30px;line-height:1;margin:0 8px 26px}
-  .sidelogo b{color:var(--acc);font-weight:400}
-  .sidelogo span{display:block;font-family:var(--body);font-size:13px;font-weight:800;color:var(--muted);margin-top:6px;letter-spacing:.5px;text-transform:uppercase}
+  .sidelogo b{background:linear-gradient(90deg,#ffb347,#ff7a45 45%,#ff4f6d);-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:400}
+  .sidelogo .mk{width:56px;height:56px;margin-bottom:10px;filter:drop-shadow(0 4px 12px rgba(255,122,69,.35))}
+  .sidelogo #sideLot{display:block;font-family:var(--body);font-size:13px;font-weight:800;color:var(--muted);margin-top:6px;letter-spacing:.5px;text-transform:uppercase}
   .nav-in{display:flex;flex-direction:column;gap:6px;max-width:none;margin:0}
   .nav button{flex-direction:row;justify-content:flex-start;gap:14px;font-size:17px;padding:13px 16px;border-radius:16px;color:var(--muted)}
   .nav button .ic{font-size:21px}
@@ -736,9 +740,10 @@ button.vcar{cursor:pointer}@media(hover:hover){button.vcar:hover{background:rgba
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="apBg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffb347"/><stop offset=".5" stop-color="#ff7a45"/><stop offset="1" stop-color="#ff4f6d"/></linearGradient><linearGradient id="apGloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".38"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><linearGradient id="apCar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#ece6ff"/></linearGradient></defs><symbol id="apMark" viewBox="0 0 64 64"><rect x="2" y="2" width="60" height="60" rx="16" fill="url(#apBg)"/><path d="M2 18Q2 2 18 2H46Q62 2 62 18V24Q32 32 2 24Z" fill="url(#apGloss)"/><path d="M6 30 L17 22 L24 26 L37 13" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M31.5 12.2 L38.6 11.4 L37.8 18.5" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><g transform="rotate(16 49 15)"><path d="M43 15.5 L47.6 9.6 Q48.3 8.8 49.4 8.8 H57.6 Q59.6 8.8 59.6 10.8 V20.2 Q59.6 22.2 57.6 22.2 H49.4 Q48.3 22.2 47.6 21.4 Z" fill="#130d26"/><circle cx="47.2" cy="15.5" r="1.4" fill="#ffb347"/><text x="54.2" y="19.4" font-family="Russo One, Impact, Arial Black, sans-serif" font-size="10.5" font-weight="900" fill="#ffb347" text-anchor="middle">€</text></g><path d="M8 55H56" stroke="#130d26" stroke-opacity=".3" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="6 4.5"/><path d="M7.5 45V40Q7.5 37 10.5 36.4L19 34.6L26.4 28.4Q28 27 30.2 27H41.4Q43.8 27 45.4 28.6L51.2 34.4L55.8 35.4Q58.8 36 58.8 39V45Q58.8 47 56.8 47H9.5Q7.5 47 7.5 45Z" fill="url(#apCar)"/><path d="M21.8 34.4L27.9 29.2Q28.8 28.5 30 28.5H34.6V34.4Z" fill="#2a1b47"/><path d="M36.6 28.5H41Q42.6 28.5 43.6 29.5L48.6 34.4H36.6Z" fill="#2a1b47"/><path d="M35.6 35.4V45" stroke="#c9bdf0" stroke-width=".9"/><rect x="54.6" y="38" width="3.6" height="2.2" rx="1.1" fill="#ffb347"/><rect x="8" y="38.2" width="2.6" height="2.2" rx="1.1" fill="#ff4f6d"/><circle cx="19.5" cy="47" r="6" fill="#130d26"/><circle cx="19.5" cy="47" r="2.4" fill="#e6e0f7"/><circle cx="47" cy="47" r="6" fill="#130d26"/><circle cx="47" cy="47" r="2.4" fill="#e6e0f7"/></symbol></svg>
 <div class="hud"><div class="hud-in">
   <div class="hud-row">
-    <div class="logo">A-<b>PLACIS</b></div>
+    <div class="logo"><svg class="mk" aria-hidden="true"><use href="#apMark"/></svg><span>A-<b>PLACIS</b></span></div>
     <button class="chip lvl" onclick="popLevel(this)"><div class="v" id="hLvl">1. līm.</div><div class="mini-bar"><i id="hXp"></i></div></button>
     <button class="chip" onclick="popMoney(this)"><div class="v num" id="hMoney">€0</div><div class="l">nauda</div></button>
     <button class="chip" onclick="popEnergy(this)"><div class="v num" id="hEnergy">⚡</div><div class="mini-bar ebar"><i id="hEbar"></i></div></button>
@@ -746,6 +751,7 @@ button.vcar{cursor:pointer}@media(hover:hover){button.vcar:hover{background:rgba
     <button class="chip" onclick="setTab('biz')"><div class="v" id="hRate">★ –</div><div class="l">vērtējums · placis</div></button>
     <div class="worth">Tavs bizness ir vērts <b id="hWorth2"></b></div>
     <div class="spacer"></div>
+    <button class="iconbtn" id="bugBtn" title="Ziņot par kļūdu" onclick="bugDialog()">🐞</button>
     <button class="iconbtn" id="sndBtn" title="Skaņa">🔊</button>
     <button class="iconbtn outbtn" id="outBtn" title="Iziet no profila" onclick="askLogout()" style="display:none">✕</button>
   </div>
@@ -755,7 +761,7 @@ button.vcar{cursor:pointer}@media(hover:hover){button.vcar:hover{background:rgba
 
 <main id="view"></main>
 <div id="mentor"></div>
-<nav class="nav"><div class="sidelogo">A-<b>PLACIS</b><span id="sideLot"></span></div><div class="nav-in" id="nav"></div><div class="sidefoot"><button onclick="openGuide()">🧭 Ceļvedis</button><div class="row" style="gap:6px"><button class="iconbtn" onclick="document.getElementById('sndBtn').click()" id="sndBtn2">🔊</button><button class="iconbtn" id="musBtn" onclick="musicToggle()">🎶</button></div><button class="iconbtn bugbtn" onclick="bugDialog()" title="Ziņot par kļūdu">🐞</button><div class="copy side">© sa-mp.lv · SCOT</div></div></nav>
+<nav class="nav"><div class="sidelogo"><svg class="mk" aria-hidden="true"><use href="#apMark"/></svg><span class="wm">A-<b>PLACIS</b></span><span id="sideLot"></span></div><div class="nav-in" id="nav"></div><div class="sidefoot"><button onclick="openGuide()">🧭 Ceļvedis</button><div class="row" style="gap:6px"><button class="iconbtn" onclick="document.getElementById('sndBtn').click()" id="sndBtn2">🔊</button><button class="iconbtn" id="musBtn" onclick="musicToggle()">🎶</button></div><button class="iconbtn bugbtn" onclick="bugDialog()" title="Ziņot par kļūdu">🐞</button><div class="copy side">© sa-mp.lv · SCOT</div></div></nav>
 <aside id="side"></aside>
 <button class="sidebtn" onclick="toggleSide()" title="Telefons">📱</button>
 <div class="toasts" id="toasts"></div>
@@ -1022,7 +1028,7 @@ const has=k=>S.builds.includes(k);
 const cnt=k=>S.builds.filter(b=>b===k).length;
 const stations=()=>1+cnt("jack")+(has("lift")?1:0);
 const busy=()=>S.owned.filter(c=>c.job&&c.job.kind!=="svc"&&!(c.job.kind==="wash"&&has("wash"))).length;
-const maxE=()=>30+S.tier*5+Math.floor(S.level/3)*2;
+const maxE=()=>30+S.tier*5+Math.floor(S.level/3)*2+refPerk().e;
 const eMs=()=>E_MS*(has("coffee")?.65:1)*CFG.eReg;
 const xpNeed=l=>60+l*55;
 function useE(n){if(S.energy<n){toast(`😴 Par maz enerģijas. Nākamā ⚡ pēc ${fmt(S.eNext-now())}`,"bad");snd("bad");return false}
@@ -1032,13 +1038,13 @@ function addXp(n){if(n>0)n=Math.max(1,Math.round(n*CFG.xp));S.xp+=n;while(S.xp>=
   toast(`🎉 ${S.level}. līmenis! Enerģija pilna, +1 🔑.${un.length?" Atvērts: "+un.join(", "):""}`,"good");log(`Sasniegts ${S.level}. līmenis.`,"pos")}}
 function rating(){if(!S.reviews.length)return null;const r=S.reviews.slice(0,25);return r.reduce((s,x)=>s+x.s,0)/r.length}
 function lotClean(){return clamp(100-S.trash.length*9,20,100)}
-function attract(){return 1+(has("flags")?.15:0)+(has("neon")?.2:0)+(has("dog")?.05:0)+myAttract()}
+function attract(){const w=wint(),t=now(),xm=xmasOn();return 1+(has("flags")?.15:0)+(has("neon")?.2:0)+(has("dog")?.05:0)+myAttract()+(w.snowman>t?.04:0)+(xm&&w.tree===xmasYear()?.06:0)+(xm&&w.lights===xmasYear()?.03:0)}
 function callsPerMin(c,price,honest){
   const saved=c.faults.map(f=>f.disclosed);c.faults.forEach(fa=>fa.disclosed=honest&&fa.known&&!fa.fix);
   const per=value(c,"buyer");c.faults.forEach((fa,i)=>fa.disclosed=saved[i]);
   const r=price/per,rt=rating();
   const t=now(),buzz=(S.viral>t?1.6:1)*(S.scandal>t?.45:1)*(S.police&&S.police.until>t?.5:1);
-  return buzz*adsCalls(adsOf(c))*clamp(1.7-(r-1)*4,.08,3.2)*TIERS[S.tier].mult*myCallMult()*wxMult()*buffMult()*listBoost(c)*repMult()*(.6+.4*lotClean()/100)*(.7+.3*c.clean/100)*attract()*.22;
+  return buzz*adsCalls(adsOf(c))*clamp(1.7-(r-1)*4,.08,3.2)*TIERS[S.tier].mult*myCallMult()*wxMult()*buffMult()*refPerk().calls*listBoost(c)*repMult()*(.6+.4*lotClean()/100)*(.7+.3*c.clean/100)*attract()*.22;
 }
 function worth(){return S.money+S.owned.reduce((s,c)=>s+value(c,"known"),0)+myVal()+collWorth()-(S.loan?S.loan.owe:0)}
 function weekProfit(){return S.week.profit}
@@ -1587,9 +1593,70 @@ function shopBuy(k,how){const it=SHOP.find(x=>x.k===k);if(!it)return;
   if(k==="lawyer")S.heat=Math.max(0,S.heat-30);
   if(k==="key")S.keys=(S.keys||0)+1;
   toast(`${it.ic} ${it.name}: gatavs!`,"good");render()}
-function vShop(){
+// ===== Uzaicini draugus =====
+// Draugs atver saiti ?ref=KODS (vai ieraksta kodu līdz 3. līmenim) un sāk ar +€1000.
+// Tu saņem 🔑, kad draugs tiešām spēlē: pirmais pārdotais auto, 3. un 5. līmenis. Nedēļā ne vairāk kā REF.week 🔑, pārējās nāk nākamajā nedēļā.
+const REF={bonus:1000,friendFirst:15,first:15,l3:25,l5:50,week:150,max:10};
+try{const r=new URLSearchParams(location.search).get("ref");if(r&&/^[A-Za-z0-9]{4,40}$/.test(r))localStorage.setItem("apRef",r.toUpperCase().slice(0,12))}catch(e){}
+const refCode=uid=>String(uid||"").slice(0,8).toUpperCase();
+const refWeek=()=>Math.floor((Date.now()+3*864e5)/(7*864e5));
+function refPerk(){const n=S&&S.refList?S.refList.filter(f=>f.level>=3).length:0;return{n,e:n>=5?15:n>=1?5:0,calls:n>=3?1.05:1}}
+function refLink(){return location.origin+location.pathname+"?ref="+refCode(FB.user&&FB.user.uid)}
+function refShare(copy){if(!(typeof FB!=="undefined"&&FB.user))return toast("Uzaicināt var, kad spēlē ar kontu.","bad");
+  const url=refLink(),tx=`Spēlē ar mani A-PLACIS: pērc, salabo un pārdod lietotus auto! Ar manu saiti sāksi ar +${eur(REF.bonus)}.`;
+  if(!copy&&navigator.share)navigator.share({title:"A-PLACIS",text:tx,url}).catch(()=>{});
+  else try{navigator.clipboard.writeText(tx+" "+url).then(()=>toast("🔗 Saite nokopēta","good"),()=>toast(url))}catch(e){toast(url)}}
+// kods → spēlētāja uid (pārbauda, ka kods tiešām atbilst tā uid, lai kodu nevar “nozagt”)
+async function refResolve(code){code=String(code||"").toUpperCase().trim();if(code.length<6)return null;
+  try{const q=await FB.db.collection("players").where("rc","==",code).limit(5).get();let u=null;q.forEach(d=>{if(!u&&refCode(d.id)===code)u=d.id});return u}catch(e){return null}}
+async function refJoin(code,auto){const me=FB.user&&FB.user.uid;if(!me||S.refBy)return;
+  if(code===refCode(me)){if(!auto)toast("Sevi uzaicināt nevar 🙂","bad");return}
+  if(!auto&&S.level>3)return toast("Kodu var ievadīt tikai līdz 3. līmenim.","bad");
+  const u=await refResolve(code);if(!u||u===me){if(!auto)toast("Tāda koda nav.","bad");return}
+  S.refBy=u;S.refAt=Date.now();gain(REF.bonus);try{localStorage.removeItem("apRef")}catch(e){}
+  log(`🤝 Pievienojies pēc drauga ielūguma: +${eur(REF.bonus)}.`,"pos");toast(`🤝 Drauga ielūgums! +${eur(REF.bonus)} sākumam.`,"good");FB.dirty=true;cloudPush(true);render()}
+function refJoinInput(){const i=document.getElementById("refIn");if(i)refJoin(i.value)}
+function refPub(){return FB.user?{rc:refCode(FB.user.uid),...(S.refBy?{rb:S.refBy}:{})}:{}}
+// atslēgu izmaksa ar nedēļas griestiem
+function refPay(n,why){const w=refWeek();if(!S.refWk||S.refWk.w!==w)S.refWk={w,n:0};const can=Math.max(0,REF.week-S.refWk.n),now_=Math.min(n,can);
+  if(now_>0){S.keys=(S.keys||0)+now_;S.refWk.n+=now_;S.refEarn=(S.refEarn||0)+now_}if(n>now_)S.refPend=(S.refPend||0)+n-now_;
+  toast(`🤝 ${why}: +${now_} 🔑${n>now_?` (vēl ${n-now_} 🔑 nāks nākamajā nedēļā)`:""}`,"good");log(`🤝 ${why}: +${now_} 🔑.`,"pos")}
+function refTick(){if(!(typeof FB!=="undefined"&&FB.user)||!S||!S.player)return;
+  // jauns konts ar saiti
+  if(!S.refBy&&!S.refTried&&S.level<=3){let c=null;try{c=localStorage.getItem("apRef")}catch(e){}S.refTried=true;if(c)refJoin(c,true)}
+  // draugam: pirmais pārdotais auto
+  if(S.refBy&&!S.refFirst&&S.stats.sold>=1){S.refFirst=true;S.keys=(S.keys||0)+REF.friendFirst;toast(`🤝 Pirmais auto pārdots! Ielūguma bonuss: +${REF.friendFirst} 🔑`,"good")}
+  // atliktās atslēgas jaunajā nedēļā
+  if(S.refPend&&(!S.refWk||S.refWk.w!==refWeek())){const p=S.refPend;S.refPend=0;refPay(p,"Atliktās draugu atslēgas")}}
+async function refPull(){if(!(typeof FB!=="undefined"&&FB.user)||!S||!S.player)return;const me=FB.user.uid;
+  try{const q=await FB.db.collection("players").where("rb","==",me).limit(50).get();const L=[];
+    q.forEach(d=>{if(d.id===me)return;const p=d.data();L.push({uid:d.id,nm:clean(String(p.name||"?").slice(0,24)),lot:clean(String(p.lot||"").slice(0,30)),level:p.level||1,sold:p.sold||0,t:p.t||0})});
+    L.sort((a,b)=>b.level-a.level);S.refList=L;S.refC=S.refC||{};let k=0,ch=false;
+    for(const f of L){const c=S.refC[f.uid]=S.refC[f.uid]||{};if(Object.keys(S.refC).length>REF.max&&!c.in)continue;c.in=1;
+      if(f.sold>=1&&!c.f){c.f=1;refPay(REF.first,`${f.nm} pārdeva pirmo auto`);ch=true}
+      if(f.level>=3&&!c.l3){c.l3=1;refPay(REF.l3,`${f.nm} sasniedza 3. līmeni`);ch=true}
+      if(f.level>=5&&!c.l5){c.l5=1;refPay(REF.l5,`${f.nm} sasniedza 5. līmeni`);ch=true}}
+    if(ch){FB.dirty=true;save()}if(S.tab==="shop")render()}catch(e){}}
+function refPanel(){const on=typeof FB!=="undefined"&&FB.on&&FB.user;
+  if(!on)return`<div class="panel"><h3>🤝 Uzaicini draugus</h3><div class="sub2">Draugus var uzaicināt, kad spēlē ar kontu.</div></div>`;
+  const pk=refPerk(),L=S.refList||[],code=refCode(FB.user.uid),C=S.refC||{};
+  const step=(n,t,b)=>`<div class="shopi" style="text-align:center"><b style="font-size:20px;color:var(--acc2)">${n}</b><div class="sub2">${t}</div><b>${b}</b></div>`;
+  const tier=(n,t)=>`<div class="row between" style="padding:7px 10px;margin:4px 0;border-radius:10px;background:${pk.n>=n?"rgba(255,200,61,.16)":"rgba(255,255,255,.04)"}"><span><b>${n}</b> ${n===1?"draugs":"draugi"} · ${t}</span><b>${pk.n>=n?"✓":`${Math.min(pk.n,n)}/${n}`}</b></div>`;
+  return`<div class="panel" style="border:1px solid rgba(255,200,61,.35)"><h3>🤝 Uzaicini draugus</h3>
+  <div class="sub2">Draugs sāk ar <b>+${eur(REF.bonus)}</b>. Tu saņem 🔑, kad viņš tiešām spēlē. Viņam vēl +${REF.friendFirst} 🔑 par pirmo pārdoto auto.</div>
+  <div class="shopg" style="grid-template-columns:repeat(auto-fit,minmax(130px,1fr));margin:10px 0">${step(1,"Draugs atver tavu saiti",`+${eur(REF.bonus)} viņam`)}${step(2,"Pārdod pirmo auto",`+${REF.first} 🔑 tev`)}${step(3,"Sasniedz 3. līmeni",`+${REF.l3} 🔑 tev`)}${step(4,"Sasniedz 5. līmeni",`+${REF.l5} 🔑 tev`)}</div>
+  <div style="text-align:center;margin:8px 0"><span style="display:inline-block;font-family:var(--display);font-size:26px;letter-spacing:4px;padding:6px 18px;border-radius:10px;background:#f4f1e6;color:#1a1a24">${code}</span></div>
+  <div class="row" style="gap:8px"><button class="btn pri" style="flex:1" onclick="refShare()">📤 Dalīties</button><button class="btn" style="flex:1" onclick="refShare(true)">🔗 Kopēt saiti</button></div>
+  <h3 style="margin-top:14px">Draugu tīkls</h3><div class="sub2">Skaitās draugi, kas sasnieguši 3. līmeni.</div>
+  ${tier(1,"+5 ⚡ maks. enerģija")}${tier(3,"+5% zvani")}${tier(5,"+15 ⚡ maks. enerģija kopā")}
+  <h3 style="margin-top:14px">Tavi draugi (${L.length})</h3>
+  ${L.length?L.map(f=>{const c=C[f.uid]||{},m=(ok,t)=>`<span style="color:${ok?"var(--mint)":"var(--mut,#aaa)"}">${ok?"✓":"○"} ${t}</span>`;return`<div class="shopi" style="margin:5px 0;text-align:left"><b>${esc(f.nm)}</b> <span class="sub2">${esc(f.lot)} · ${f.level}. līm.</span><div class="row" style="gap:12px;font-size:13px">${m(c.f,"pirmais auto")}${m(c.l3,"3. līmenis")}${m(c.l5,"5. līmenis")}</div></div>`}).join(""):`<div class="sub2">Vēl neviena. Nosūti saiti draugam!</div>`}
+  <div class="sub2" style="margin-top:8px">Nopelnīts ${S.refEarn||0} 🔑. Atslēgas nāk par pirmajiem ${REF.max} draugiem, nedēļā līdz ${REF.week} 🔑 (pārējās nāk nākamajā nedēļā). Par pašu reģistrāciju atslēgu nav: tikai tad, kad draugs tiešām spēlē.</div>
+  ${!S.refBy&&S.level<=3?`<h3 style="margin-top:14px">Tev ir drauga kods?</h3><div class="row" style="gap:8px"><input id="refIn" maxlength="8" placeholder="KODS" style="flex:1;text-transform:uppercase"><button class="btn pri" onclick="refJoinInput()">Ievadīt</button></div><div class="sub2">Var tikai līdz 3. līmenim. Saņemsi +${eur(REF.bonus)}.</div>`:S.refBy?`<div class="sub2" style="margin-top:8px">✓ Tu spēlē pēc drauga ielūguma.</div>`:""}</div>`}
+function vShop(){if(!S.refPullAt||Date.now()-S.refPullAt>60000){S.refPullAt=Date.now();setTimeout(refPull,50)}
   return `<h2 class="t">Veikals</h2><p class="lead">Šeit tērē 🔑 atslēgas vai spēles naudu. Īsta nauda te nav vajadzīga: atslēgas dod līmeņi, dienas darbi un nedēļas mērķi.</p>
   <div class="panel"><div class="row between"><h3>Tev ir</h3><b style="font-size:20px">🔑 ${S.keys||0}</b></div></div>
+  ${refPanel()}
   <div class="shopg">${SHOP.map(it=>`<div class="shopi"><div class="ic">${it.ic}</div><b>${it.name}</b><div class="sub2">${it.desc}</div>
     <div class="row" style="margin-top:8px;gap:6px">${it.keys?`<button class="btn sm ${(S.keys||0)>=it.keys?"pri":""}" onclick="shopBuy('${it.k}','k')">${it.keys} 🔑</button>`:""}${it.eur?`<button class="btn sm" onclick="shopBuy('${it.k}','e')">${eur(it.eur)}</button>`:""}</div></div>`).join("")}</div>`}
 // ===== Šķūnis: konteineri un glabātuve =====
@@ -1664,16 +1731,67 @@ function vShed(){const t=now(),sh=S.shed||[];
     ${S.level<B.lvl?`<span class="sub2">🔒 ${B.lvl}. līm.</span>`:`<button class="btn sm pri" onclick="buyBox('${B.k}')">Skatīt</button>`}</div>`).join("")}</div>
   ${free.length?`<div class="panel"><h3>🅿️ Nolikt šķūnī</h3><div class="sub2">Atbrīvo vietu plačā.</div>${free.map(c=>`<div class="row between" style="margin-top:6px"><span>${c.make} ${c.model}</span><button class="btn sm" onclick="lotToShed('${c.id}')">Uz šķūni</button></div>`).join("")}</div>`:""}</div>`}
 // ===== Laikapstākļi =====
-const WX={sun:{ic:"☀️",n:"Saulains",calls:1.1},cloud:{ic:"☁️",n:"Mākoņains",calls:1},rain:{ic:"🌧️",n:"Lietus",calls:.85},snow:{ic:"🌨️",n:"Sniegs",calls:.8},fog:{ic:"🌫️",n:"Migla",calls:.92}};
+const WX={sun:{ic:"☀️",n:"Saulains",calls:1.1,foot:1.2},cloud:{ic:"☁️",n:"Mākoņains",calls:1,foot:1},rain:{ic:"🌧️",n:"Lietus",calls:.85,foot:.4},snow:{ic:"🌨️",n:"Sniegs",calls:.8,foot:.55},fog:{ic:"🌫️",n:"Migla",calls:.92,foot:.75}};
 function wxRoll(){const w=season().k==="winter";const r=Math.random();return w?(r<.25?"sun":r<.55?"cloud":r<.85?"snow":"fog"):(r<.38?"sun":r<.68?"cloud":r<.9?"rain":"fog")}
 function wxTick(t,dt){if(!S.wx||!WX[S.wx.cur])S.wx={cur:wxRoll(),next:wxRoll(),at:t+rnd(15,40)*60000};let ch=false;
-  while(t>=S.wx.at){S.wx.cur=S.wx.next;S.wx.next=wxRoll();S.wx.at+=rnd(15,40)*60000;ch=true;if(!SILENT&&t-S.wx.at<60000)toast(`${WX[S.wx.cur].ic} Laiks mainās: ${WX[S.wx.cur].n}`)}
+  while(t>=S.wx.at){const was=S.wx.cur,at0=S.wx.at;S.wx.cur=S.wx.next;S.wx.next=wxRoll();S.wx.at+=rnd(15,40)*60000;ch=true;
+    const rb=(was==="rain"||was==="snow")&&S.wx.cur==="sun";if(rb)S.wx.rb=at0+45*60000;
+    if(!SILENT&&t-at0<60000)toast(rb?`🌈 ${was==="rain"?"Lietus beidzās":"Sniegs mitējās"}, uzspīdēja saule. Cilvēki iznāk ārā: 45 min vairāk garāmgājēju!`:`${WX[S.wx.cur].ic} Laiks mainās: ${WX[S.wx.cur].n} · garāmgājēji ${pctTxt(WX[S.wx.cur].foot/WX[was].foot)}`,rb||WX[S.wx.cur].foot>=WX[was].foot?"good":"bad")}
   const m=dt/60000;
   if(S.wx.cur==="snow")S.snowC=Math.min(100,(S.snowC||0)+m*2.5);else S.snowC=Math.max(0,(S.snowC||0)-m*(S.wx.cur==="sun"?2:.6));
   if(S.wx.cur==="rain"||S.wx.cur==="snow")for(const c of S.owned)if(!c.job&&!c.arrive&&Math.random()<m*.25)c.clean=Math.max(10,c.clean-1);
   return ch}
-function wxMult(){const w=S.wx&&WX[S.wx.cur];return (w?w.calls:1)*(1-(S.snowC||0)/250)}
-function clearSnow(){if((S.snowC||0)<5)return;if(S.energy<2){toast("Nav enerģijas.","bad");return}S.energy-=2;S.snowC=0;addXp(2);snd("pop");toast("❄️ Sniegs notīrīts no auto un plača!","good");render()}
+// Garāmgājēji: cik cilvēku iet gar placi (laiks, diennakts, gadalaiks, sniegs). Ap ceturtdaļu zvanu nāk no viņiem.
+function footParts(t=now()){const cur=S.wx?.cur,w=WX[cur]||WX.cloud,nf=nightF(t),h=hourOf(t),k=season().k;
+  const day=(1-.9*nf*(xmasOn()&&wint().lights===xmasYear()?.75:1))*((h>=7&&h<9)||(h>=16&&h<19)?1.15:1),sea=k==="summer"?1.1:k==="winter"?.85:1,rb=cur==="sun"&&S.wx?.rb>t?1.25:1,sn=1-(S.snowC||0)/400;
+  return{w:w.foot,day,sea,rb,sn,all:w.foot*day*sea*rb*sn}}
+function footF(t){return footParts(t).all}
+function pctTxt(m){const p=Math.round((m-1)*100);return p>=0?`+${p}%`:`−${-p}%`}
+function wxMult(){const w=S.wx&&WX[S.wx.cur];return (w?w.calls:1)*(1-(S.snowC||0)/250)*(.75+.25*footF())}
+function openFoot(){const f=footParts(),nt=nightF(now())>.5,w=WX[S.wx?.cur]||WX.cloud,
+  r=(ic,n,m)=>`<div class="row between" style="margin:4px 0"><span>${ic} ${n}</span><b style="color:${m>=1?"var(--mint)":"var(--bad)"}">${pctTxt(m)}</b></div>`;
+  dialog("🚶 Garāmgājēji",`<p class="sub2">Jo vairāk cilvēku iet gar placi, jo vairāk apstājas pie auto un zvana. Apmēram ceturtdaļa zvanu nāk no garāmgājējiem.</p>
+  ${r(w.ic,w.n,f.w)}${r(nt?"🌙":"🕐",nt?"Nakts":"Diennakts laiks",f.day)}${r("🗓️",season().n,f.sea)}${f.rb>1?r("🌈","Saule pēc lietus",f.rb):""}${(S.snowC||0)>=5?r("❄️","Sniegs placī",f.sn):""}
+  <div class="row between" style="margin-top:10px;border-top:1px solid rgba(255,255,255,.12);padding-top:8px"><b>Garāmgājēji kopā</b><b>${Math.round(f.all*100)}%</b></div>
+  <div class="row between"><span>Zvani no laika un garāmgājējiem</span><b>${pctTxt(wxMult())}</b></div>`,[{l:"Skaidrs",c:"pri"}])}
+// cilvēciņi uz ietves: skaits pēc footF, lietū ar lietussargiem, ziemā cepurēs
+function pedsSvg(t,y0){const n=Math.min(7,Math.round(footF(t)*5)),cur=S.wx?.cur,win=season().k==="winter",out=[];
+  const COL=["#c94f4f","#4f7ac9","#5fa36b","#c9a24f","#7a5fc9","#3d4a5c","#b86a3d"],UMB=["#2b2b38","#c94f4f","#3a6ea5","#e0b02a"];
+  for(let i=0;i<n;i++){const rev=i%2===1,du=46+(i*13)%24,ph=((t/1000+i*19.7)%du).toFixed(1),yy=y0+(rev?.68:.32),xa=-14,xb=W+16;
+    const[a0,b0]=P(rev?xb:xa,yy,0),[a1,b1]=P(rev?xa:xb,yy,0),col=COL[(i*3+Math.floor(t/600000))%COL.length];
+    const umb=cur==="rain"||(cur==="snow"&&i%2===0)?`<line x1="0" y1="-40" x2="0" y2="-22" stroke="#222" stroke-width="1"/><path d="M-12 -38 Q0 -54 12 -38 Z" fill="${UMB[i%UMB.length]}"/>`:"";
+    const hat=win?`<path d="M-5.5 -33 a5.5 5 0 0 1 11 0 z" fill="${COL[(i+2)%COL.length]}"/><circle cx="0" cy="-38.5" r="2" fill="#fff"/>`:`<path d="M-5 -32 a5 5 0 0 1 10 0 z" fill="#4a3426"/>`;
+    out.push(`<g pointer-events="none" opacity="${cur==="fog"?.7:1}"><animateTransform attributeName="transform" type="translate" from="${a0.toFixed(1)} ${b0.toFixed(1)}" to="${a1.toFixed(1)} ${b1.toFixed(1)}" dur="${du}s" begin="-${ph}s" repeatCount="indefinite"/><g transform="scale(.8)"><ellipse cx="0" cy="0" rx="7" ry="3" fill="rgba(0,0,0,.3)"/><rect x="-3.8" y="-12" width="3.2" height="12" rx="1.4" fill="#2a2a38"><animate attributeName="y" values="-12;-10;-12" dur=".7s" repeatCount="indefinite"/></rect><rect x=".6" y="-12" width="3.2" height="12" rx="1.4" fill="#2a2a38"><animate attributeName="y" values="-10;-12;-10" dur=".7s" repeatCount="indefinite"/></rect><rect x="-5.5" y="-26" width="11" height="16" rx="4.5" fill="${col}"/><circle cx="0" cy="-30.5" r="5" fill="#f1c9a5"/>${hat}${umb}</g></g>`)}
+  return out.join("")}
+function clearSnow(){if((S.snowC||0)<5){toast("Sniega gandrīz nav.");return}if(S.energy<2){toast("Nav enerģijas.","bad");return}S.energy-=2;S.snowC=Math.max(0,S.snowC-50);addXp(2);snd("pop");toast("❄️ Paņēmi lāpstu: sniegs −50%.","good")}
+// ===== Ziema placī: sniegs, smiltis, lāstekas, svētku rotājumi =====
+function wint(){if(!S.wint)S.wint={};return S.wint}
+function xmasYear(){const d=new Date();return d.getMonth()===0?d.getFullYear()-1:d.getFullYear()}
+function xmasOn(){const d=new Date();return (d.getMonth()===11)||(d.getMonth()===0&&d.getDate()<=10)}
+function iceOk(){return wint().ice>now()-3*86400000}
+function winterTick(t){const w=wint();if(w.kidAt&&t>=w.kidAt){w.kidAt=0;S.snowC=0;if(!SILENT)toast("🧒 Kaimiņa puika notīrīja visu placi. Sniegs 0%.","good");return true}return false}
+function winterAct(k){const w=wint(),t=now(),en=n=>{if(S.energy<n){toast("Nav enerģijas.","bad");return false}S.energy-=n;return true},pay=n=>{if(S.money<n){toast("Nepietiek naudas.","bad");return false}spend(n);return true};
+  if(k==="self")clearSnow();
+  else if(k==="kid"){if(w.kidAt>t||(S.snowC||0)<5)return;if(!pay(20))return;w.kidAt=t+10*60000;toast("🧒 Puika paņēma lāpstu. Pēc 10 min plācis būs tīrs.","good")}
+  else if(k==="sand"){if(!pay(5))return;w.sand=Math.max(t,w.sand||0)+12*3600000;toast("🟤 Izkaisīji smiltis: 12 h neviens nepaslīdēs.","good")}
+  else if(k==="snowman"){if(w.snowman>t||(S.snowC||0)<20)return;if(!en(3))return;w.snowman=t+3*86400000;addXp(2);toast("⛄ Uztaisīji sniegavīru pie vārtiem: pievilcība +4% uz 3 dienām.","good")}
+  else if(k==="ice"){if(iceOk())return;if(!en(2))return;w.ice=t;addXp(1);toast("🧊 Lāstekas nosistas. 3 dienas vari būt mierīgs.","good")}
+  else if(k==="tree"){if(w.tree===xmasYear())return;if(!pay(70))return;w.tree=xmasYear();toast("🎄 Egle pie vārtiem! Pievilcība +6% līdz svētku beigām.","good")}
+  else if(k==="lights"){if(w.lights===xmasYear())return;if(!pay(35))return;w.lights=xmasYear();toast("💡 Virtenes uz žoga: pievilcība +3%, naktī vairāk garāmgājēju.","good")}
+  snd("pop");render();openWinter()}
+function openWinter(){const w=wint(),t=now(),sc=Math.round(S.snowC||0),xm=xmasOn(),y=xmasYear(),win=season().k==="winter";
+  const opt=(k,ic,n,d,cost,dis)=>`<button class="btn" style="display:flex;justify-content:space-between;align-items:center;width:100%;text-align:left;margin:5px 0;padding:9px 12px;${dis?"opacity:.5":""}" ${dis?"disabled":""} onclick="winterAct('${k}')"><span><b>${ic} ${n}</b><br><span class="sub2">${d}</span></span><b>${cost}</b></button>`;
+  const body=`<div class="row between"><b>❄️ Sniegs placī</b><b>${sc}%</b></div><div class="pb" style="margin:4px 0 6px"><i style="width:${sc}%;background:#dfeaf7"></i></div>
+  <div class="sub2">Sniegs aizbaida garāmgājējus (šobrīd ${pctTxt(1-sc/400)}) un zvanus (${pctTxt(1-sc/250)}). Saulē kūst pats, bet lēni.</div>
+  ${opt("self","🧹","Tīrīt pašam","Sniegs −50% uzreiz.","2 ⚡",sc<5)}
+  ${opt("kid","🧒","Kaimiņa puika",w.kidAt>t?`Tīra… gatavs pēc ${fmt(w.kidAt-t)}`:"Pēc 10 min viss plācis tīrs.","€20",sc<5||w.kidAt>t)}
+  ${opt("sand","🟤","Smiltis",w.sand>t?`Izkaisīts vēl ${fmt(w.sand-t)}. Var piebērt.`:"12 h neviens nepaslīd. Bez smiltīm slidenā placī pircējs var nokrist.","€5",false)}
+  ${opt("ice","🧊","Nosist lāstekas",iceOk()?"Notīrītas. Atkal izaugs pēc pāris dienām.":"Ja lāsteka nokrīt uz ietves, pašvaldība var uzlikt sodu.","2 ⚡",iceOk())}
+  ${opt("snowman","⛄","Sniegavīrs",w.snowman>t?`Stāv vēl ${fmt(w.snowman-t)}`:sc<20?"Vajag vismaz 20% sniega.":"Pievilcība +4% uz 3 dienām.","3 ⚡",w.snowman>t||sc<20)}
+  ${xm?`<h3 style="margin:12px 0 4px">🎄 Svētki</h3>
+  ${opt("tree","🎄","Egle pie vārtiem",w.tree===y?"Stāv līdz svētku beigām.":"Pievilcība +6% līdz 10. janvārim.","€70",w.tree===y)}
+  ${opt("lights","💡","Virtenes uz žoga",w.lights===y?"Deg katru nakti.":"Pievilcība +3%, naktī +30% garāmgājēju.","€35",w.lights===y)}`:""}`;
+  dialog(win?"❄️ Ziema placī":"❄️ Sniegs placī",body,[{l:"Aizvērt"}])}
 // ===== Bonusi (buffi) =====
 function buffs(){const t=now(),b=[];
   if(S.tv>t)b.push(["📺 Tavs placis TV · zvani +30%",S.tv,"good"]);
@@ -1687,6 +1805,8 @@ function buffs(){const t=now(),b=[];
 function buffMult(){const t=now();return (S.tv>t?1.3:1)*(S.news>t?1.1:1)*(S.adUntil>t?1.1:1)}
 // ===== Veiksme / neveiksme =====
 const LUCK=[
+  [()=>season().k==="winter"&&(S.snowC||0)>30&&!(wint().sand>now()),()=>{const v=ri(20,50);spend(v);S.rep=Math.max(0,(S.rep??50)-2);return["Neveiksme",`Pircējs paslīdēja uz slidenā plača. Kompensācija ${eur(v)}, reputācija −2. Smiltis maksā €5.`]}],
+  [()=>season().k==="winter"&&!iceOk(),()=>{const v=ri(30,60);spend(v);wint().ice=now();return["Neveiksme",`Lāsteka nokrita no jumta uz ietves. Pašvaldības sods ${eur(v)}.`]}],
   [()=>S.complaints.length>0,()=>{const cp=S.complaints.shift();return["Veiksme",`Paveicās: ${cp.who} pircējam izlīda vaina (${cp.fault.toLowerCase()}), bet viņš pazaudēja tavu numuru.`]}],
   [()=>true,()=>{const v=ri(20,60);gain(v);return["Veiksme",`Kaimiņš atdeva vecās riepas, pārdevi tās par ${eur(v)}.`]}],
   [()=>true,()=>{S.news=now()+20*60000;return["Veiksme","Vietējā avīze uzrakstīja par tavu placi: zvani +10% 20 min."]}],
@@ -1715,7 +1835,7 @@ function openGuide(){dialog("📖 Ceļvedis",`<div class="guide">
   <p><b>5. Pircēji.</b> Zvana, tu aicini uz apskati, pircējs atbrauc un skatās pēc sava rakstura. Tad darījums, atlaide vai aiziešana. Garantija dod mierīgākas sūdzības.</p>
   <p><b>6. Atsauksmes.</b> ★ ietekmē zvanus. Atbildi uz tām: paldies, atvainoties vai atcirst.</p>
   <p><b>7. Augsme.</b> Līmeņi, nedēļas mērķi un ceļš uz impēriju. Atslēgas 🔑 paātrina gaidīšanu.</p>
-  <p><b>Laiks iet arī tad, kad spēle ir aizvērta</b> (līdz 48 h). Laikapstākļi maina zvanus: lietū un sniegā zvana mazāk.</p></div>`,[{l:"Skaidrs",c:"pri"}])}
+  <p><b>Laiks iet arī tad, kad spēle ir aizvērta</b> (līdz 48 h). Laikapstākļi maina zvanus: lietū un sniegā zvana mazāk. 🚶 Garāmgājēji: saulē un dienā gar placi iet daudz cilvēku, lietū, sniegā un naktī maz. Kad pēc lietus uzspīd saule, 45 min nāk vairāk.</p></div>`,[{l:"Skaidrs",c:"pri"}])}
 // ===== Mūzika: oriģināls lo-fi grūvs (Web Audio, bez failiem) =====
 let MUS=null;
 const MZ={bpm:84,step:0,next:0,bus:null,noise:null,
@@ -2055,7 +2175,7 @@ function renderOnboard(){
     body=`<h2>Pirmais auto pārdošanai</h2><p class="sub2">Tev paliek ${eur(money)}. Izvēlies pirmo auto, ko nopirkt, sakopt un pārdot dārgāk. To atvedīs uz <b>${esc(ONB.lot)}</b>.</p>
     <div class="obcars">${ONB.cars.map((c,i)=>`<button class="obcar" onclick="obFinish(${i})">${carSvg(c,150)}<b>${c.make} ${c.model}</b><span class="sub2">${c.year} · ${c.km.toLocaleString("lv-LV")} km</span><span class="pr">${eur(c.ask)}</span></button>`).join("")}</div>
     <div class="row" style="margin-top:12px">${back(3)}</div>`}
-  el.innerHTML=`<div class="onb-in"><div class="onb-logo">A-<b>PLACIS</b></div><div class="onb-tag">lietotu auto tirgotāja spēle</div>
+  el.innerHTML=`<div class="onb-in"><div class="onb-logo"><svg class="mk" aria-hidden="true"><use href="#apMark"/></svg><span>A-<b>PLACIS</b></span></div><div class="onb-tag">lietotu auto tirgotāja spēle</div>
     <div class="onb-card"><div class="obdots">${dots}<span>${ONB.step}/${ONB_N}</span></div>${body}</div></div>`;
   setTimeout(()=>{const i=el.querySelector("input");if(i)i.focus()},50)}
 function obNext(){
@@ -2064,7 +2184,7 @@ function obNext(){
   else if(ONB.step===3){ONB.cars=null;ONB.step=4}
   snd("click");renderOnboard()}
 function obFinish(i){const c=ONB.cars[i],st=STARTERS[ONB.my];
-  S.player=ONB.nick;S.lotName=ONB.lot;S.city=ONB.city;S.tab="home";
+  S.player=ONB.nick;S.lotName=ONB.lot;S.city=ONB.city;S.tab="home";setTimeout(()=>{try{refTick()}catch(e){}},1500);
   S.my=obStarter(ONB.my);if(st.cost)S.money-=st.cost;
   log(`🪧 ${S.player} atvēra placi „${S.lotName}” (${S.city}) un brauc ar ${st.make} ${st.model}.`);
   S.market.push(c);ONB={step:1,nick:"",lot:"",city:"Rīga",cars:null,my:0,err:""};
@@ -2224,7 +2344,7 @@ function tick(t){
   else while(S.energy<mx&&t>=S.eNext){S.energy++;S.eNext+=eMs();ch=true}
   // izmaksas pa minūtēm
   S.money-=(TIERS[S.tier].rent+myDaily())*dt/DAY_MS;
-  if(wxTick(t,dt))ch=true;if(luckTick(t))ch=true;
+  if(wxTick(t,dt))ch=true;if(winterTick(t))ch=true;if(luckTick(t))ch=true;
   for(const b of (S.shed||[]))if(!b.open&&!b.note&&t>=b.end){b.note=1;ch=true;if(!SILENT){snd("done");toast(`${b.ic} Konteiners atbraucis uz šķūni! Atver to.`,"good")}}
   // dienas maiņa
   while(t>=S.dayStart+DAY_MS){S.dayStart+=DAY_MS;newDay();ch=true}
@@ -2386,9 +2506,9 @@ function birch(x,y,s,leaf){const[bx,by]=P(x,y,0),h=U*2.3*s;let r=`<ellipse cx="$
   if(leaf)r+=[[0,-.95,.42],[-.35,-.78,.32],[.33,-.8,.33],[0,-.68,.3]].map(([dx,dy,rr])=>`<ellipse cx="${bx+dx*h}" cy="${by+dy*h}" rx="${h*rr}" ry="${h*rr*.8}" fill="${leaf}" opacity=".92"/>`).join("");
   return r}
 /* lāstekas gar jumta malu (y skaldnē, augstumā z) */
-function icicles(x0,x1,y,z,seed=1){if(!SNOWY)return"";let s="",k=seed;for(let x=x0+.08;x<x1-.05;x+=.16){k=(k*9301+49297)%233280;const len=.08+(k%100)/100*.32;s+=poly([P(x,y,z),P(x+.09,y,z),P(x+.045,y,z-len)],"#dff0ff",'opacity=".9"')}
+function icicles(x0,x1,y,z,seed=1){if(!SNOWY||iceOk())return"";let s="",k=seed;for(let x=x0+.08;x<x1-.05;x+=.16){k=(k*9301+49297)%233280;const len=.08+(k%100)/100*.32;s+=poly([P(x,y,z),P(x+.09,y,z),P(x+.045,y,z-len)],"#dff0ff",'opacity=".9"')}
   return s+qY(x0,x1,y+.001,z-.04,z+.02,"#f2f7fc")}
-function iciclesX(x,y0,y1,z,seed=1){if(!SNOWY)return"";let s="",k=seed;for(let y=y0+.08;y<y1-.05;y+=.16){k=(k*9301+49297)%233280;const len=.08+(k%100)/100*.3;s+=poly([P(x,y,z),P(x,y+.09,z),P(x,y+.045,z-len)],"#d4e8fb",'opacity=".85"')}return s}
+function iciclesX(x,y0,y1,z,seed=1){if(!SNOWY||iceOk())return"";let s="",k=seed;for(let y=y0+.08;y<y1-.05;y+=.16){k=(k*9301+49297)%233280;const len=.08+(k%100)/100*.3;s+=poly([P(x,y,z),P(x,y+.09,z),P(x,y+.045,z-len)],"#d4e8fb",'opacity=".85"')}return s}
 /* padomju laika paneļmāja: logu režģis, balkoni, naktī daļa logu deg */
 function panelBlock(x,y,w,d,h,nf,seed,col="#8e929c"){let s=box(x,y,0,w,d,h,col,{left:shade(col,-.08),right:shade(col,-.28),top:shade(col,-.18)}),k=seed;
   const R=()=>{k=(k*9301+49297)%233280;return k/233280};const fl=Math.floor(h/.78);
@@ -2672,6 +2792,12 @@ function sceneSvg(){
       add(-1,`<g pointer-events="none"><animateTransform attributeName="transform" type="translate" values="${path([[30,LY+1.6],[-20,LY+1.6]])}" dur="${per}s" begin="-${ph}s" repeatCount="indefinite"/>${isoCar(m,mx,my)}${hasP("logo")?roofAd:""}</g>`)}
     ui+=`<g transform="translate(${ma},${mb-8})" onclick="openMy()" style="cursor:pointer"><rect x="-44" y="-12" width="88" height="20" rx="10" fill="#1d1638" stroke="${away?"#5fd3a5":"#ffc83d"}"/><text y="3" text-anchor="middle" font-size="11" font-weight="900" fill="${away?"#5fd3a5":"#ffc83d"}">${away?`${(MYJOB[m.job]||{ic:"🚗"}).ic} <tspan data-t="${m.driveUntil}">${fmt(m.driveUntil-tn)}</tspan>`:"Mans auto"}</text></g>`}
   S.trash.forEach(tr=>add(tr.x+tr.y,trashSvg(tr)));
+  add(999,pedsSvg(t,Y1));
+  {const w=wint(),xy=xmasYear(),xm=xmasOn();
+    if(w.snowman>t&&SNOWY){const[a,b]=P(W-1.1,H-.7,0);add(W-1.1+H-.7,`<g transform="translate(${a.toFixed(1)},${b.toFixed(1)})" pointer-events="none"><ellipse cx="0" cy="0" rx="11" ry="4" fill="rgba(0,0,0,.2)"/><circle cy="-9" r="10" fill="#f4f8fc" stroke="#c9d6e4"/><circle cy="-24" r="7.5" fill="#f4f8fc" stroke="#c9d6e4"/><circle cy="-35" r="5.5" fill="#f4f8fc" stroke="#c9d6e4"/><path d="M0 -35 l7 1.5 l-7 1.5z" fill="#ff8a2a"/><circle cx="-2" cy="-37" r=".9" fill="#222"/><circle cx="2" cy="-37" r=".9" fill="#222"/><rect x="-4.5" y="-45" width="9" height="6" fill="#2b2b38"/><rect x="-6.5" y="-40" width="13" height="1.6" fill="#2b2b38"/><path d="M-7 -29 q7 4 14 0" stroke="#c94f4f" stroke-width="2.5" fill="none"/></g>`)}
+    if(xm&&w.tree===xy){const[a,b]=P(W-.8,H-2.4,0);add(W-.8+H-2.4,`<g transform="translate(${a.toFixed(1)},${b.toFixed(1)})" pointer-events="none"><ellipse cx="0" cy="0" rx="14" ry="5" fill="rgba(0,0,0,.25)"/><rect x="-2.5" y="-8" width="5" height="8" fill="#6b4326"/><path d="M-16 -8 L0 -26 L16 -8Z M-13 -20 L0 -38 L13 -20Z M-10 -32 L0 -50 L10 -32Z" fill="#2c6b48"/>${[[-8,-11,"#ff5470"],[7,-12,"#ffc83d"],[-5,-24,"#6fc3ff"],[5,-23,"#ff5470"],[0,-36,"#ffc83d"]].map(([x,y,c])=>`<circle cx="${x}" cy="${y}" r="2" fill="${c}"><animate attributeName="opacity" values="1;.4;1" dur="${1.2+(x&3)*.3}s" repeatCount="indefinite"/></circle>`).join("")}<path d="M0 -55 l1.6 3.4 3.6.4-2.7 2.4.8 3.6-3.3-1.9-3.3 1.9.8-3.6-2.7-2.4 3.6-.4z" fill="#ffd84a"/><rect x="6" y="-5" width="7" height="5" fill="#c94f4f"/><rect x="9" y="-5" width="1.2" height="5" fill="#ffc83d"/></g>`)}
+    if(xm&&w.lights===xy){let s="";const C=["#ff5470","#ffc83d","#5fd3a5","#6fc3ff"];for(let x=5.4,i=0;x<W-.3;x+=.45,i++){const[a,b]=P(x,H-.05,.95+(i%2?-.05:0));s+=`<circle cx="${a.toFixed(1)}" cy="${b.toFixed(1)}" r="${(1.6+nf*1.2).toFixed(1)}" fill="${C[i%4]}"><animate attributeName="opacity" values="1;.35;1" dur="1.6s" begin="${(i%4)*.4}s" repeatCount="indefinite"/></circle>`}
+      add(5+H+W,`<g pointer-events="none">${s}</g>`);if(nf>.35)glow.push(`<g opacity="${(nf*.5).toFixed(2)}">${s}</g>`)}}
   items.sort((a,b)=>a.k-b.k);
   let dash="";for(let x=-16;x<W+18;x+=1.7)if(x+.9<X2||x>X3)dash+=qZ(x,(Y2+Y3)/2-.06,x+.9,(Y2+Y3)/2+.06,.004,SNOWY?"#eef2f7":"#efe9d2");
   for(let y=-9;y<H+16;y+=1.7)if(y+.9<Y2||y>Y3)dash+=qZ((X2+X3)/2-.06,y,(X2+X3)/2+.06,y+.9,.004,SNOWY?"#eef2f7":"#efe9d2");
@@ -2935,7 +3061,8 @@ function vHome(){
   return `<div class="scene"><div id="scene">${sceneSvg()}</div>
     <div class="scene-cap"><span>${T.name} · 🚗 ${S.owned.length}/${T.slots} · 🔧 ${busy()}/${stations()}</span>${S.my?`<button onclick="openMy()">🚗 Mans auto</button>`:""}
       <span title="Laikapstākļi">${WX[S.wx?.cur]?.ic||"☁️"} ${WX[S.wx?.cur]?.n||""} → ${WX[S.wx?.next]?.ic||""} <b data-t="${S.wx?.at||0}">${fmt((S.wx?.at||0)-now())}</b></span>
-      <span title="Pievilcība un drošība">✨ ${lotStats()[3][2]} 🛡️ ${lotStats()[5][2]}</span><button onclick="clearSnow()" title="Sniegs uz auto. Pieskaries, lai notīrītu (2 ⚡)">❄️ ${Math.round(S.snowC||0)}%</button><span>🧹 ${lotClean()}%</span>
+      <button onclick="openFoot()" title="Garāmgājēji: laikapstākļi un diennakts">🚶 ${Math.round(footF()*100)}%${S.wx?.rb>now()&&S.wx?.cur==="sun"?" 🌈":""}</button>
+      <span title="Pievilcība un drošība">✨ ${lotStats()[3][2]} 🛡️ ${lotStats()[5][2]}</span><button onclick="openWinter()" title="Sniegs placī: tīrīšana, smiltis, lāstekas, svētki">❄️ ${Math.round(S.snowC||0)}%</button><span>🧹 ${lotClean()}%</span>
       ${S.heat>=30?`<span style="color:${heatLvl()[2]}">${heatLvl()[0]} ${heatLvl()[1]}</span>`:""}${S.trash.length?`<span style="color:var(--acc2)">pieskaries atkritumiem!</span>`:""}</div>
     <div class="scene-tools"><button onclick="zoom(-.3)">−</button><button onclick="zoom(.3)">+</button><button onclick="setTab('biz')">🔨 Būvēt</button></div></div>
   <div class="two">
@@ -3246,7 +3373,7 @@ function newsDialog(all){const seen=S.newsSeen||0,list=all?NEWS.list:NEWS.list.f
 function setRating(v){v=clamp(+v||0,1,5);const lo=Math.floor(v),hi=Math.ceil(v),nHi=Math.round((v-lo)*25);
   for(let i=0;i<25;i++){const st=i<nHi?hi:lo,B=pick(BUYERS);addReview(st,pick(BUYER_NAMES),B.av)}S.reviews.sort(()=>Math.random()-.5)}
 function admApply(d){if(!d||!d.id||d.id===S.admId)return;const st=d.set||{},ad=d.add||{},num=v=>v!==undefined&&v!==null&&v!==""&&isFinite(+v);
-  if(d.reset){const nm=S.player,lot=S.lotName,city=S.city,ns=S.newsSeen;newGame();S.newsSeen=ns;if(d.reset!=="full"){S.player=nm;S.lotName=lot;S.city=city}}
+  if(d.reset){const nm=S.player,lot=S.lotName,city=S.city,ns=S.newsSeen,rb=S.refBy;newGame();S.newsSeen=ns;if(rb){S.refBy=rb;S.refTried=true}if(d.reset!=="full"){S.player=nm;S.lotName=lot;S.city=city}}
   S.admId=d.id;
   if(num(st.level)){S.level=clamp(Math.round(+st.level),1,99);S.xp=0}
   if(num(st.money))S.money=Math.round(+st.money);if(num(ad.money))S.money+=Math.round(+ad.money);
@@ -3271,9 +3398,16 @@ function bugDialog(){dialog("🐞 Ziņot par kļūdu",`<textarea id="bugTx" clas
 function bugSend(){const el=document.getElementById("bugTx"),tx=(el&&el.value||"").trim().slice(0,1500);if(tx.length<5){toast("Uzraksti dažus vārdus par kļūdu.","bad");return}
   const rep={tx,lvl:S.level,tier:S.tier,day:S.day,money:Math.round(S.money),ua:navigator.userAgent.slice(0,160),scr:`${innerWidth}x${innerHeight}`,log:(S.log||[]).slice(0,8).map(x=>String(x.t||x[1]||x).slice(0,120)),at:Date.now()};
   try{const bugs=JSON.parse(localStorage.getItem("placisBugs")||"[]");bugs.unshift(rep);localStorage.setItem("placisBugs",JSON.stringify(bugs.slice(0,20)))}catch(e){}
-  if(typeof FB!=="undefined"&&FB.on&&FB.auth.currentUser){FB.db.collection("bugs").add({...rep,uid:FB.auth.currentUser.uid}).then(()=>toast("🐞 Paldies! Ziņojums nosūtīts.","good")).catch(()=>toast("🐞 Saglabāts ierīcē, nosūtīsim vēlāk.","bad"))}
-  else{const s=`A-PLACIS kļūda\n${tx}\n---\nlīm ${rep.lvl}, placis ${rep.tier}, diena ${rep.day}, ${rep.scr}\n${rep.ua}`;
-    (navigator.clipboard?navigator.clipboard.writeText(s):Promise.reject()).then(()=>toast("🐞 Paldies! Ziņojums saglabāts un nokopēts: iesūti to spēles autoram.","good")).catch(()=>toast("🐞 Paldies! Ziņojums saglabāts ierīcē.","good"))}}
+  bugQ(q=>q.concat([rep]));
+  if(typeof FB!=="undefined"&&FB.on&&FB.auth&&FB.auth.currentUser)bugFlush(true);
+  else toast("🐞 Paldies! Ziņojums saglabāts. Tas aizies adminam, kad ielogosies kontā.","good")}
+// neaizsūtīto ziņojumu rinda: glabājas ierīcē, līdz Firestore tos pieņem
+function bugQ(f){let q=[];try{q=JSON.parse(localStorage.getItem("placisBugQ")||"[]")}catch(e){}if(f){q=f(q).slice(-20);try{localStorage.setItem("placisBugQ",JSON.stringify(q))}catch(e){}}return q}
+let BUGBUSY=false;
+async function bugFlush(loud){if(BUGBUSY||!(typeof FB!=="undefined"&&FB.on&&FB.auth&&FB.auth.currentUser))return;const q=bugQ();if(!q.length)return;BUGBUSY=true;let ok=0,fail=0;
+  for(const rep of q){try{await FB.db.collection("bugs").add({...rep,uid:FB.auth.currentUser.uid,nm:String(S&&S.player||"").slice(0,40)});bugQ(x=>x.filter(r=>r.at!==rep.at));ok++}catch(e){fail++}}
+  BUGBUSY=false;
+  if(loud||ok)toast(fail?`🐞 Neizdevās nosūtīt (${fail}). Mēģināsim vēlreiz automātiski.`:`🐞 Paldies! ${ok>1?ok+" ziņojumi nosūtīti":"Ziņojums nosūtīts"} adminam.`,fail?"bad":"good")}
 const FB_CONFIG={apiKey:"AIzaSyDn035BODRnsHJfwTWV6MGyUjSHF3sqa-U",authDomain:"a-placis-4f2a1.firebaseapp.com",projectId:"a-placis-4f2a1",storageBucket:"a-placis-4f2a1.firebasestorage.app",messagingSenderId:"497260467738",appId:"1:497260467738:web:0865f612945b5a06ce23a3"};
 const FB_VER="10.12.2";
 const FB={on:false,user:null,db:null,auth:null,dirty:false,players:null,lastPush:0};
@@ -3285,7 +3419,7 @@ const AUTH_ERR={"auth/invalid-email":"Nepareiza e-pasta adrese.","auth/missing-p
 let AUTHV={mode:(()=>{try{return localStorage.getItem("ratuBode3")?"in":"up"}catch(e){return"up"}})(),email:"",err:"",msg:"",busy:false};
 function renderAuth(){let el=document.getElementById("auth");if(!el){el=document.createElement("div");el.id="auth";el.className="onbwrap";document.body.appendChild(el)}
   const reg=AUTHV.mode==="up";
-  el.innerHTML=`<div class="onb-in"><div class="onb-logo">A-<b>PLACIS</b></div><div class="onb-tag">lietotu auto tirgotāja spēle · online</div>
+  el.innerHTML=`<div class="onb-in"><div class="onb-logo"><svg class="mk" aria-hidden="true"><use href="#apMark"/></svg><span>A-<b>PLACIS</b></span></div><div class="onb-tag">lietotu auto tirgotāja spēle · online</div>
   <div class="onb-card"><div class="seg2"><button class="${reg?"":"on"}" onclick="AUTHV.mode='in';AUTHV.err='';renderAuth()">Ieiet</button><button class="${reg?"on":""}" onclick="AUTHV.mode='up';AUTHV.err='';renderAuth()">Reģistrēties</button></div>
     <label class="fl">E-pasts<input id="auEmail" type="email" autocomplete="email" inputmode="email" value="${esc(AUTHV.email)}" placeholder="vards@gmail.com" oninput="AUTHV.email=this.value"></label>
     <label class="fl">Parole<input id="auPass" type="password" autocomplete="${reg?"new-password":"current-password"}" placeholder="vismaz 6 simboli"></label>
@@ -3360,7 +3494,7 @@ function oaHtml(c){const top=oaTop(),me=top&&top.uid===FB.user.uid,list=[...OA.b
     ${list.length?`<div class="oalist">${list.map((b,i)=>`<div class="${b.uid===FB.user.uid?"me":""}"><span>${i===0?"👑":"·"} ${esc(clean(b.nm))}</span><b>${eur(b.amt)}</b></div>`).join("")}</div>`:""}
     <div class="sub2" style="margin-top:6px">Šo auto redz un sola visi A-PLACIS spēlētāji. Uzvar augstākā likme beigu brīdī. Jauna izsole ik pēc 15 min.</div></div></div>`}
 function publicProfile(){const rt=rating();return{name:S.player||"",lot:S.lotName||"",city:S.city||"",level:S.level,week:Math.round(S.week.profit),profit:Math.round(S.stats.profit),
-  sold:S.stats.sold,rating:rt===null?0:Math.round(rt*10)/10,tier:S.tier,t:Date.now(),ob:S.ob&&S.ob.s>=oaSlot(Date.now())-1?S.ob:null,...pmPub(),...socialPub(),...adPub()}}
+  sold:S.stats.sold,rating:rt===null?0:Math.round(rt*10)/10,tier:S.tier,t:Date.now(),ob:S.ob&&S.ob.s>=oaSlot(Date.now())-1?S.ob:null,...pmPub(),...socialPub(),...adPub(),...refPub()}}
 /* ===== Spēlētāju tirgus: auto, ko pārdod citi spēlētāji =====
    Katrs raksta tikai savā publiskajā profilā (players/{uid}), tāpēc Firestore noteikumi nav jāmaina:
    pm = mani sludinājumi, pmR = manas atbildes pircējiem, pt = mani piedāvājumi pārdevējiem ({pārdevēja uid: {...}}). */
@@ -3480,7 +3614,7 @@ function onlineRivals(){if(!FB.players||!FB.players.length)return null;
 async function onlineBoot(){
   renderAuth();AUTHV.busy=true;renderAuth();
   try{for(const m of ["app","auth","firestore"])await loadScript(`https://www.gstatic.com/firebasejs/${FB_VER}/firebase-${m}-compat.js`)}
-  catch(e){const el=document.getElementById("auth");el.innerHTML=`<div class="onb-in"><div class="onb-logo">A-<b>PLACIS</b></div><div class="onb-card"><h2>Nav savienojuma</h2><p class="sub2">Neizdevās pieslēgties serverim. Pārbaudi internetu.</p><button class="btn pri block" onclick="location.reload()">Mēģināt vēlreiz</button><button class="btn ghost block" style="margin-top:8px" onclick="document.getElementById('auth').remove();offlineBoot()">Spēlēt bez konta</button></div></div>`;return}
+  catch(e){const el=document.getElementById("auth");el.innerHTML=`<div class="onb-in"><div class="onb-logo"><svg class="mk" aria-hidden="true"><use href="#apMark"/></svg><span>A-<b>PLACIS</b></span></div><div class="onb-card"><h2>Nav savienojuma</h2><p class="sub2">Neizdevās pieslēgties serverim. Pārbaudi internetu.</p><button class="btn pri block" onclick="location.reload()">Mēģināt vēlreiz</button><button class="btn ghost block" style="margin-top:8px" onclick="document.getElementById('auth').remove();offlineBoot()">Spēlēt bez konta</button></div></div>`;return}
   firebase.initializeApp(FB_CONFIG);FB.auth=firebase.auth();FB.db=firebase.firestore();FB.on=true;cfgStart();
   FB.auth.onAuthStateChanged(async u=>{
     if(!u){AUTHV.busy=false;renderAuth();return}
@@ -3489,7 +3623,7 @@ async function onlineBoot(){
     if(cloud&&cloud.v===3){S=cloud;fixState();catchUp()}
     else{newGame();if(u.displayName)ONB.nick=u.displayName.split(" ")[0]}
     const el=document.getElementById("auth");if(el)el.remove();
-    FB.dirty=true;startLoop();pullPlayers();chatStart();deepLink();admStart();
+    FB.dirty=true;startLoop();pullPlayers();chatStart();deepLink();admStart();setTimeout(()=>{refTick();refPull();bugFlush()},4000);setInterval(()=>{refTick();refPull();bugFlush()},90000);addEventListener("online",()=>bugFlush());
     setInterval(()=>{if(FB.dirty&&Date.now()-FB.lastPush>15000)cloudPush();else if(!document.hidden&&Date.now()-FB.lastPush>90000)cloudPush(true)},5000);
     setInterval(pullPlayers,60000);
     document.addEventListener("visibilitychange",()=>{if(document.hidden)cloudPush(true)});
@@ -3594,7 +3728,7 @@ function shareLot(id){const p=profileOf(id);if(!p)return;if(p.kind==="bot")retur
   const url=lotLink(id),tx=p.kind==="me"?`Apskati manu placi „${p.nm}” A-PLACIS spēlē!`:`Apskati placi „${p.nm}” A-PLACIS spēlē!`;
   if(navigator.share)navigator.share({title:"A-PLACIS",text:tx,url}).catch(()=>{});
   else try{navigator.clipboard.writeText(tx+" "+url).then(()=>toast("🔗 Saite nokopēta","good"))}catch(e){toast(url)}}
-function deepLink(){try{const id=new URLSearchParams(location.search).get("lot");if(!id)return;history.replaceState(null,"",location.pathname);
+function deepLink(){try{const sp=new URLSearchParams(location.search),id=sp.get("lot");if(sp.get("ref")&&!id)history.replaceState(null,"",location.pathname);if(!id)return;history.replaceState(null,"",location.pathname);
   if(FB.user&&id===FB.user.uid)return;S.visit=id;fetchProfile(id).then(p=>{if(p){S.tab="visit";render();window.scrollTo(0,0)}})}catch(e){}}
 // reklāmas auto: tavs auto ar zīmi stāv cita plačā 3 h, tev zvani +10%
 const AD_MS=3*3600e3,AD_COST=40,LOTADS={};

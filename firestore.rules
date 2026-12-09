@@ -43,7 +43,13 @@ service cloud.firestore {
     }
     match /players/{uid} {
       allow read: if true;
-      allow write: if request.auth != null && request.auth.uid == uid;
+      // rb = kurš draugs uzaicināja: nevar būt pats, un kad ielikts, mainīt vai noņemt vairs nevar
+      allow create: if request.auth != null && request.auth.uid == uid
+                    && request.resource.data.get('rb', '') != uid;
+      allow update: if request.auth != null && request.auth.uid == uid
+                    && request.resource.data.get('rb', '') != uid
+                    && (resource.data.get('rb', '') == '' || request.resource.data.get('rb', '') == resource.data.rb);
+      allow delete: if request.auth != null && request.auth.uid == uid;
       allow delete: if isAdmin();
     }
     // čats: lasa ielogojušies spēlētāji; raksta tikai savā vārdā, īsas ziņas, servera laiks; labot nevar; dzēst var admins
