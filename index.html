@@ -1545,16 +1545,55 @@ function openGuide(){dialog("📖 Ceļvedis",`<div class="guide">
   <p><b>6. Atsauksmes.</b> ★ ietekmē zvanus. Atbildi uz tām: paldies, atvainoties vai atcirst.</p>
   <p><b>7. Augsme.</b> Līmeņi, nedēļas mērķi un ceļš uz impēriju. Atslēgas 🔑 paātrina gaidīšanu.</p>
   <p><b>Laiks iet arī tad, kad spēle ir aizvērta</b> (līdz 48 h). Laikapstākļi maina zvanus: lietū un sniegā zvana mazāk.</p></div>`,[{l:"Skaidrs",c:"pri"}])}
-// ===== Mūzika =====
+// ===== Mūzika: oriģināls lo-fi grūvs (Web Audio, bez failiem) =====
 let MUS=null;
+const MZ={bpm:84,step:0,next:0,bus:null,noise:null,
+  // akordi (MIDI): Dm9 → G13 → Cmaj9 → Am7 · otrā daļa: Fmaj7 → Em7 → Dm7 → G7sus
+  prog:[[50,53,57,60,64],[43,53,57,59,64],[48,52,55,59,62],[45,52,55,60,64],[41,52,57,60,64],[40,50,55,59,62],[38,53,57,60,62],[43,53,55,60,62]],
+  scale:[62,64,65,67,69,72,74,76],mel:null};
+const mf=n=>440*Math.pow(2,(n-69)/12);
+function mzBus(){const c=actx,m=c.createGain();m.gain.value=.0001;
+  const lp=c.createBiquadFilter();lp.type="lowpass";lp.frequency.value=2600;lp.Q.value=.4;
+  const comp=c.createDynamicsCompressor();comp.threshold.value=-20;comp.ratio.value=3;
+  // vienkāršs „telpas” atbalss
+  const dl=c.createDelay(1),fb=c.createGain(),wet=c.createGain();dl.delayTime.value=60/MZ.bpm*.75;fb.gain.value=.28;wet.gain.value=.18;
+  m.connect(lp);lp.connect(comp);lp.connect(dl);dl.connect(fb).connect(dl);dl.connect(wet).connect(comp);comp.connect(c.destination);
+  m.gain.exponentialRampToValueAtTime(.55,c.currentTime+2.5);
+  // plates švīkstoņa
+  const len=c.sampleRate*2,buf=c.createBuffer(1,len,c.sampleRate),d=buf.getChannelData(0);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*(Math.random()<.0008?.6:.02);
+  const ns=c.createBufferSource();ns.buffer=buf;ns.loop=true;const ng=c.createGain();ng.gain.value=.35;const hp=c.createBiquadFilter();hp.type="highpass";hp.frequency.value=1500;
+  ns.connect(hp).connect(ng).connect(m);ns.start();MZ.noise=ns;
+  // trokšņa buferis bungām
+  const hb=c.createBuffer(1,c.sampleRate*.3,c.sampleRate),hd=hb.getChannelData(0);for(let i=0;i<hd.length;i++)hd[i]=Math.random()*2-1;MZ.hb=hb;
+  return m}
+function mzEnv(g,t,a,peak,dec){g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(peak,t+a);g.gain.exponentialRampToValueAtTime(.0001,t+a+dec)}
+function mzKey(n,t,dur,vol){const c=actx,o1=c.createOscillator(),o2=c.createOscillator(),g=c.createGain(),f=c.createBiquadFilter();
+  o1.type="triangle";o2.type="sine";o1.frequency.value=mf(n);o2.frequency.value=mf(n)*2.003;o1.detune.value=ri(-6,6);
+  f.type="lowpass";f.frequency.setValueAtTime(1800,t);f.frequency.exponentialRampToValueAtTime(600,t+dur);
+  const g2=c.createGain();g2.gain.value=.25;o1.connect(f);o2.connect(g2).connect(f);f.connect(g).connect(MZ.bus);
+  mzEnv(g,t,.02,vol,dur);o1.start(t);o2.start(t);o1.stop(t+dur+.1);o2.stop(t+dur+.1)}
+function mzBass(n,t,dur){const c=actx,o=c.createOscillator(),g=c.createGain(),f=c.createBiquadFilter();o.type="sine";o.frequency.value=mf(n);
+  f.type="lowpass";f.frequency.value=400;o.connect(f).connect(g).connect(MZ.bus);mzEnv(g,t,.01,.32,dur);o.start(t);o.stop(t+dur+.05)}
+function mzKick(t){const c=actx,o=c.createOscillator(),g=c.createGain();o.frequency.setValueAtTime(120,t);o.frequency.exponentialRampToValueAtTime(42,t+.18);
+  o.connect(g).connect(MZ.bus);mzEnv(g,t,.004,.55,.28);o.start(t);o.stop(t+.35)}
+function mzNoise(t,hpF,vol,dec){const c=actx,s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();s.buffer=MZ.hb;f.type="highpass";f.frequency.value=hpF;
+  s.connect(f).connect(g).connect(MZ.bus);mzEnv(g,t,.002,vol,dec);s.start(t);s.stop(t+dec+.05)}
+function mzMelody(){// 8 soļu motīvs, mainās ik pa laikam
+  const m=[];let p=ri(2,5);for(let i=0;i<16;i++){if(Math.random()<.42){p=clamp(p+pick([-2,-1,-1,1,1,2,0]),0,MZ.scale.length-1);m.push(MZ.scale[p])}else m.push(0)}return m}
+function mzStep(s,t){const st=60/MZ.bpm/4,sw=(s%2)?st*.16:0;t+=sw;// svings
+  const bar=Math.floor(s/16),pos=s%16,ch=MZ.prog[bar%MZ.prog.length];
+  if(pos===0){ch.slice(1).forEach((n,i)=>mzKey(n,t+i*.012,st*14,.05));if(bar%4===0||!MZ.mel)MZ.mel=mzMelody()}
+  if(pos===10&&Math.random()<.5)ch.slice(2).forEach(n=>mzKey(n,t,st*5,.03));
+  if(pos===0||pos===7||pos===10)mzBass(ch[0]-12+(pos===7?7:0),t,st*(pos===7?2.5:5));
+  if(pos===0||pos===10||(pos===7&&Math.random()<.35))mzKick(t);
+  if(pos===4||pos===12)mzNoise(t,1800,.2,.16);
+  if(pos%2===0)mzNoise(t,7000,pos%4?.05:.08,.04);else if(Math.random()<.25)mzNoise(t,8000,.03,.03);
+  const mn=MZ.mel&&MZ.mel[pos];if(mn&&bar%8>=2)mzKey(mn+12,t,st*3,.045)}
+function musicTick(){if(!actx||!MZ.bus)return;const st=60/MZ.bpm/4;if(MZ.next<actx.currentTime-.1)MZ.next=actx.currentTime+.05;while(MZ.next<actx.currentTime+.25){mzStep(MZ.step++,MZ.next);MZ.next+=st}}
 function musicToggle(){S.music=!S.music;if(S.music)musicStart();else musicStop();const b=document.getElementById("musBtn");if(b)b.textContent=S.music?"🎵":"🎶";save()}
 function musicStart(){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();if(actx.state!=="running")actx.resume()}catch(e){return}
-  if(MUS)return;const ch=[[220,277,330],[196,247,294],[175,220,262],[196,247,330]];let i=0;
-  const play=()=>{const t=actx.currentTime,c=ch[i++%ch.length];
-    c.forEach((f,j)=>{const o=actx.createOscillator(),g=actx.createGain();o.type="sine";o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.025,t+.4);g.gain.exponentialRampToValueAtTime(.0001,t+3.6);o.connect(g).connect(actx.destination);o.start(t);o.stop(t+3.7)});
-    [0,1,2,3].forEach(k=>{if(Math.random()<.6){const o=actx.createOscillator(),g=actx.createGain();o.type="triangle";o.frequency.value=c[ri(0,2)]*2;const s=t+k*.9;g.gain.setValueAtTime(.0001,s);g.gain.exponentialRampToValueAtTime(.02,s+.03);g.gain.exponentialRampToValueAtTime(.0001,s+.6);o.connect(g).connect(actx.destination);o.start(s);o.stop(s+.7)}})};
-  play();MUS=setInterval(play,3600)}
-function musicStop(){if(MUS)clearInterval(MUS);MUS=null}
+  if(MUS)return;MZ.bus=mzBus();MZ.step=0;MZ.next=actx.currentTime+.1;MZ.mel=null;MUS=setInterval(musicTick,60);musicTick()}
+function musicStop(){if(MUS)clearInterval(MUS);MUS=null;if(MZ.bus&&actx){const b=MZ.bus,n=MZ.noise;try{b.gain.cancelScheduledValues(actx.currentTime);b.gain.setValueAtTime(b.gain.value,actx.currentTime);b.gain.exponentialRampToValueAtTime(.0001,actx.currentTime+.8)}catch(e){}setTimeout(()=>{try{n&&n.stop();b.disconnect()}catch(e){}},1000)}MZ.bus=null}
 // ===== Ainas tuvināšana =====
 function zoom(d){S.zoom=clamp((S.zoom||1)+d,1,2.2);snd("click");renderScene()}
 // ===== Mans auto: personīgais auto =====
@@ -2921,7 +2960,7 @@ function startLoop(){
       if(t-lastScene>8000&&S.tab==="home"&&S.player){renderScene();lastScene=t}
     }
   },1000);
-  document.addEventListener("visibilitychange",()=>{if(!document.hidden){tick(now());render()}else{try{save()}catch(e){}}});
+  document.addEventListener("visibilitychange",()=>{if(!document.hidden){tick(now());render();if(S.music&&!MUS)musicStart()}else{try{save()}catch(e){}musicStop()}});
   window.addEventListener("pagehide",()=>{try{save()}catch(e){}});
 }
 function offlineBoot(){if(!load())newGame();else catchUp();document.body.classList.toggle("sidehide",!!(S&&S.sideHide));startLoop()}
