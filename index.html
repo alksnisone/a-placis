@@ -516,6 +516,11 @@ main{padding-bottom:calc(190px + env(safe-area-inset-bottom))}
 .bugbtn{margin-top:auto;color:#ff6b6b}
 .evbar{border-color:rgba(255,200,61,.45)!important}
 .evhead{border:1px solid rgba(255,200,61,.5);background:rgba(255,200,61,.08);border-radius:14px;padding:12px}
+.obmy{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.obmycar{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px;border-radius:14px;border:1.5px solid rgba(255,255,255,.12);background:rgba(255,255,255,.04);color:inherit;font:inherit;cursor:pointer;text-align:center}
+.obmycar.on{border-color:var(--acc2,#ffc83d);background:rgba(255,200,61,.1)}
+.obmycar .row{width:100%}
+.obst{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 8px;font-size:12px;margin-top:4px;opacity:.9}
 
 </style>
 </head>
@@ -1718,42 +1723,61 @@ function mapSvg(list){
 
 /* ---------------- REĢISTRĀCIJA ---------------- */
 const CITIES=["Rīga","Jūrmala","Ogre","Jelgava","Sigulda","Cēsis","Valmiera","Liepāja","Ventspils","Daugavpils","Rēzekne","Tukums"];
-let ONB={step:1,nick:"",lot:"",city:"Rīga",cars:null,err:""};
+const STARTERS=[
+  {make:"Lada",model:"2107",body:"sedan",year:1996,km:288000,color:"#6b7f5a",base:650,clean:55,cost:0,tag:"Bez maksas",d:"Padomju klasika. Lēti uzturēt, bet ziemas rītos mēdz nesaiet."},
+  {make:"VW",model:"Passat universālis",body:"wagon",year:2001,km:315000,color:"#8a94a3",base:1100,clean:65,cost:250,tag:"Praktiskais",d:"Liels bagāžnieks: nopirktie auto atbrauc ātrāk, haltūras maksā vairāk."},
+  {make:"BMW",model:"318i E36",body:"sedan",year:1995,km:286000,color:"#3b3b44",base:1380,clean:70,cost:450,tag:"Statuss",d:"Pircēji redz, ka tev iet labi. BMW pircēji maksā par 5% vairāk."},
+  {make:"Toyota",model:"Corolla",body:"hatch",year:2002,km:240000,color:"#c9c2b3",base:1250,clean:75,cost:350,tag:"Uzticamais",d:"Saiet jebkurā salā. Garlaicīgi, bet bez pārsteigumiem."}];
+let ONB={step:1,nick:"",lot:"",city:"Rīga",cars:null,my:0,err:""};
+const ONB_N=4;
+function obStarter(i){const s=STARTERS[i];return {...myStarter(),make:s.make,model:s.model,body:s.body,year:s.year,km:s.km,color:s.color,base:s.base,clean:s.clean,cond:80}}
 function renderOnboard(){
   let el=document.getElementById("onb");
   if(el&&+el.dataset.step===ONB.step&&!ONB.dirty)return;
   ONB.dirty=false;
   if(!el){el=document.createElement("div");el.id="onb";document.body.appendChild(el)}
   el.dataset.step=ONB.step;
-  const dots=[1,2,3].map(i=>`<i class="${i<=ONB.step?"on":""}"></i>`).join("");
+  const dots=Array.from({length:ONB_N},(_,i)=>`<i class="${i+1<=ONB.step?"on":""}"></i>`).join("");
+  const back=k=>`<button class="btn ghost" onclick="ONB.step=${k};ONB.err='';renderOnboard()">← Atpakaļ</button>`;
   let body="";
-  if(ONB.step===1)body=`<h2>Izveido savu tirgotāju</h2><p class="sub2">Tavs vārds būs redzams topā un kartē.</p>
+  if(ONB.step===1)body=`<h2>Izveido savu tirgotāju</h2><p class="sub2">Tu sāc no nulles: pagalms, ${eur(1500)} kabatā un viens auto. Tavs vārds būs redzams topā un kartē.</p>
     <label class="fl">Spēlētāja vārds<input id="obNick" maxlength="16" autocomplete="nickname" value="${esc(ONB.nick)}" placeholder="piem. Kaspars" oninput="ONB.nick=this.value"></label>
     ${ONB.err?`<div class="neg" style="margin-top:6px">${ONB.err}</div>`:""}
     <button class="btn pri block" style="margin-top:14px" onclick="obNext()">Tālāk →</button>
     <p class="sub2" style="margin-top:12px">${FB.on?"☁️ Progress glabājas tavā kontā.":"🔒 Bez konta progress glabājas tikai šajā ierīcē."}</p>`;
-  if(ONB.step===2)body=`<h2>Tavs placis</h2><p class="sub2">Nosaukums būs uz izkārtnes pie ielas.</p>
+  if(ONB.step===2)body=`<h2>Tavs placis</h2><p class="sub2">Kā sauksies tavs bizness? Nosaukums būs uz izkārtnes pie ielas, topā un kartē.</p>
     <label class="fl">Plača nosaukums<input id="obLot" maxlength="18" value="${esc(ONB.lot)}" placeholder="piem. Ogres Auto" oninput="ONB.lot=this.value"></label>
     <div class="fl" style="margin-top:12px">Pilsēta</div><div class="chips">${CITIES.map(c=>`<button class="${ONB.city===c?"on":""}" onclick="ONB.city='${c}';ONB.dirty=true;renderOnboard()">${c}</button>`).join("")}</div>
     ${ONB.err?`<div class="neg" style="margin-top:6px">${ONB.err}</div>`:""}
-    <div class="row" style="margin-top:14px"><button class="btn ghost" onclick="ONB.step=1;ONB.err='';renderOnboard()">← Atpakaļ</button><button class="btn pri" style="flex:1" onclick="obNext()">Tālāk →</button></div>`;
-  if(ONB.step===3){if(!ONB.cars){ONB.cars=[];for(let k=0;k<60&&ONB.cars.length<3;k++){const c=genCar(now(),true);if(!c.auction&&c.ask<=1350&&!ONB.cars.some(x=>x.model===c.model))ONB.cars.push(c)}}
-    body=`<h2>Pirmais auto</h2><p class="sub2">Tev ir ${eur(S.money)}. Izvēlies, ar ko sākt. To tev atdzīs vai atvedīs uz <b>${esc(ONB.lot)}</b>.</p>
+    <div class="row" style="margin-top:14px">${back(1)}<button class="btn pri" style="flex:1" onclick="obNext()">Tālāk →</button></div>`;
+  if(ONB.step===3){const sel=STARTERS[ONB.my];
+    body=`<h2>Tavs auto</h2><p class="sub2">Ar ko pats brauksi? Tas stāvēs pie plača, brauks reklāmas braucienos un haltūrās. Vēlāk to var uzlabot vai nomainīt.</p>
+    <div class="obmy">${STARTERS.map((s,i)=>{const st=carStats(s,[]);return`<button class="obmycar ${ONB.my===i?"on":""}" onclick="ONB.my=${i};ONB.dirty=true;renderOnboard()">
+      <div class="row between"><span class="tag ${s.cost?"":"good"}">${s.tag}</span><b>${s.cost?"−"+eur(s.cost):"€0"}</b></div>${carSvg({...s,faults:[],insp:{}},140)}<b>${s.make} ${s.model}</b><span class="sub2">${s.year}</span>
+      <div class="obst"><span>⭐ ${st.sts}</span><span>🔧 ${st.rel}</span><span>📦 ${st.pra}</span><span>⛽ ${eur(st.cost)}/d</span></div></button>`}).join("")}</div>
+    <div class="binfo" style="margin-top:8px">${sel.make} ${sel.model}: ${sel.d}${MYTRAIT[sel.make]?` <b>✨ ${MYTRAIT[sel.make].n}</b>`:""}</div>
+    <div class="sub2" style="margin-top:4px">⭐ statuss · 🔧 uzticamība · 📦 praktiskums · ⛽ izmaksas dienā</div>
+    <div class="row" style="margin-top:12px">${back(2)}<button class="btn pri" style="flex:1" onclick="obNext()">Braukšu ar ${sel.make} →</button></div>`}
+  if(ONB.step===4){if(!ONB.cars){ONB.cars=[];for(let k=0;k<80&&ONB.cars.length<3;k++){const c=genCar(now(),true);if(!c.auction&&c.ask<=1500-STARTERS[ONB.my].cost-150&&!ONB.cars.some(x=>x.model===c.model))ONB.cars.push(c)}}
+    const money=S.money-STARTERS[ONB.my].cost;
+    body=`<h2>Pirmais auto pārdošanai</h2><p class="sub2">Tev paliek ${eur(money)}. Izvēlies pirmo auto, ko nopirkt, sakopt un pārdot dārgāk. To atvedīs uz <b>${esc(ONB.lot)}</b>.</p>
     <div class="obcars">${ONB.cars.map((c,i)=>`<button class="obcar" onclick="obFinish(${i})">${carSvg(c,150)}<b>${c.make} ${c.model}</b><span class="sub2">${c.year} · ${c.km.toLocaleString("lv-LV")} km</span><span class="pr">${eur(c.ask)}</span></button>`).join("")}</div>
-    <div class="row" style="margin-top:12px"><button class="btn ghost" onclick="ONB.step=2;renderOnboard()">← Atpakaļ</button></div>`}
+    <div class="row" style="margin-top:12px">${back(3)}</div>`}
   el.innerHTML=`<div class="onb-in"><div class="onb-logo">A-<b>PLACIS</b></div><div class="onb-tag">lietotu auto tirgotāja spēle</div>
-    <div class="onb-card"><div class="obdots">${dots}<span>${ONB.step}/3</span></div>${body}</div></div>`;
+    <div class="onb-card"><div class="obdots">${dots}<span>${ONB.step}/${ONB_N}</span></div>${body}</div></div>`;
   setTimeout(()=>{const i=el.querySelector("input");if(i)i.focus()},50)}
 function obNext(){
   if(ONB.step===1){const n=ONB.nick.trim();if(n.length<3){ONB.err="Vārdam vajag vismaz 3 burtus.";ONB.dirty=true;renderOnboard();return}ONB.nick=n;ONB.err="";ONB.step=2}
   else if(ONB.step===2){const l=ONB.lot.trim().replace(/\s+/g," ");if(l.length<3){ONB.err="Nosaukumam vajag vismaz 3 burtus.";ONB.dirty=true;renderOnboard();return}ONB.lot=l;ONB.err="";ONB.step=3}
+  else if(ONB.step===3){ONB.cars=null;ONB.step=4}
   snd("click");renderOnboard()}
-function obFinish(i){const c=ONB.cars[i];
+function obFinish(i){const c=ONB.cars[i],st=STARTERS[ONB.my];
   S.player=ONB.nick;S.lotName=ONB.lot;S.city=ONB.city;S.tab="home";
-  log(`🪧 ${S.player} atvēra placi „${S.lotName}” (${S.city}).`);
-  S.market.push(c);ONB={step:1,nick:"",lot:"",city:"Rīga",cars:null,err:""};
+  S.my=obStarter(ONB.my);if(st.cost)S.money-=st.cost;
+  log(`🪧 ${S.player} atvēra placi „${S.lotName}” (${S.city}) un brauc ar ${st.make} ${st.model}.`);
+  S.market.push(c);ONB={step:1,nick:"",lot:"",city:"Rīga",cars:null,my:0,err:""};
   const el=document.getElementById("onb");if(el)el.remove();
-  buy(c.id,c.ask);S.tut=Math.max(S.tut,3);S.nextMsg=now()+60000;render();confetti()}
+  buy(c.id,c.ask);S.tut=Math.max(S.tut,3);S.nextMsg=now()+60000;if(typeof FB!=="undefined"&&FB.on){FB.dirty=true;cloudPush(true)}render();confetti()}
 
 /* ---------------- TELEFONS: ZVANI UN ZIŅAS ---------------- */
 const MSGS={
@@ -2778,7 +2802,6 @@ async function onlineBoot(){
     if(FB.user)return;FB.user=u;
     let cloud=null;try{const d=await FB.db.collection("saves").doc(u.uid).get();if(d.exists)cloud=JSON.parse(d.data().state)}catch(e){}
     if(cloud&&cloud.v===3){S=cloud;fixState();catchUp()}
-    else if(load()){catchUp()} // pārnes šīs ierīces progresu uz kontu
     else{newGame();if(u.displayName)ONB.nick=u.displayName.split(" ")[0]}
     const el=document.getElementById("auth");if(el)el.remove();
     FB.dirty=true;startLoop();pullPlayers();

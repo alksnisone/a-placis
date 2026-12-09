@@ -500,3 +500,8 @@ main{padding-bottom:calc(190px + env(safe-area-inset-bottom))}
 .bugbtn{margin-top:auto;color:#ff6b6b}
 .evbar{border-color:rgba(255,200,61,.45)!important}
 .evhead{border:1px solid rgba(255,200,61,.5);background:rgba(255,200,61,.08);border-radius:14px;padding:12px}
+.obmy{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.obmycar{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px;border-radius:14px;border:1.5px solid rgba(255,255,255,.12);background:rgba(255,255,255,.04);color:inherit;font:inherit;cursor:pointer;text-align:center}
+.obmycar.on{border-color:var(--acc2,#ffc83d);background:rgba(255,200,61,.1)}
+.obmycar .row{width:100%}
+.obst{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 8px;font-size:12px;margin-top:4px;opacity:.9}

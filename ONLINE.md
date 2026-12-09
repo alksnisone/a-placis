@@ -28,5 +28,5 @@ Es to ielikšu spēlē, pārbūvēšu, un tev atliks vēlreiz ievilkt mapi `tele
 ## Kā tas strādās
 - Pirmajā atvēršanā spēle prasa reģistrēties vai ielogoties.
 - Progress glabājas mākonī ik pēc ~15 s un pie iziešanas: var spēlēt uz telefona un turpināt datorā.
-- Ja ierīcē jau bija progress bez konta, pēc pirmās ielogošanās tas tiek pārnests uz kontu.
+- Jauns konts vienmēr sāk no nulles: vārds, plača nosaukums, pilsēta, savs auto un pirmais auto pārdošanai.
 - Tops un karte rāda īstus spēlētājus.
