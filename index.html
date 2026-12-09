@@ -562,6 +562,7 @@ main{padding-bottom:calc(190px + env(safe-area-inset-bottom))}
 body:has(#auth) .sheet-bg{z-index:85}
 body:has(#auth) .instbar{bottom:calc(14px + env(safe-area-inset-bottom))}
 @media(min-width:1200px){.instbar{right:440px;left:260px}}
+.oalist{margin-top:10px;display:grid;gap:4px;text-align:left}.oalist div{display:flex;justify-content:space-between;padding:5px 10px;border-radius:9px;background:rgba(0,0,0,.2);font-size:13px}.oalist div.me{background:rgba(111,195,255,.18)}
 
 </style>
 </head>
@@ -986,7 +987,7 @@ function evDialog(){const t=now(),d=evDay(),at=evAt(d),th=EVAUC[evTheme(d)],cat=
     <label class="row between panel" style="margin-top:8px;cursor:pointer"><span>Taimeris augšā visu laiku<div class="sub2">Citādi rāda tikai izsoles dienā.</div></span><input type="checkbox" ${S.evTimer?"checked":""} onchange="S.evTimer=this.checked;render()"></label>
     <div class="sub2" style="margin-top:6px">Nekas netiek zaudēts, ja izsoli izlaid: parastās izsoles tirgū notiek visu laiku.</div>`,[{l:"Aizvērt"}])}
 function bid(cid){
-  const c=S.market.find(x=>x.id===cid);if(!c)return;if(c.ev&&S.level<EV_LVL){toast(`Vakara izsolē solīt var no ${EV_LVL}. līmeņa.`,"bad");return}
+  const c=S.market.find(x=>x.id===cid);if(!c)return;if(c.oa!==undefined)return oaBid(c,1);if(c.ev&&S.level<EV_LVL){toast(`Vakara izsolē solīt var no ${EV_LVL}. līmeņa.`,"bad");return}
   const nb=c.bid+c.step;
   if(S.money<nb){toast("💸 Nepietiek naudas solīšanai.","bad");return}
   if(!useE(1))return;
@@ -2065,7 +2066,7 @@ function tick(t){
       if(!SILENT)toast("🌙 Naktī zagļi nozaga spoguli! Prožektors vai suns palīdzētu.","bad");ch=true}}}
   // tirgus
   const mb=S.market.length;
-  for(const c of S.market.filter(c=>c.auction&&c.exp<=t)){ // izsoles beigas
+  for(const c of S.market.filter(c=>c.auction&&!c.oa&&c.oa!==0&&c.exp<=t)){ // izsoles beigas
     if(c.lastBy==="tu"){if(buy(c.id,c.bid,true)){S.stats.auctions++;checkAch();if(!SILENT){toast(`🔨 Uzvarēji izsolē! ${c.make} ${c.model} par ${eur(c.bid)}`,"good");confetti()}}
       else{S.money-=50;log("Izsolē uzvarēji, bet nevarēji samaksāt: sods €50.","neg");if(!SILENT)toast("🔨 Uzvarēji, bet nav naudas vai vietas. Sods €50.","bad")}}
   }
@@ -2620,7 +2621,7 @@ function vHome(){
 function carCard(c,mine){
   const known=c.faults.filter(f=>f.known&&!f.fix),offers=S.offers.filter(o=>o.cid===c.id&&o.amount>0).length,kn=kmNote(c);
   let top="";
-  if(!mine){top=c.auction?`<div class="ribbon auc">IZSOLE</div><div class="timer">🔨 ${cd(c.exp)}</div>`:`${c.hot?`<div class="ribbon">IZDEVĪGI</div>`:""}<div class="timer">⏳ ${cd(c.exp)}</div>`}
+  if(!mine){top=c.auction?`<div class="ribbon auc">${c.oa!==undefined?"ONLINE":"IZSOLE"}</div><div class="timer">🔨 ${cd(c.exp)}</div>`:`${c.hot?`<div class="ribbon">IZDEVĪGI</div>`:""}<div class="timer">⏳ ${cd(c.exp)}</div>`}
   else if(c.arrive)top=`<div class="timer" style="background:var(--sky);color:#08263f">🚚 ${cd(c.arrive)}</div>`;
   else if(c.job)top=`<div class="timer" style="background:var(--acc2);color:#2a1200">🔧 ${cd(c.job.end)}</div>`;
   else if(c.listed)top=`<div class="timer" style="background:var(--acc);color:#2a1200">📰 tirgū</div>`;
@@ -2630,7 +2631,7 @@ function carCard(c,mine){
       <div class="spec">${c.year} · ${c.km.toLocaleString("lv-LV")} km · 🧽 ${c.clean}%</div>
       ${mine?`<div class="row between" style="margin-top:6px"><div><div class="spec">iekšā</div><b>${eur(c.paid+c.inv)}</b></div><div style="text-align:right"><div class="spec">vērtība</div><b class="pos">${eur(value(c,"known"))}</b></div></div>
         ${c.job?`<div class="jobbar"><i data-s="${c.job.start}" data-e="${c.job.end}"></i></div>`:""}`
-        :c.auction?`<div class="price" style="color:var(--sky)">${eur(c.bid)}</div><div class="quote">${c.lastBy==="tu"?"🙋 Tu esi vadībā":"Vada: "+c.lastBy}</div>`
+        :c.auction?`<div class="price" style="color:var(--sky)">${eur(c.bid)}</div><div class="quote">${c.lastBy==="tu"?"🙋 Tu esi vadībā":"Vada: "+esc(c.lastBy)}</div>`
         :`<div class="price">${eur(c.ask)}</div><div class="quote">„${c.claim}”</div>`}
       <div class="tags">${c.orig&&c.orig!=="lv"&&!c.reg?`<span class="tag blue">${ORIG[c.orig].ic} ${ORIG[c.orig].n}</span>`:""}${!mine&&Object.keys(c.insp).length?`<span class="tag">🔍 ${Object.keys(c.insp).length} pārbaudes · ${c.faults.filter(f=>f.known).length} vainas</span>`:""}${!mine&&c.hot?`<span class="tag bad">Steidzami</span>`:""}${!mine&&kn[1]?`<span class="tag ${kn[1]}">${kn[0]}</span>`:""}
         ${known.map(f=>`<span class="tag bad">${F(f.key).name}</span>`).join("")}
@@ -2810,7 +2811,8 @@ function openCar(cid,keep){
     <div class="step"><h4><span class="n">2</span>${mine?"Ko darīt ar katru vainu":"Atrastās vainas"} ${mine?`<span class="sub2" style="margin-left:auto">🔧 ${busy()}/${stations()} darba vietas</span>`:""}</h4>${faults}
       ${mine&&c.job?`<div class="row" style="gap:6px;margin-top:8px"><button class="btn sm" onclick="rushJob('${c.id}')">⚡3 Pabeigt tūlīt</button>${skipBtn("job",c.id,"big")}</div>`:""}
       ${mine&&!freeSt&&!c.job?`<div class="sub2" style="margin-top:6px">Visas darba vietas aizņemtas. Bizness → 🔨 Būves.</div>`:""}</div>`;
-  if(!mine&&c.auction){
+  if(!mine&&c.oa!==undefined&&oaOn()){h+=oaHtml(c)}
+  else if(!mine&&c.auction){
     h+=`<div class="step"><h4><span class="n">3</span>Izsole</h4><div class="auc"><div class="sub2">${c.lastBy==="tu"?"🙋 Tu vadi!":"Vada: <b>"+c.lastBy+"</b>"}</div>
       <div class="bid">${eur(c.bid)}</div><div class="sub2">Beigsies pēc <b>${cd(c.exp)}</b> · solis ${eur(c.step)}</div>
       <button class="btn pri block" style="margin-top:10px" ${c.lastBy==="tu"?"disabled":""} onclick="bid('${c.id}')">🔨 Solīt ${eur(c.bid+c.step)} · ⚡1</button>
@@ -2906,8 +2908,62 @@ function authReset(){const em=AUTHV.email.trim();if(!em){AUTHV.err="Ieraksti e-p
   FB.auth.sendPasswordResetEmail(em).then(()=>{AUTHV.err="";AUTHV.msg="📧 Saite paroles maiņai aizsūtīta uz "+esc(em);renderAuth()}).catch(authFail)}
 function logout(){if(!FB.on)return;cloudPush(true).finally(()=>FB.auth.signOut().then(()=>location.reload()))}
 function askLogout(){if(!FB.on)return;dialog("🚪 Iziet no profila?",`Tavs progress ir saglabāts kontā${FB.user&&FB.user.email?` <b>${esc(FB.user.email)}</b>`:""}. Lai turpinātu, vēlāk ielogojies ar to pašu e-pastu un paroli.`,[{l:"Iziet",c:"warn",f:()=>{toast("☁️ Saglabā un iziet…");logout()}},{l:"Palikt"}])}
+// ===== Online izsole: visiem spēlētājiem viena un tā pati, likmes redz visi =====
+// Bez servera: auto ģenerē no laika loga numura (visiem vienāds), likmes glabājas players/{uid}.ob
+const OA_MS=15*60000,OA_GRACE=4000;
+const OA={slot:-1,unsub:null,bids:[],busy:false};
+const oaOn=()=>typeof FB!=="undefined"&&FB.on&&FB.user&&S&&S.player;
+function oaSlot(t){return Math.floor(t/OA_MS)}
+function oaRng(seed){let a=seed>>>0;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function oaCar(slot){const R=Math.random,lv=S.level,pu=S.pulse,ui=uid;
+  Math.random=oaRng(slot*2654435761+7);S.level=7;S.pulse=null;let c;
+  try{c=genCar(slot*OA_MS,false);const tv=value(c,"true");
+    Object.assign(c,{id:"oa"+slot,oa:slot,auction:true,exp:(slot+1)*OA_MS,bid:r10(tv*.38),step:Math.max(20,r10(c.base*.04)),npcMax:0,npcAt:0,lastBy:"—",seller:"Online izsole",oaStart:r10(tv*.38)})}
+  finally{Math.random=R;S.level=lv;S.pulse=pu;uid=ui}return c}
+function oaTop(){const end=(OA.slot+1)*OA_MS;let top=null;
+  for(const b of OA.bids)if(b.at<=end+1500&&(!top||b.amt>top.amt||(b.amt===top.amt&&b.at<top.at)))top=b;return top}
+function oaApply(){const c=S.market.find(x=>x.oa===OA.slot);if(!c)return;const top=oaTop();
+  c.bid=top?top.amt:c.oaStart;c.lastBy=top?(top.uid===FB.user.uid?"tu":top.nm):"—";c.oaN=OA.bids.length;
+  if(S.open===c.id&&document.querySelector(".sheet"))openCar(c.id,true);else if(S.tab==="market")render();else renderHud()}
+function oaParse(d){const o=d.data().ob;if(!o||o.s!==OA.slot)return null;const amt=Math.round(+o.amt);if(!(amt>0&&amt<1e7))return null;
+  return{uid:d.id,amt,at:+o.at||0,nm:String(o.nm||"Spēlētājs").slice(0,24)}}
+function oaListen(){if(OA.unsub){OA.unsub();OA.unsub=null}OA.bids=[];
+  OA.unsub=FB.db.collection("players").where("ob.s","==",OA.slot).onSnapshot(q=>{const prev=oaTop();OA.bids=[];q.forEach(d=>{const b=oaParse(d);if(b)OA.bids.push(b)});
+    const top=oaTop();if(prev&&prev.uid===FB.user.uid&&top&&top.uid!==FB.user.uid){snd("bad");toast(`🌐 ${esc(top.nm)} pārsolīja tevi: ${eur(top.amt)}`,"bad")}
+    oaApply()},()=>{})}
+function oaTick(t){if(!oaOn())return;const s=oaSlot(t);if(OA.slot<0&&S.ob&&S.ob.s<s)oaResolve(S.ob.s);
+  if(s!==OA.slot){if(OA.slot>=0)oaResolve(OA.slot);OA.slot=s;oaListen()}
+  if(!S.oaDone)S.oaDone=[];
+  if(!S.market.some(c=>c.oa===s)&&!S.oaDone.includes(s)){S.market=S.market.filter(c=>!c.oa||c.oa>=s);S.market.unshift(oaCar(s));oaApply()}}
+async function oaResolve(slot){if(S.oaDone&&S.oaDone.includes(slot))return;if(!(S.ob&&S.ob.s===slot)){S.oaDone=[...(S.oaDone||[]),slot].slice(-20);S.market=S.market.filter(c=>c.oa!==slot);return}await new Promise(r=>setTimeout(r,OA_GRACE));
+  let bids=[];try{const q=await FB.db.collection("players").where("ob.s","==",slot).get();const keep=OA.slot;OA.slot=slot;q.forEach(d=>{const b=oaParse(d);if(b)bids.push(b)});OA.slot=keep}catch(e){return}
+  const end=(slot+1)*OA_MS;let top=null;for(const b of bids)if(b.at<=end+1500&&(!top||b.amt>top.amt||(b.amt===top.amt&&b.at<top.at)))top=b;
+  S.oaDone=[...(S.oaDone||[]),slot].slice(-20);S.market=S.market.filter(c=>c.oa!==slot);
+  if(!top)return render();
+  if(top.uid!==FB.user.uid){if(S.ob&&S.ob.s===slot){toast(`🌐 Online izsoli uzvarēja ${esc(top.nm)} par ${eur(top.amt)}`);log(`Online izsolē uzvarēja ${top.nm} (${eur(top.amt)}).`)}return render()}
+  const c=oaCar(slot);c.exp=now()+60000;S.market.push(c);
+  if(buy(c.id,top.amt,true)){S.stats.auctions++;S.stats.oaWins=(S.stats.oaWins||0)+1;checkAch();toast(`🌐🔨 Uzvarēji online izsolē! ${c.make} ${c.model} par ${eur(top.amt)}`,"good");confetti();log(`Online izsolē uzvarēji: ${c.make} ${c.model} par ${eur(top.amt)}.`,"pos")}
+  else{S.market=S.market.filter(x=>x.id!==c.id);S.money-=100;S.rep=Math.max(0,(S.rep||50)-3);log("Online izsolē uzvarēji, bet nevarēji samaksāt: sods €100.","neg");toast("🌐 Uzvarēji, bet nav naudas vai vietas. Sods €100.","bad")}
+  render()}
+function oaBid(c,mult){if(!oaOn()){toast("Online izsole strādā tikai ar kontu.","bad");return}
+  const t=now();if(t>=c.exp-1000){toast("Izsole jau beidzas.","bad");return}
+  const top=oaTop();if(top&&top.uid===FB.user.uid){toast("Tu jau vadi.");return}
+  const nb=(top?top.amt:c.oaStart)+c.step*(mult||1);
+  if(S.money<nb){toast("💸 Nepietiek naudas šai likmei.","bad");return}
+  if(S.owned.length>=slotsMax()&&!confirm("Plačā nav brīvas vietas. Ja uzvarēsi un nebūs vietas, būs sods. Solīt?"))return;
+  S.ob={s:c.oa,amt:nb,at:t,nm:(S.player||"Spēlētājs").slice(0,14)+(S.lotName?" · "+S.lotName.slice(0,9):"")};
+  OA.bids=OA.bids.filter(b=>b.uid!==FB.user.uid).concat([{uid:FB.user.uid,amt:nb,at:t,nm:S.ob.nm}]);oaApply();snd("pop");
+  FB.db.collection("players").doc(FB.user.uid).set(publicProfile()).catch(()=>toast("Likme neaizgāja. Pārbaudi internetu.","bad"));save()}
+function oaHtml(c){const top=oaTop(),me=top&&top.uid===FB.user.uid,list=[...OA.bids].sort((a,b)=>b.amt-a.amt).slice(0,6);
+  return`<div class="step"><h4><span class="n">3</span>🌐 Online izsole</h4><div class="auc oa">
+    <div class="sub2">${top?me?"🙋 Tu vadi!":`Vada: <b>${esc(top.nm)}</b>`:"Vēl neviens nav solījis"}</div>
+    <div class="bid">${eur(top?top.amt:c.oaStart)}</div><div class="sub2">Beigsies pēc <b>${cd(c.exp)}</b> · solis ${eur(c.step)} · solītāji: ${OA.bids.length}</div>
+    <div class="row" style="margin-top:10px;gap:6px"><button class="btn pri" style="flex:2" ${me?"disabled":""} onclick="oaBid(S.market.find(x=>x.id==='${c.id}'),1)">🔨 ${eur((top?top.amt:c.oaStart)+c.step)}</button>
+      <button class="btn" style="flex:1" ${me?"disabled":""} onclick="oaBid(S.market.find(x=>x.id==='${c.id}'),5)">+${eur(c.step*5)}</button></div>
+    ${list.length?`<div class="oalist">${list.map((b,i)=>`<div class="${b.uid===FB.user.uid?"me":""}"><span>${i===0?"👑":"·"} ${esc(b.nm)}</span><b>${eur(b.amt)}</b></div>`).join("")}</div>`:""}
+    <div class="sub2" style="margin-top:6px">Šo auto redz un sola visi A-PLACIS spēlētāji. Uzvar augstākā likme beigu brīdī. Jauna izsole ik pēc 15 min.</div></div></div>`}
 function publicProfile(){const rt=rating();return{name:S.player||"",lot:S.lotName||"",city:S.city||"",level:S.level,week:Math.round(S.week.profit),profit:Math.round(S.stats.profit),
-  sold:S.stats.sold,rating:rt===null?0:Math.round(rt*10)/10,tier:S.tier,t:Date.now()}}
+  sold:S.stats.sold,rating:rt===null?0:Math.round(rt*10)/10,tier:S.tier,t:Date.now(),ob:S.ob&&S.ob.s>=oaSlot(Date.now())-1?S.ob:null}}
 function cloudPush(force){if(!FB.user||!S||!S.player)return Promise.resolve();if(!force&&!FB.dirty)return Promise.resolve();FB.dirty=false;FB.lastPush=Date.now();
   const uid=FB.user.uid;return Promise.all([FB.db.collection("saves").doc(uid).set({state:JSON.stringify(S),t:Date.now()}),FB.db.collection("players").doc(uid).set(publicProfile())]).catch(()=>{FB.dirty=true})}
 function pullPlayers(){if(!FB.on)return;FB.db.collection("players").orderBy("week","desc").limit(30).get().then(q=>{FB.players=[];q.forEach(d=>{if(!FB.user||d.id!==FB.user.uid)FB.players.push(d.data())});if(S&&S.tab==="top"&&!document.querySelector(".sheet-bg"))render()}).catch(()=>{})}
@@ -2950,7 +3006,7 @@ let lastScene=0;
 function startLoop(){
   render();lastScene=now();
   setInterval(()=>{
-    const t=now(),ch=tick(t);
+    const t=now(),ch=tick(t);try{oaTick(t)}catch(e){}
     if(ch){
       if(S.open&&document.getElementById("priceIn")===document.activeElement){renderHud();}
       else{const o=S.open;render();if(o&&find(o))openCar(o,true)}

@@ -546,3 +546,4 @@ main{padding-bottom:calc(190px + env(safe-area-inset-bottom))}
 body:has(#auth) .sheet-bg{z-index:85}
 body:has(#auth) .instbar{bottom:calc(14px + env(safe-area-inset-bottom))}
 @media(min-width:1200px){.instbar{right:440px;left:260px}}
+.oalist{margin-top:10px;display:grid;gap:4px;text-align:left}.oalist div{display:flex;justify-content:space-between;padding:5px 10px;border-radius:9px;background:rgba(0,0,0,.2);font-size:13px}.oalist div.me{background:rgba(111,195,255,.18)}
