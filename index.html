@@ -2730,7 +2730,7 @@ function bugSend(){const el=document.getElementById("bugTx"),tx=(el&&el.value||"
   if(typeof FB!=="undefined"&&FB.on&&FB.auth.currentUser){FB.db.collection("bugs").add({...rep,uid:FB.auth.currentUser.uid}).then(()=>toast("🐞 Paldies! Ziņojums nosūtīts.","good")).catch(()=>toast("🐞 Saglabāts ierīcē, nosūtīsim vēlāk.","bad"))}
   else{const s=`A-PLACIS kļūda\n${tx}\n---\nlīm ${rep.lvl}, placis ${rep.tier}, diena ${rep.day}, ${rep.scr}\n${rep.ua}`;
     (navigator.clipboard?navigator.clipboard.writeText(s):Promise.reject()).then(()=>toast("🐞 Paldies! Ziņojums saglabāts un nokopēts: iesūti to spēles autoram.","good")).catch(()=>toast("🐞 Paldies! Ziņojums saglabāts ierīcē.","good"))}}
-const FB_CONFIG=null;
+const FB_CONFIG={apiKey:"AIzaSyDn035BODRnsHJfwTWV6MGyUjSHF3sqa-U",authDomain:"a-placis-4f2a1.firebaseapp.com",projectId:"a-placis-4f2a1",storageBucket:"a-placis-4f2a1.firebasestorage.app",messagingSenderId:"497260467738",appId:"1:497260467738:web:0865f612945b5a06ce23a3"};
 const FB_VER="10.12.2";
 const FB={on:false,user:null,db:null,auth:null,dirty:false,players:null,lastPush:0};
 function loadScript(src){return new Promise((ok,bad)=>{const s=document.createElement("script");s.src=src;s.onload=ok;s.onerror=bad;document.head.appendChild(s)})}
