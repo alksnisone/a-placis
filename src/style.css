@@ -558,3 +558,45 @@ body:has(#auth) .instbar{bottom:calc(14px + env(safe-area-inset-bottom))}
 .hero:after{content:"";position:absolute;left:15%;right:15%;top:-40%;height:120%;background:radial-gradient(50% 50% at 50% 50%,rgba(255,236,190,.14),transparent 70%);pointer-events:none}
 .ribbon{box-shadow:0 2px 6px rgba(0,0,0,.35);background-image:repeating-linear-gradient(90deg,transparent 0 6px,rgba(255,255,255,.12) 6px 7px)}
 @media (prefers-reduced-motion:reduce){.car:hover .stage>svg{animation:none}}
+
+/* Mērķi: darbu kartītes, dienas progress, nākamā vieta */
+.gtwo{align-items:start}
+.dseg{display:grid;grid-template-columns:repeat(3,1fr) 46px;gap:6px;margin:2px 0 10px}
+.dseg i{font-style:normal;text-align:center;font-weight:900;font-size:13px;padding:5px 0;border-radius:9px;background:rgba(255,255,255,.07);color:var(--muted)}
+.dseg i.on{background:var(--acc2);color:#2a1200}
+.dseg i.gift.on{background:var(--mint);color:#06301f}
+.dadq{font-size:13px;color:#d8cff3;margin-bottom:4px}
+.gtask{border:1px solid var(--line);border-radius:16px;padding:10px 12px;margin-top:8px;background:rgba(255,255,255,.03)}
+.gtask.hard{border-color:rgba(255,200,61,.55);background:linear-gradient(180deg,rgba(255,200,61,.07),transparent)}
+.gtask.done{opacity:.55}
+.gt-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.gt-lbl{font-size:10.5px;font-weight:900;letter-spacing:.8px;color:var(--muted)}
+.gtask.hard .gt-lbl{color:var(--acc2)}.gtask.mid .gt-lbl{color:var(--sky)}
+.gt-name{font-weight:900;font-size:14.5px;margin-top:1px}
+.gt-ok{color:var(--mint);font-weight:900;font-size:12.5px;white-space:nowrap}
+.gt-bar{display:flex;align-items:center;gap:10px;margin-top:8px}
+.gt-bar .pb{flex:1;height:6px;background:rgba(0,0,0,.35);border-radius:6px;overflow:hidden}
+.gt-bar .pb i{display:block;height:100%;background:var(--acc2);border-radius:6px}
+.gt-bar span{font-size:11.5px;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
+.pb.big{height:8px;background:rgba(0,0,0,.35);border-radius:8px;overflow:hidden;margin-top:8px}
+.pb.big i{display:block;height:100%;background:linear-gradient(90deg,var(--acc),var(--acc2));border-radius:8px}
+.nexttier{border-radius:20px;padding:16px;margin-bottom:12px;border:1px solid rgba(255,122,69,.45);background:radial-gradient(120% 120% at 100% 0%,rgba(255,122,69,.22),transparent 55%),var(--card);position:relative;overflow:hidden}
+.nt-k{font-size:11px;font-weight:900;letter-spacing:1.2px;color:var(--muted)}
+.nt-name{font-family:var(--display);font-size:28px;line-height:1.1;margin:2px 0 4px}
+.nt-req{margin-top:10px;display:grid;gap:6px}
+.nt-req>div{display:flex;align-items:center;gap:8px;font-size:13.5px}
+.nt-req b{margin-left:auto;font-variant-numeric:tabular-nums;color:var(--muted);font-size:12.5px}
+.nt-req .dot{width:10px;height:10px;border-radius:50%;border:2px solid var(--dim);flex:none}
+.nt-req .ok .dot{background:var(--mint);border-color:var(--mint)}
+.nt-req .ok b{color:var(--mint)}
+/* Tops: tava vieta, statistikas flīzes */
+.toptwo{align-items:start}
+.myplace{border:1px solid rgba(255,200,61,.45);background:rgba(255,200,61,.07);border-radius:16px;padding:12px;margin-bottom:6px;font-size:15px}
+.myplace b{font-family:var(--display);color:var(--acc2);font-size:22px}
+.mp-goal{font-size:13px;margin-top:4px}.mp-goal b{font-family:inherit;font-size:13px}
+.lvchip{font-size:10.5px;font-weight:900;padding:2px 7px;border-radius:999px;background:rgba(111,195,255,.16);color:#a9dcff;vertical-align:2px}
+.rank .pr small{display:block;font-family:system-ui,sans-serif;font-size:10.5px;color:var(--acc2);font-weight:800}
+.stiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stiles>div{background:rgba(255,255,255,.05);border-radius:12px;padding:9px 6px;text-align:center;min-width:0}
+.stiles b{display:block;font-family:var(--display);font-size:17px;color:var(--acc2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stiles span{font-size:11px;color:var(--muted)}

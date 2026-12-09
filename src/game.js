@@ -2143,20 +2143,34 @@ function vPhone(){
     cars.map(c=>`<div class="pcar"><div class="row between"><b>${c.make} ${c.model}</b><span class="sub2">tava cena ${eur(c.price)}</span></div>
     ${offs.filter(o=>o.cid===c.id).sort((a,b)=>(order[a.st]??3)-(order[b.st]??3)||(b.amount-a.amount)).map(o=>buyerRow(o,c)).join("")}</div>`).join("");
 }
+const TASK_GO={inspect:"market",buy:"market",wash:"home",repair:"home",list:"home",sell:"phone",haggle:"market",trash:"home"};
+const TASK_TAB={market:"Uz tirgu",home:"Uz placi",phone:"Uz telefonu"};
+const DAD_LINES=["Nesteidzies pirkt. Vispirms paskaties zem paklājiņa.","Labs auto pats sevi pārdod. Slikts jāpārdod tev.","Rūsu nevar nomazgāt, dēls.","Kas nekaulējas, tas pārmaksā.","Tīrs placis, laipns pircējs."];
+function taskDiff(r){return r>=60?["GRŪTS","hard"]:r>=35?["VIDĒJS","mid"]:["VIEGLS","easy"]}
 function vGoals(){
-  const nt=TIERS[S.tier+1];
-  const daily=S.daily.tasks.map(dt=>{const X=TASKS.find(x=>x.key===dt.key);return`<div class="task ${dt.done?"done":""}"><div class="ic">${dt.done?"✅":X.ic}</div><div style="flex:1"><b style="font-size:13.5px">${X.name}</b><div class="pb"><i style="width:${Math.min(100,dt.have/X.need*100)}%"></i></div></div><div class="sub2">${Math.min(dt.have,X.need)}/${X.need}</div></div>`}).join("");
-  const wk=WEEKLY.map(w=>{const have=w.key==="profit"?Math.max(0,S.week.profit):S.week[w.key];const done=have>=w.need,cl=S.week.claimed.includes(w.key);
-    return`<div class="task ${cl?"done":""}"><div class="ic">${cl?"✅":w.ic}</div><div style="flex:1"><b style="font-size:13.5px">${w.name}</b><div class="pb"><i style="width:${Math.min(100,have/w.need*100)}%"></i></div></div>
-    ${done&&!cl?`<button class="btn ok sm" onclick="claimWeek('${w.key}')">Paņemt ${eur(w.reward)}</button>`:`<div class="sub2">${cl?"paņemts":eur(w.reward)}</div>`}</div>`}).join("");
-  const road=TIERS.map((t,i)=>{const next=i===S.tier+1;
-    return `<div class="stop ${i<S.tier?"done":i===S.tier?"cur":""}"><div class="row between"><b>${t.name}</b><span class="sub2">${i?eur(t.cost):"sākums"}</span></div>
-    <div class="sub2">${t.desc} · ${t.slots} vietas · ${t.builds} būves · pircēji ×${t.mult} · ${eur(t.rent)}/d.</div>
-    ${next?`<div style="margin-top:8px">${[["💶 Nauda",S.money,t.cost,eur],["⭐ Līmenis",S.level,t.lvl,x=>x],["🤝 Pārdoti auto",S.stats.sold,t.sold,x=>x]].map(([l,h,n,fm])=>`<div class="task" style="margin-top:5px;padding:6px 8px"><div style="flex:1"><div class="row between sub2"><span>${l}</span><span>${fm(Math.max(0,Math.floor(h)))} / ${fm(n)}</span></div><div class="pb"><i style="width:${clamp(h/n*100,0,100)}%"></i></div></div></div>`).join("")}
-      <button class="btn pri sm" style="margin-top:8px" ${S.money>=t.cost&&S.level>=t.lvl&&S.stats.sold>=t.sold?"":"disabled"} onclick="upgrade()">🚚 Pārcelties</button></div>`:""}</div>`}).join("");
+  const nt=TIERS[S.tier+1],mult=1+.25*(S.level-1),go=k=>{const t=TASK_GO[k]||"home";return t==="phone"&&isWide()&&!S.sideHide?"home":t};
+  const nDone=S.daily.tasks.filter(t=>t.done).length;
+  const seg=`<div class="dseg">${S.daily.tasks.map((t,i)=>`<i class="${t.done?"on":""}">${i+1}</i>`).join("")}<i class="gift ${S.daily.bonus||nDone>=3?"on":""}">🎁</i></div>`;
+  const daily=S.daily.tasks.map(dt=>{const X=TASKS.find(x=>x.key===dt.key),[dl,dc]=taskDiff(X.reward),h=Math.min(dt.have,X.need),tab=go(dt.key);
+    return`<div class="gtask ${dc} ${dt.done?"done":""}"><div class="gt-top"><div><div class="gt-lbl">${X.ic} ${dl}</div><div class="gt-name">${X.name}</div></div>
+      ${dt.done?`<span class="gt-ok">✓ Izdarīts</span>`:`<button class="btn ghost sm" onclick="setTab('${tab}')">${TASK_TAB[tab]} →</button>`}</div>
+      <div class="gt-bar"><div class="pb"><i style="width:${h/X.need*100}%"></i></div><span>${h}/${X.need} · balva ${eur(Math.round(X.reward*mult))}</span></div></div>`}).join("");
+  const wk=WEEKLY.map(w=>{const have=w.key==="profit"?Math.max(0,S.week.profit):(S.week[w.key==="sell"?"sold":w.key]||0);const done=have>=w.need,cl=S.week.claimed.includes(w.key);
+    return`<div class="gtask wk ${cl?"done":""}"><div class="gt-top"><div class="gt-name">${w.ic} ${w.name}</div>
+    ${done&&!cl?`<button class="btn ok sm" onclick="claimWeek('${w.key}')">Paņemt ${eur(w.reward)}</button>`:`<span class="sub2">${cl?"✓ paņemts":eur(w.reward)}</span>`}</div>
+    <div class="gt-bar"><div class="pb"><i style="width:${Math.min(100,have/w.need*100)}%"></i></div><span>${w.key==="profit"?eur(Math.min(have,w.need)):Math.min(have,w.need)}/${w.key==="profit"?eur(w.need):w.need}</span></div></div>`}).join("");
+  let next="";if(nt){const req=[["nauda pārcelšanās izmaksām "+eur(nt.cost),S.money,nt.cost,eur],[nt.lvl+". līmenis",S.level,nt.lvl,x=>x],[nt.sold+" pārdoti auto",S.stats.sold,nt.sold,x=>x]];
+    const ok=req.every(r=>r[1]>=r[2]);
+    next=`<div class="nexttier"><div class="nt-k">${S.tier+2}. VIETA NO ${TIERS.length}</div><div class="nt-name">${nt.name}</div><div class="sub2">${nt.desc}</div>
+      <div class="nt-req">${req.map(([l,h,n,fm])=>`<div class="${h>=n?"ok":""}"><span class="dot"></span><span>${l}</span><b>${fm(Math.max(0,Math.floor(Math.min(h,n))))}/${fm(n)}</b></div>`).join("")}</div>
+      <div class="pb big"><i style="width:${req.reduce((a,[,h,n])=>a+clamp(h/n,0,1),0)/3*100}%"></i></div>
+      <button class="btn pri" style="width:100%;margin-top:10px" ${ok?"":"disabled"} onclick="upgrade()">🚚 Pārcelties</button></div>`}
+  const road=TIERS.map((t,i)=>`<div class="stop ${i<S.tier?"done":i===S.tier?"cur":""}"><div class="row between"><b>${t.name}</b><span class="sub2">${i?eur(t.cost):"sākums"}</span></div>
+    <div class="sub2">${t.desc} · ${t.slots} vietas · ${t.builds} būves · pircēji ×${t.mult} · ${eur(t.rent)}/d.</div></div>`).join("");
   return `<h2 class="t">Mērķi</h2>
-  <div class="two"><div class="panel"><h3>📋 Šodien</h3>${daily}<div class="sub2" style="margin-top:6px">Visi trīs: +€60 · jauni pēc ${cd(S.dayStart+DAY_MS)}</div></div>
-  <div class="panel"><h3>📅 Šonedēļ</h3>${wk}</div></div>
+  <div class="two gtwo"><div class="panel"><div class="row between"><h3>📋 Šodienas darbi</h3><span class="sub2">jauni pēc ${cd(S.dayStart+DAY_MS)}</span></div>${seg}
+    <div class="dadq">📞 Tētis: „${DAD_LINES[S.day%DAD_LINES.length]}”</div>${daily}<div class="sub2" style="margin-top:8px;text-align:center">Visi trīs darbi: vēl +€60 klāt.</div></div>
+  <div>${next}<div class="panel"><h3>📅 Šīs nedēļas mērķi</h3>${wk}</div></div></div>
   <div class="panel"><h3>🛣️ Ceļš uz salonu</h3><div class="road">${road}</div></div>
   <div class="panel"><h3>🏆 Sasniegumi <span class="sub2">${S.ach.length}/${ACH.length}</span></h3>${ACH.map(a=>`<div class="ach ${S.ach.includes(a.key)?"":"no"}"><div class="ic">${a.ic}</div><div style="flex:1"><b>${a.name}</b><div class="sub2">${a.desc}</div></div><div class="sub2">${S.ach.includes(a.key)?"✅":eur(a.reward)}</div></div>`).join("")}</div>
   <div class="panel"><div class="row between"><h3>🧳 Bagāžnieka kolekcija</h3><span class="sub2">${S.album.length}/${TRUNK.length}</span></div>
@@ -2164,11 +2178,17 @@ function vGoals(){
 }
 function claimWeek(k){const w=WEEKLY.find(x=>x.key===k);if(S.week.claimed.includes(k))return;S.week.claimed.push(k);gain(w.reward);addKeys(1,"nedēļas mērķis");addXp(20);confetti();render()}
 function vTop(){
-  const list=topList();
-  return `<h2 class="t">Tops</h2><p class="lead">Šīs nedēļas peļņa. Nedēļa beigsies pēc ${cd(S.weekStart+DAY_MS*7)}. Balvas: 🥇 €800 · 🥈🥉 €400 · 4.–5. €150</p>
-  <div class="panel"><div class="row between"><h3>🗺️ Karte · ${esc(S.city||"")}</h3><button class="btn ghost sm" onclick="askLotName()">✏️ ${esc(lotName())}</button></div>${mapSvg(list)}<div class="sub2" style="margin-top:6px">Tavs placis ir oranžā adata. Pārējie ir konkurenti.</div></div>
-  <div class="panel">${list.map((r,i)=>`<div class="rank ${r.me?"me":""}"><div class="pl">${["🥇","🥈","🥉"][i]||i+1}</div><div class="av" style="background:${r.c}">${r.a}</div>
-    <div style="min-width:0"><div class="nm">${esc(r.n)} <span class="sub2">· ${r.lvl}. līm.</span></div><div class="fun">${r.fun}</div></div><div class="pr ${r.p>=0?"pos":"neg"}">${eur(r.p)}</div></div>`).join("")}</div>`;
+  const list=topList(),mi=list.findIndex(r=>r.me),me=list[mi],rt=rating(),PRZ=[800,400,400,150,150];
+  const ahead=mi>0?list[mi-1]:null,tgt=mi>2?list[2]:ahead;
+  const place=`<div class="myplace"><div>Tava vieta: <b>${mi+1}.</b> <span class="sub2">no ${list.length}</span></div>
+    ${tgt?`<div class="mp-goal">🎯 Līdz ${mi>2?"3.":mi+". "} vietai vēl <b>${eur(Math.max(1,tgt.p-me.p+1))}</b> nedēļas peļņas</div><div class="pb big"><i style="width:${tgt.p>0?clamp(me.p/tgt.p*100,2,100):2}%"></i></div>`:`<div class="mp-goal">👑 Tu esi pirmais! Noturi vietu līdz nedēļas beigām.</div>`}</div>`;
+  const tiles=[["pārdoti auto",S.stats.sold],["peļņa kopā",eur(S.stats.profit||0)],["labākais darījums",eur(S.stats.best||0)],["šonedēļ",eur(S.week.profit)],["Google",rt===null?"–":rt.toFixed(1)+"★"],["līmenis",S.level]];
+  const rows=list.map((r,i)=>`<div class="rank ${r.me?"me":""}"><div class="pl">${["🥇","🥈","🥉"][i]||i+1}</div><div class="av" style="background:${r.c}">${r.a}</div>
+    <div style="min-width:0;flex:1"><div class="nm">${esc(r.n)} <span class="lvchip">${r.lvl}. līm.</span></div><div class="fun">${r.fun}</div></div><div class="pr ${r.p>=0?"pos":"neg"}">${eur(r.p)}${PRZ[i]?`<small>balva ${eur(PRZ[i])}</small>`:""}</div></div>`).join("");
+  return `<h2 class="t">Tops</h2><p class="lead">Šīs nedēļas peļņa. Nedēļa beigsies pēc ${cd(S.weekStart+DAY_MS*7)}.</p>
+  <div class="two toptwo"><div class="panel">${place}${rows}</div>
+  <div><div class="panel"><h3>📊 Mana statistika</h3><div class="stiles">${tiles.map(([l,v])=>`<div><b>${v}</b><span>${l}</span></div>`).join("")}</div></div>
+    <div class="panel"><div class="row between"><h3>🗺️ Karte · ${esc(S.city||"")}</h3><button class="btn ghost sm" onclick="askLotName()">✏️ ${esc(lotName())}</button></div>${mapSvg(list)}<div class="sub2" style="margin-top:6px">Tavs placis ir oranžā adata. Pārējie ir konkurenti.</div></div></div></div>`;
 }
 function vBiz(){
   const T=TIERS[S.tier],rt=rating();
