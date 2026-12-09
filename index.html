@@ -550,6 +550,18 @@ main{padding-bottom:calc(190px + env(safe-area-inset-bottom))}
 .shedsay{display:flex;gap:12px;align-items:center;margin:14px 0 10px;font-size:15.5px}
 .shedsay .av{flex:none;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:var(--card2);font-size:22px}
 .shedlock{display:inline-block;padding:9px 16px;border-radius:14px;border:1px solid rgba(255,200,61,.5);background:rgba(255,200,61,.08);font-weight:900}
+.instbar{position:fixed;left:10px;right:10px;bottom:calc(74px + env(safe-area-inset-bottom));z-index:80;display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:16px;background:#2a2150;border:1px solid rgba(255,255,255,.16);box-shadow:0 10px 30px rgba(0,0,0,.5);max-width:520px;margin:0 auto;animation:instIn .35s ease-out}
+.instbar img{width:40px;height:40px;border-radius:10px}
+.instbar .tx{flex:1;display:flex;flex-direction:column;line-height:1.2}
+.instbar .tx span{font-size:12.5px;color:var(--muted)}
+.instbar .x{width:30px;height:30px;border-radius:9px;color:var(--muted);font-size:15px}
+@keyframes instIn{from{transform:translateY(30px);opacity:0}}
+.instol{padding-left:20px;margin:8px 0;line-height:1.7}
+.instlink{display:flex;gap:8px;align-items:center;margin-top:10px;padding:8px 10px;border-radius:12px;background:rgba(0,0,0,.25);font-size:12.5px}
+.instlink span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted)}
+body:has(#auth) .sheet-bg{z-index:85}
+body:has(#auth) .instbar{bottom:calc(14px + env(safe-area-inset-bottom))}
+@media(min-width:1200px){.instbar{right:440px;left:260px}}
 
 </style>
 </head>
@@ -2467,11 +2479,11 @@ function confetti(){const cols=["#ff7a45","#3ddc97","#ffd36b","#6fc3ff","#ff5470
   for(let i=0;i<44;i++){const el=document.createElement("div");el.className="confetti";el.style.left=rnd(5,95)+"vw";el.style.top=rnd(-10,10)+"vh";
     el.style.background=pick(cols);el.style.animationDelay=rnd(0,.4)+"s";el.style.animationDuration=rnd(1.2,2)+"s";document.body.appendChild(el);setTimeout(()=>el.remove(),2600)}}
 let DLG=[];
-function dialog(title,body,btns){DLG=btns.map(b=>b.f||(()=>{}));S.open=null;
+function dialog(title,body,btns){DLG=btns.map(b=>b.f||(()=>{}));if(S)S.open=null;
   document.getElementById("sheetRoot").innerHTML=`<div class="sheet-bg"><div class="sheet" style="max-width:460px;padding-top:16px">
     <h2>${title}</h2><div class="dlgb" style="color:#ddd3f7;margin:0 0 12px">${body}</div><div class="row" style="justify-content:flex-end">${btns.map((b,i)=>`<button class="btn ${b.c||""}" onclick="dlgRun(${i})">${b.l}</button>`).join("")}</div></div></div>`;
   document.getElementById("mentor").innerHTML=""}
-function dlgRun(i){const f=DLG[i];closeSheet();f();render()}
+function dlgRun(i){const f=DLG[i];closeSheet();f();if(S&&S.player)render()}
 function closeSheet(){document.getElementById("sheetRoot").innerHTML="";if(S)S.open=null}
 function setTab(t){S.tab=t;snd("click");closeSheet();render();window.scrollTo({top:0,behavior:"smooth"})}
 function refresh(cid){render();if(find(cid))openCar(cid,true);else closeSheet()}
@@ -2697,7 +2709,7 @@ function vBiz(){
     <div class="stat"><span>😡 Sūdzības: atmaksātas / ignorētas</span><b>${S.stats.refunds} / ${S.stats.ignored}</b></div>
     <div class="stat"><span>🚓 Policijas pārbaudes / sodi</span><b>${S.stats.raids} / ${S.stats.fines}</b></div>
     ${S.claims.length?`<div style="margin-top:8px">${claimsHtml()}</div>`:""}</div>`;
-  return `<h2 class="t">Bizness</h2><div class="quick"><button class="btn sm" onclick="document.getElementById('sndBtn').click();render()">${S.sound?'🔊':'🔇'} Skaņa</button><button class="btn sm" onclick="bugDialog()">🐞 Kļūda</button><button class="btn sm" onclick="setTab('shed')">🏚️ Šķūnis</button><button class="btn sm" onclick="setTab('shop')">🛒 Veikals · 🔑 ${S.keys||0}</button><button class="btn sm" onclick="openMy()">🚗 Mans auto</button><button class="btn sm" onclick="openGuide()">🧭 Ceļvedis</button><button class="btn sm" onclick="musicToggle()">${S.music?"🎵 Mūzika ieslēgta":"🎶 Mūzika"}</button></div>${rep}
+  return `<h2 class="t">Bizness</h2><div class="quick"><button class="btn sm" onclick="document.getElementById('sndBtn').click();render()">${S.sound?'🔊':'🔇'} Skaņa</button><button class="btn sm" onclick="instGuide()">📲 Uz telefona</button><button class="btn sm" onclick="bugDialog()">🐞 Kļūda</button><button class="btn sm" onclick="setTab('shed')">🏚️ Šķūnis</button><button class="btn sm" onclick="setTab('shop')">🛒 Veikals · 🔑 ${S.keys||0}</button><button class="btn sm" onclick="openMy()">🚗 Mans auto</button><button class="btn sm" onclick="openGuide()">🧭 Ceļvedis</button><button class="btn sm" onclick="musicToggle()">${S.music?"🎵 Mūzika ieslēgta":"🎶 Mūzika"}</button></div>${rep}
   <div class="panel"><div class="row between"><h3>🔨 Būves</h3><span class="sub2">vietas ${S.builds.length}/${T.builds} · darba vietas ${stations()}</span></div>${bl}</div>
   ${reviewsPanel()}
   <div class="two">
@@ -2843,7 +2855,7 @@ function renderAuth(){let el=document.getElementById("auth");if(!el){el=document
     ${AUTHV.err?`<div class="neg" style="margin-top:8px">${AUTHV.err}</div>`:""}${AUTHV.msg?`<div class="pos" style="margin-top:8px">${AUTHV.msg}</div>`:""}
     <button class="btn pri block" style="margin-top:14px" onclick="authEmail()" ${AUTHV.busy?"disabled":""}>${AUTHV.busy?"Lūdzu uzgaidi…":reg?"Izveidot kontu":"Ieiet"}</button>
     ${reg?"":`<button class="btn ghost sm" style="margin-top:8px" onclick="authReset()">Aizmirsi paroli?</button>`}
-    <div class="sub2" style="margin-top:10px">Progress glabājas tavā kontā, un var spēlēt no telefona un datora.</div></div></div>`}
+    <div class="sub2" style="margin-top:10px">Progress glabājas tavā kontā, un var spēlēt no telefona un datora.</div><button class="btn ghost block" style="margin-top:10px" onclick="instGuide()">📲 Uzlikt uz telefona ekrāna</button></div></div>`}
 function authFail(e){AUTHV.busy=false;AUTHV.msg="";AUTHV.err=AUTH_ERR[e&&e.code]||"Neizdevās. Pamēģini vēlreiz.";renderAuth()}
 function authEmail(){const em=AUTHV.email.trim(),pw=document.getElementById("auPass").value;
   if(AUTHV.mode==="up"&&pw!==document.getElementById("auPass2").value){AUTHV.err="Paroles nesakrīt.";renderAuth();return}
@@ -2913,6 +2925,33 @@ function startLoop(){
   window.addEventListener("pagehide",()=>{try{save()}catch(e){}});
 }
 function offlineBoot(){if(!load())newGame();else catchUp();document.body.classList.toggle("sidehide",!!(S&&S.sideHide));startLoop()}
+// ===== Uzlikt uz telefona (iPhone: Safari → Kopīgot → Pievienot sākuma ekrānam; Android: instalēšanas poga) =====
+const INST={ev:null};
+function instEnv(){const ua=navigator.userAgent||"";
+  const ios=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+  const standalone=window.navigator.standalone===true||(window.matchMedia&&matchMedia("(display-mode: standalone)").matches);
+  const inapp=/FBAN|FBAV|FB_IAB|Instagram|Messenger|TikTok|Snapchat|Line\/|WhatsApp/i.test(ua);
+  return {ios,android:/Android/i.test(ua),standalone,inapp}}
+function instSeen(){try{return +localStorage.getItem("aplInst")||0}catch(e){return 0}}
+function instHide(days){try{localStorage.setItem("aplInst",Date.now()+(days||3)*864e5)}catch(e){}const b=document.getElementById("instBar");if(b)b.remove()}
+const SHARE_IC=`<svg viewBox="0 0 24 24" width="20" height="20" style="vertical-align:-4px"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5" fill="none" stroke="#5ab0ff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 11H6a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-2" fill="none" stroke="#5ab0ff" stroke-width="2.2" stroke-linecap="round"/></svg>`;
+function instGuide(){const E=instEnv();let body;
+  if(E.inapp)body=`<p>Tu atvēri saiti no ziņu lietotnes. No šejienes spēli uzlikt nevar.</p><ol class="instol"><li>Spied <b>⋯</b> vai <b>⋮</b> augšā vai apakšā.</li><li>Izvēlies <b>Atvērt pārlūkā</b> (Safari).</li><li>Tad seko norādēm Safari.</li></ol>`;
+  else if(E.ios)body=`<ol class="instol"><li>Apakšā (vai augšā) spied <b>Kopīgot</b> ${SHARE_IC}</li><li>Ritini uz leju un izvēlies <b>Pievienot sākuma ekrānam</b> ➕</li><li>Spied <b>Pievienot</b>. A-PLACIS ikona būs uz ekrāna.</li></ol><p class="sub2">Strādā Safari un Chrome uz iPhone/iPad. Konts un progress paliek tie paši.</p>`;
+  else if(INST.ev)body=`<p>Spied pogu, un spēle tiks uzlikta kā lietotne.</p>`;
+  else body=`<ol class="instol"><li>Pārlūkā spied <b>⋮</b> izvēlni.</li><li>Izvēlies <b>Instalēt lietotni</b> vai <b>Pievienot sākuma ekrānam</b>.</li></ol>`;
+  dialog("📲 Uzliec A-PLACIS uz telefona",body+`<div class="instlink"><span>${esc(location.origin+location.pathname)}</span><button class="btn sm" onclick="instCopy()">Kopēt saiti</button></div>`,
+    INST.ev&&!E.ios?[{l:"Instalēt",c:"pri",f:instAndroid},{l:"Vēlāk"}]:[{l:"Sapratu",c:"pri"}])}
+function instCopy(){const u=location.origin+location.pathname;try{navigator.clipboard.writeText(u).then(()=>toast("🔗 Saite nokopēta"))}catch(e){}}
+async function instAndroid(){if(!INST.ev)return;INST.ev.prompt();try{await INST.ev.userChoice}catch(e){}INST.ev=null;instHide(30)}
+function instBar(){const E=instEnv();if(E.standalone||!(E.ios||E.android)||Date.now()<instSeen()||document.getElementById("instBar"))return;
+  if(E.android&&!INST.ev)return;
+  const d=document.createElement("div");d.id="instBar";d.className="instbar";
+  d.innerHTML=`<img src="icon-192.png" alt=""><div class="tx"><b>Uzliec A-PLACIS uz ekrāna</b><span>${E.ios?"Spēlē kā lietotni, pa visu ekrānu":"Instalē kā lietotni"}</span></div><button class="btn sm pri" onclick="instGuide()">Kā?</button><button class="x" onclick="instHide(3)" aria-label="Aizvērt">✕</button>`;
+  document.body.appendChild(d)}
+window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();INST.ev=e;instBar()});
+window.addEventListener("appinstalled",()=>{instHide(365);toast("📲 A-PLACIS uzlikts uz ekrāna!")});
+setTimeout(instBar,1500);
 (function start(){
   const unlockA=()=>{try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();if(actx.state!=="running")actx.resume();const b=actx.createBuffer(1,1,22050),s=actx.createBufferSource();s.buffer=b;s.connect(actx.destination);s.start(0)}catch(e){}};
   ["touchend","pointerdown","click"].forEach(ev=>document.addEventListener(ev,unlockA,{once:true,passive:true}));
