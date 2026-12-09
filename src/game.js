@@ -1877,7 +1877,7 @@ function nextStep(c){
   const o=S.offers.filter(o=>o.cid===c.id&&o.amount>0).length;if(o)return["📱",`Atbildi ${o} pircējiem`];
   return["⏳","Gaidi zvanus"];
 }
-function renderHud(){
+function renderHud(){{const ob=document.getElementById("outBtn");if(ob)ob.style.display=typeof FB!=="undefined"&&FB.on&&FB.user?"":"none"}
   document.getElementById("hLvl").textContent=S.level+". līm.";
   document.getElementById("hXp").style.width=(S.xp/xpNeed(S.level)*100)+"%";
   document.getElementById("hEbar").style.width=(S.energy/maxE()*100)+"%";
@@ -2075,7 +2075,7 @@ function vBiz(){
     <div class="stat"><span>😡 Sūdzības: atmaksātas / ignorētas</span><b>${S.stats.refunds} / ${S.stats.ignored}</b></div>
     <div class="stat"><span>🚓 Policijas pārbaudes / sodi</span><b>${S.stats.raids} / ${S.stats.fines}</b></div>
     ${S.claims.length?`<div style="margin-top:8px">${claimsHtml()}</div>`:""}</div>`;
-  return `<h2 class="t">Bizness</h2><div class="quick"><button class="btn sm" onclick="bugDialog()">🐞 Kļūda</button><button class="btn sm" onclick="setTab('shed')">🏚️ Šķūnis</button><button class="btn sm" onclick="setTab('shop')">🛒 Veikals · 🔑 ${S.keys||0}</button><button class="btn sm" onclick="openMy()">🚗 Mans auto</button><button class="btn sm" onclick="openGuide()">🧭 Ceļvedis</button><button class="btn sm" onclick="musicToggle()">${S.music?"🎵 Mūzika ieslēgta":"🎶 Mūzika"}</button></div>${rep}
+  return `<h2 class="t">Bizness</h2><div class="quick"><button class="btn sm" onclick="document.getElementById('sndBtn').click();render()">${S.sound?'🔊':'🔇'} Skaņa</button><button class="btn sm" onclick="bugDialog()">🐞 Kļūda</button><button class="btn sm" onclick="setTab('shed')">🏚️ Šķūnis</button><button class="btn sm" onclick="setTab('shop')">🛒 Veikals · 🔑 ${S.keys||0}</button><button class="btn sm" onclick="openMy()">🚗 Mans auto</button><button class="btn sm" onclick="openGuide()">🧭 Ceļvedis</button><button class="btn sm" onclick="musicToggle()">${S.music?"🎵 Mūzika ieslēgta":"🎶 Mūzika"}</button></div>${rep}
   <div class="panel"><div class="row between"><h3>🔨 Būves</h3><span class="sub2">vietas ${S.builds.length}/${T.builds} · darba vietas ${stations()}</span></div>${bl}</div>
   ${reviewsPanel()}
   <div class="two">
@@ -2232,6 +2232,7 @@ function authGoogle(){const pr=new firebase.auth.GoogleAuthProvider();AUTHV.busy
 function authReset(){const em=AUTHV.email.trim();if(!em){AUTHV.err="Ieraksti e-pastu, un aizsūtīsim saiti paroles maiņai.";renderAuth();return}
   FB.auth.sendPasswordResetEmail(em).then(()=>{AUTHV.err="";AUTHV.msg="📧 Saite paroles maiņai aizsūtīta uz "+esc(em);renderAuth()}).catch(authFail)}
 function logout(){if(!FB.on)return;cloudPush(true).finally(()=>FB.auth.signOut().then(()=>location.reload()))}
+function askLogout(){if(!FB.on)return;dialog("🚪 Iziet no profila?",`Tavs progress ir saglabāts kontā${FB.user&&FB.user.email?` <b>${esc(FB.user.email)}</b>`:""}. Lai turpinātu, vēlāk ielogojies ar to pašu e-pastu un paroli.`,[{l:"Iziet",c:"warn",f:()=>{toast("☁️ Saglabā un iziet…");logout()}},{l:"Palikt"}])}
 function publicProfile(){const rt=rating();return{name:S.player||"",lot:S.lotName||"",city:S.city||"",level:S.level,week:Math.round(S.week.profit),profit:Math.round(S.stats.profit),
   sold:S.stats.sold,rating:rt===null?0:Math.round(rt*10)/10,tier:S.tier,t:Date.now()}}
 function cloudPush(force){if(!FB.user||!S||!S.player)return Promise.resolve();if(!force&&!FB.dirty)return Promise.resolve();FB.dirty=false;FB.lastPush=Date.now();
