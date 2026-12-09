@@ -836,7 +836,7 @@ const BOXES=[
 ];
 const SHED_CAP=()=>2+(S.tier>=2?1:0)+(S.tier>=3?1:0);
 function boxOffer(){const lv=BOXES.filter(b=>S.level>=b.lvl);return lv}
-function buyBox(k){const B=BOXES.find(x=>x.k===k);if(!B||S.level<B.lvl)return;if((S.shed||[]).length>=SHED_CAP()){toast("Šķūnis pilns.","bad");return}
+function buyBox(k){const B=BOXES.find(x=>x.k===k);if(!B||S.level<B.lvl||S.level<SHED_LVL)return;if((S.shed||[]).length>=SHED_CAP()){toast("Šķūnis pilns.","bad");return}
   const price=r10(rnd(B.price[0],B.price[1]));
   dialog(`${B.ic} ${B.name}`,`Cena <b>${eur(price)}</b>. Iekšā ir auto, ko redzēsi tikai atverot. Atbrauks pēc ${B.min} min (ar 🔑 uzreiz).`,
     [{l:`Pirkt ${eur(price)}`,c:"pri",f:()=>{if(S.money<price){toast("Nepietiek naudas.","bad");return}spend(price);
@@ -847,18 +847,58 @@ function openBox(bid){const b=S.shed.find(x=>x.id===bid);if(!b||b.open||now()<b.
   toast(`${b.ic} Iekšā: ${c.make} ${c.model} (${c.year}). Vērtība ap ${eur(tv)}${tv>c.paid?" 🤑":" 😬"}`,tv>c.paid?"good":"bad");emit("buy");render()}
 function shedToLot(bid){const b=S.shed.find(x=>x.id===bid);if(!b||!b.open)return;if(S.owned.length>=slotsMax()){toast("Plačā nav brīvas vietas.","bad");return}
   const c=b.car;c.arrive=now()+DELIVER_MS*.6*myDeliv();c.tow=true;c.arriveFrom="šķūnis";S.owned.push(c);S.shed=S.shed.filter(x=>x.id!==bid);toast(`🛻 ${c.make} ${c.model} ved no šķūņa uz placi.`);render()}
-function lotToShed(cid){const c=find(cid);if(!c||c.listed||c.job||c.arrive)return;if(S.shed.length>=SHED_CAP()){toast("Šķūnis pilns.","bad");return}
+function lotToShed(cid){const c=find(cid);if(!c||c.listed||c.job||c.arrive||S.level<SHED_LVL)return;if(S.shed.length>=SHED_CAP()){toast("Šķūnis pilns.","bad");return}
   S.owned=S.owned.filter(x=>x.id!==cid);S.offers=S.offers.filter(o=>o.cid!==cid);S.shed.push({id:id(),ic:"🅿️",name:"Glabāšanā",end:0,car:c,open:true});closeSheet();toast(`🏚️ ${c.make} ${c.model} nolikts šķūnī.`);render()}
+const SHED_LVL=3;
+// Šķūņa zīmējums: dēļu sienas, gaismas stari, darbgalds, riepas, auto zem pārsega
+function shedArt(o){const lock=o.lock,n=o.n||0,car=o.car;
+  const planks=Array.from({length:14},(_,i)=>`<rect x="${i*38}" y="0" width="37" height="210" fill="${i%3?"#4a3424":"#553b28"}"/><line x1="${i*38+37.5}" y1="0" x2="${i*38+37.5}" y2="210" stroke="#2c1d13" stroke-width="2"/><circle cx="${i*38+6}" cy="40" r="1.6" fill="#2c1d13"/><circle cx="${i*38+6}" cy="160" r="1.6" fill="#2c1d13"/>`).join("");
+  const dust=Array.from({length:16},(_,i)=>`<circle cx="${60+((i*67)%400)}" cy="${40+((i*41)%150)}" r="${1+i%2}" fill="#ffe7b0" opacity=".55"><animate attributeName="cy" values="${40+((i*41)%150)};${30+((i*41)%150)};${40+((i*41)%150)}" dur="${5+i%4}s" repeatCount="indefinite"/><animate attributeName="opacity" values=".15;.7;.15" dur="${3+i%3}s" repeatCount="indefinite"/></circle>`).join("");
+  const tarp=`<g transform="translate(150,150)">
+    <ellipse cx="110" cy="92" rx="140" ry="12" fill="rgba(0,0,0,.45)"/>
+    <circle cx="48" cy="80" r="17" fill="#1b1b1f"/><circle cx="48" cy="80" r="8" fill="#555"/><circle cx="178" cy="80" r="17" fill="#1b1b1f"/><circle cx="178" cy="80" r="8" fill="#555"/>
+    <path d="M-12 78 Q-18 52 10 44 L58 34 Q86 4 130 6 Q178 8 200 36 L232 44 Q250 50 246 78 Z" fill="#6f7a4e"/>
+    <path d="M-12 78 Q-18 52 10 44 L58 34 Q86 4 130 6 Q178 8 200 36 L232 44 Q250 50 246 78" fill="none" stroke="#525b37" stroke-width="3"/>
+    <path d="M40 40 Q60 60 50 78 M100 10 Q110 40 96 78 M150 10 Q140 44 156 78 M204 40 Q190 60 206 78" stroke="#59623b" stroke-width="3" fill="none" opacity=".8"/>
+    <path d="M-8 62 Q110 48 242 60" stroke="#d9b66a" stroke-width="3" fill="none"/>
+    <path d="M70 26 Q120 18 186 30" stroke="#8a9563" stroke-width="5" fill="none" opacity=".6"/>
+  </g>`;
+  const empty=`<g transform="translate(260,218)"><ellipse cx="0" cy="22" rx="120" ry="10" fill="rgba(0,0,0,.35)"/><rect x="-36" y="-6" width="72" height="26" rx="4" fill="#7a5a3a" stroke="#3a2818"/><text y="12" text-anchor="middle" font-size="12" font-weight="900" fill="#f4dfb5">TUKŠS</text></g>`;
+  return `<svg class="shedsvg ${lock?"lock":""}" viewBox="0 0 520 290" preserveAspectRatio="xMidYMid slice">
+  <defs><linearGradient id="shB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe29a" stop-opacity=".55"/><stop offset="1" stop-color="#ffe29a" stop-opacity="0"/></linearGradient>
+  <linearGradient id="shF" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a2a1d"/><stop offset="1" stop-color="#20160f"/></linearGradient></defs>
+  <rect width="520" height="290" fill="#2a1d14"/>${planks}
+  <rect x="0" y="0" width="520" height="18" fill="#22170f"/><rect x="0" y="16" width="520" height="6" fill="#6a4a30"/>
+  <rect x="380" y="40" width="70" height="56" fill="#1b2a44" stroke="#2c1d13" stroke-width="5"/><line x1="415" y1="40" x2="415" y2="96" stroke="#2c1d13" stroke-width="4"/><line x1="380" y1="68" x2="450" y2="68" stroke="#2c1d13" stroke-width="4"/><circle cx="436" cy="56" r="7" fill="#f6f1d0" opacity=".85"/>
+  <g transform="translate(40,70)"><rect width="74" height="44" fill="#3a2a1d" stroke="#2c1d13"/><path d="M10 10 l14 22 M30 8 l0 28 M44 12 q8 8 0 22 M60 10 l-6 24" stroke="#9aa3ad" stroke-width="4" stroke-linecap="round"/></g>
+  <rect x="0" y="210" width="520" height="80" fill="url(#shF)"/>
+  ${Array.from({length:9},(_,i)=>`<line x1="${i*62}" y1="214" x2="${i*62-30}" y2="290" stroke="#2b1e14" stroke-width="2"/>`).join("")}
+  <g transform="translate(26,176)"><rect width="96" height="10" fill="#7a5a3a"/><rect x="6" y="10" width="8" height="40" fill="#5a4029"/><rect x="82" y="10" width="8" height="40" fill="#5a4029"/><rect x="18" y="-14" width="18" height="14" fill="#b23a3a"/><rect x="44" y="-10" width="14" height="10" fill="#3a6ab2"/></g>
+  <g transform="translate(452,212)"><ellipse cx="22" cy="40" rx="26" ry="5" fill="rgba(0,0,0,.4)"/>${[0,1,2].map(i=>`<ellipse cx="22" cy="${30-i*14}" rx="24" ry="8" fill="#1d1d21" stroke="#333" stroke-width="2"/>`).join("")}</g>
+  <polygon points="150,0 200,0 300,290 140,290" fill="url(#shB)" opacity=".7"/><polygon points="330,0 372,0 450,290 320,290" fill="url(#shB)" opacity=".5"/>
+  <g><line x1="260" y1="0" x2="260" y2="30" stroke="#222" stroke-width="2"/><circle cx="260" cy="36" r="7" fill="#ffd77a"><animate attributeName="opacity" values="1;1;.55;1;1" dur="4s" repeatCount="indefinite"/></circle></g>
+  ${car||n?tarp:empty}${dust}
+  ${n>1?`<g transform="translate(470,26)"><rect x="-30" y="-14" width="60" height="26" rx="13" fill="#ffc83d"/><text y="4" text-anchor="middle" font-size="13" font-weight="900" fill="#2a1200">+${n-1}</text></g>`:""}
+  ${lock?`<rect width="520" height="290" fill="rgba(10,6,4,.55)"/><g transform="translate(260,140)"><circle r="34" fill="rgba(0,0,0,.55)" stroke="#ffc83d" stroke-width="3"/><text y="12" text-anchor="middle" font-size="32">🔒</text></g>`:""}
+</svg>`}
 function vShed(){const t=now(),sh=S.shed||[];
+  const hero=(n,car,lock)=>`<div class="shedhero">${shedArt({n,car,lock})}</div>`;
+  const dad=tx=>`<div class="shedsay"><div class="av">👨‍🔧</div><div><b>Tētis:</b> „${tx}”</div></div>`;
+  if(S.level<SHED_LVL)return `<div class="shedwrap"><h2 class="t">Šķūnis</h2>${hero(1,true,true)}
+    ${dad("Aiz mājas stāv vectēva šķūnis. Tur zem pārsega kaut kas ir… Kad pierādīsi, ka proti tirgoties, iedošu atslēgu.")}
+    <div class="shedlock">🔒 Atveras ${SHED_LVL}. līmenī · tev ${S.level}. līm.</div>
+    <div class="sub2" style="margin-top:10px">Šķūnī varēs glabāt auto, kas nestāv plačā, un pasūtīt konteinerus ar auto no ārzemēm.</div></div>`;
   const rows=sh.map(b=>{const c=b.car,ready=t>=b.end;return`<div class="shedr"><div class="ic">${b.ic}</div><div style="flex:1">
     <b>${b.open?`${c.make} ${c.model} · ${c.year}`:b.name}</b><div class="sub2">${b.open?`${c.km.toLocaleString("lv-LV")} km · iekšā ${eur(c.paid)} · vērtība ${eur(value(c,"known"))}`:ready?"Atbraucis! Atver un skaties, kas iekšā.":`ceļā · <span data-t="${b.end}">${fmt(b.end-t)}</span>`}</div></div>
     ${b.open?`<button class="btn sm pri" onclick="shedToLot('${b.id}')">Uz placi</button>`:ready?`<button class="btn sm pri" onclick="openBox('${b.id}')">📦 Atvērt</button>`:skipBtn("box",b.id)}</div>`}).join("");
   const free=S.owned.filter(c=>!c.listed&&!c.job&&!c.arrive);
-  return `<h2 class="t">Šķūnis</h2><p class="lead">Glabātuve un konteineri no ārzemēm. Vietas: ${sh.length}/${SHED_CAP()}.</p>
+  return `<div class="shedwrap"><h2 class="t">Šķūnis</h2>${hero(sh.length,sh.some(b=>b.open),false)}
+  ${dad(sh.length?pick(["Neaizmirsti, ka auto šķūnī nepārdodas. Ved uz placi, kad gatavs.","Konteineri ir loterija. Bet reizēm iekšā ir zelts."]):"Šķūnis ir tavs. Glabā te auto vai pasūti konteineru no ārzemēm.")}
+  <p class="lead">Vietas: ${sh.length}/${SHED_CAP()}</p>
   <div class="panel"><h3>📦 Tavs šķūnis</h3>${rows||`<div class="sub2">Tukšs. Nopērc konteineru vai noliec te auto, kas nav tirgū.</div>`}</div>
   <div class="panel"><h3>🚢 Konteineri</h3>${BOXES.map(B=>`<div class="bld"><div class="ic">${B.ic}</div><div class="tx"><div class="nm">${B.name}</div><div class="sub2">${B.desc} ${eur(B.price[0])}–${eur(B.price[1])} · ${B.min} min</div></div>
     ${S.level<B.lvl?`<span class="sub2">🔒 ${B.lvl}. līm.</span>`:`<button class="btn sm pri" onclick="buyBox('${B.k}')">Skatīt</button>`}</div>`).join("")}</div>
-  ${free.length?`<div class="panel"><h3>🅿️ Nolikt šķūnī</h3><div class="sub2">Atbrīvo vietu plačā.</div>${free.map(c=>`<div class="row between" style="margin-top:6px"><span>${c.make} ${c.model}</span><button class="btn sm" onclick="lotToShed('${c.id}')">Uz šķūni</button></div>`).join("")}</div>`:""}`}
+  ${free.length?`<div class="panel"><h3>🅿️ Nolikt šķūnī</h3><div class="sub2">Atbrīvo vietu plačā.</div>${free.map(c=>`<div class="row between" style="margin-top:6px"><span>${c.make} ${c.model}</span><button class="btn sm" onclick="lotToShed('${c.id}')">Uz šķūni</button></div>`).join("")}</div>`:""}</div>`}
 // ===== Laikapstākļi =====
 const WX={sun:{ic:"☀️",n:"Saulains",calls:1.1},cloud:{ic:"☁️",n:"Mākoņains",calls:1},rain:{ic:"🌧️",n:"Lietus",calls:.85},snow:{ic:"🌨️",n:"Sniegs",calls:.8},fog:{ic:"🌫️",n:"Migla",calls:.92}};
 function wxRoll(){const w=season().k==="winter";const r=Math.random();return w?(r<.25?"sun":r<.55?"cloud":r<.85?"snow":"fog"):(r<.38?"sun":r<.68?"cloud":r<.9?"rain":"fog")}
