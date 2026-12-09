@@ -2622,10 +2622,13 @@ function admStart(){if(!FB.user)return;const u=FB.user.uid;
   newsAuto()}
 
 // ===== Ziņot par kļūdu =====
-function bugDialog(){dialog("🐞 Ziņot par kļūdu",`<textarea id="bugTx" class="bugtx" maxlength="1500" placeholder="Kas notika? Ko darīji un ko gaidīji? Piem.: „Nospiedu Apkope, nauda pazuda, bet stāvoklis nemainījās.”"></textarea>
+// teksts tiek glabāts BUGTX, jo dialogs aizveras pirms “Nosūtīt” funkcijas (tad textarea vairs nav)
+let BUGTX="";
+function bugDialog(){dialog("🐞 Ziņot par kļūdu",`<textarea id="bugTx" class="bugtx" maxlength="1500" oninput="BUGTX=this.value" placeholder="Kas notika? Ko darīji un ko gaidīji? Piem.: „Nospiedu Apkope, nauda pazuda, bet stāvoklis nemainījās.”">${esc(BUGTX)}</textarea>
   <div class="sub2" style="margin-top:6px">Līdzi tiek pievienota tehniskā informācija: līmenis, ierīce, ekrāna izmērs un pēdējie notikumi žurnālā. Vārdu, e-pastu un paroles nesūtām.</div>`,
   [{l:"Nosūtīt",c:"pri",f:bugSend},{l:"Atcelt"}])}
-function bugSend(){const el=document.getElementById("bugTx"),tx=(el&&el.value||"").trim().slice(0,1500);if(tx.length<5){toast("Uzraksti dažus vārdus par kļūdu.","bad");return}
+function bugSend(){const el=document.getElementById("bugTx"),tx=((el&&el.value)||BUGTX||"").trim().slice(0,1500);if(tx.length<5){toast("Uzraksti dažus vārdus par kļūdu.","bad");setTimeout(bugDialog,50);return}
+  BUGTX="";
   const rep={tx,lvl:S.level,tier:S.tier,day:S.day,money:Math.round(S.money),ua:navigator.userAgent.slice(0,160),scr:`${innerWidth}x${innerHeight}`,log:(S.log||[]).slice(0,8).map(x=>String(x.t||x[1]||x).slice(0,120)),at:Date.now()};
   try{const bugs=JSON.parse(localStorage.getItem("placisBugs")||"[]");bugs.unshift(rep);localStorage.setItem("placisBugs",JSON.stringify(bugs.slice(0,20)))}catch(e){}
   bugQ(q=>q.concat([rep]));
