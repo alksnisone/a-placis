@@ -789,6 +789,23 @@ button.vcar{cursor:pointer}@media(hover:hover){button.vcar:hover{background:rgba
 .tlx{flex:1;min-width:0}
 .tlst{margin-top:5px;display:grid;gap:3px;font-size:13px}
 .tlst>div{opacity:.6}.tlst>div.on{opacity:1}
+.empw{position:relative;margin-top:10px}
+.empr{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x proximity;padding:2px 2px 10px;scrollbar-width:thin}
+.emp{flex:0 0 170px;scroll-snap-align:start;text-align:left;border-radius:14px;padding:10px 12px;background:rgba(255,255,255,.03);border:1px solid var(--line);color:inherit;font:inherit;cursor:pointer}
+.emp .en{font-size:11px;color:var(--muted);font-family:ui-monospace,monospace}
+.emp .et{font-weight:900;font-size:14.5px;line-height:1.2;margin:2px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.emp .ep{font-family:var(--display);font-size:16px;color:var(--acc2)}
+.emp .eb{height:4px;border-radius:3px;background:rgba(255,255,255,.08);margin-top:8px;overflow:hidden}
+.emp .eb i{display:block;height:100%;background:var(--acc2);border-radius:3px}
+.emp.cur{border-color:var(--acc2);background:rgba(255,200,61,.1)}
+.emp.done .ep{color:var(--mint)}.emp.done .eb i{background:var(--mint)}
+.emp.far{opacity:.55}
+.empa{position:absolute;top:calc(50% - 22px);z-index:2;width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:#0d0b1a;color:#fff;font-size:20px;cursor:pointer;display:grid;place-items:center}
+.empa.l{left:-8px}.empa.r{right:-8px}
+.empw{padding:0 26px}
+.empa.l{left:-4px}.empa.r{right:-4px}
+.empr::-webkit-scrollbar{height:6px}.empr::-webkit-scrollbar-track{background:rgba(255,255,255,.04);border-radius:3px}.empr::-webkit-scrollbar-thumb{background:rgba(255,255,255,.22);border-radius:3px}
+.empr{scrollbar-color:rgba(255,255,255,.25) rgba(255,255,255,.04)}
 
 </style>
 </head>
@@ -905,15 +922,15 @@ const TRUNK=[["📷","Vecs fotoaparāts",25],["🎣","Makšķere",15],["🧰","I
   ["🎻","Vijole futrālī",80],["🏆","Rallija kauss",40],["📚","Auto rokasgrāmata",4],["🧯","Ugunsdzēšamais",12]];
 const TIERS=[
   {name:"Vecāku pagalms",slots:2,rent:3,cost:0,lvl:1,sold:0,mult:1.0,builds:3,desc:"Grants, nojume un tēva instrumenti."},
-  {name:"Boks kooperatīvā",slots:4,rent:20,cost:6000,lvl:4,sold:5,mult:1.3,builds:5,desc:"Jumts virs galvas un kaimiņš ar metinātāju."},
-  {name:"Īrēts laukums",slots:6,rent:60,cost:25000,lvl:8,sold:20,mult:1.6,builds:7,desc:"Asfalts, birojiņš un savs serviss."},
-  {name:"Savs laukums pie šosejas",slots:8,rent:95,cost:45000,lvl:11,sold:35,mult:1.8,builds:8,desc:"Tava zeme, tavi noteikumi. Garām brauc tūkstošiem auto."},
-  {name:"Placis pie apļa",slots:10,rent:140,cost:80000,lvl:14,sold:50,mult:2.0,builds:9,desc:"Divstāvu birojs un izkārtne uz jumta. Visa pilsēta zina."},
-  {name:"Auto salons",slots:10,rent:200,cost:130000,lvl:17,sold:75,mult:2.3,builds:10,desc:"Stikla sienas un spīdīgas grīdas."},
-  {name:"Salons ar servisu",slots:10,rent:280,cost:200000,lvl:20,sold:105,mult:2.6,builds:11,desc:"Savs serviss blakus: klienti atgriežas."},
-  {name:"Premium salons",slots:10,rent:390,cost:320000,lvl:24,sold:145,mult:3.0,builds:12,desc:"Divi stāvi stikla, zelta apmales, kafija ar putām."},
-  {name:"Auto centrs",slots:10,rent:550,cost:500000,lvl:28,sold:200,mult:3.4,builds:13,desc:"Biroju tornis un salons. Tu vairs nepārdod, tu vadi."},
-  {name:"Tīkls pa visu Baltiju",slots:10,rent:800,cost:800000,lvl:33,sold:280,mult:4.0,builds:14,desc:"Tornis ar logo uz jumta. Impērija."},
+  {name:"Boks kooperatīvā",slots:4,rent:20,cost:7500,keep:1500,lvl:4,sold:6,mult:1.3,builds:5,desc:"Jumts virs galvas un kaimiņš ar metinātāju."},
+  {name:"Īrēts laukums",slots:6,rent:60,cost:55000,keep:6000,lvl:9,sold:25,mult:1.6,builds:7,desc:"Asfalts, birojiņš un savs serviss."},
+  {name:"Savs laukums pie šosejas",slots:8,rent:95,cost:95000,keep:12000,lvl:13,sold:45,mult:1.8,builds:8,desc:"Tava zeme, tavi noteikumi. Garām brauc tūkstošiem auto."},
+  {name:"Placis pie apļa",slots:10,rent:140,cost:160000,keep:20000,lvl:17,sold:70,mult:2.0,builds:9,desc:"Divstāvu birojs un izkārtne uz jumta. Visa pilsēta zina."},
+  {name:"Auto salons",slots:10,rent:200,cost:320000,keep:35000,lvl:22,sold:100,mult:2.3,builds:10,desc:"Stikla sienas un spīdīgas grīdas."},
+  {name:"Salons ar servisu",slots:10,rent:280,cost:450000,keep:50000,lvl:27,sold:140,mult:2.6,builds:11,desc:"Savs serviss blakus: klienti atgriežas."},
+  {name:"Premium salons",slots:10,rent:390,cost:650000,keep:70000,lvl:30,sold:190,mult:3.0,builds:12,desc:"Divi stāvi stikla, zelta apmales, kafija ar putām."},
+  {name:"Auto centrs",slots:10,rent:550,cost:900000,keep:100000,lvl:34,sold:250,mult:3.4,builds:13,desc:"Biroju tornis un salons. Tu vairs nepārdod, tu vadi."},
+  {name:"Tīkls pa visu Baltiju",slots:10,rent:800,cost:1400000,keep:150000,lvl:40,sold:330,mult:4.0,builds:14,desc:"Tornis ar logo uz jumta. Impērija."},
 ];
 const BUILDS={
   jack:{name:"Domkrats un paliktņi",ic:"🛠️",cost:80,lvl:1,tier:0,desc:"+1 darba vieta remontiem.",max:t=>t+1},
@@ -1105,7 +1122,7 @@ function lvlGains(L){const g=[];
   if(L===5)g.push(["new","🇪🇺 Auto no Eiropas: lētāki, pērc pēc bildēm"]);
   if(L===3)g.push(["new","🚛 Uzpircēji ar autovedēju zvana tev"]);
   g.push(["up","⚡ Maksimālā enerģija +3"]);
-  TIERS.forEach((T,i)=>{if(i===S.tier+1&&T.lvl===L)g.push(["up",`🏗️ Var pārcelties: ${T.name} (vajag ${eur(T.cost)} un ${T.sold} pārdotus auto)`])});
+  TIERS.forEach((T,i)=>{if(i===S.tier+1&&T.lvl===L)g.push(["up",`🏗️ Var pārcelties: ${T.name} (vajag ${eur(T.cost)}, vēl ${eur(T.keep||0)} auto pirkšanai un ${T.sold} pārdotus auto)`])});
   return g}
 function lvlDialog(from,to){snd("lvl");confetti();
   const gains=[];for(let L=from;L<=to;L++)gains.push(...lvlGains(L));
@@ -2253,9 +2270,13 @@ function build(k){
   if(S.level<B.lvl||S.tier<B.tier||cnt(k)>=B.max(S.tier)||S.builds.length>=TIERS[S.tier].builds||S.money<B.cost)return;
   spend(B.cost);S.builds.push(k);snd("lvl");toast(`🔨 Uzbūvēts: ${B.ic} ${B.name}`,"good");log(`Uzbūvēts: ${B.name}.`);addXp(10);render();
 }
+function tierReq(nt){return [["nauda pārcelšanās izmaksām "+eur(nt.cost),S.money,nt.cost,eur],["atlikums auto pirkšanai "+eur(nt.keep||0),Math.max(0,S.money-nt.cost),nt.keep||0,eur],[nt.lvl+". līmenis",S.level,nt.lvl,x=>x],[nt.sold+" pārdoti auto",S.stats.sold,nt.sold,x=>x]].filter(r=>r[2]>0)}
+function tierOk(nt){return tierReq(nt).every(r=>r[1]>=r[2])}
+function tierInfo(i){const t=TIERS[i];const rq=i===S.tier+1?tierReq(t).map(([l,h,n])=>`<div class="lvi ${h>=n?"new":"lock"}"><span class="lvk">${h>=n?"✓":"○"}</span><span>${l}</span></div>`).join(""):i>S.tier?`<div class="lvi lock"><span class="lvk">🔒</span><span>${eur(t.cost)} + ${eur(t.keep||0)} auto pirkšanai · ${t.lvl}. līmenis · ${t.sold} pārdoti auto</span></div>`:"";
+  dialog(`${i+1}. ${t.name}`,`<div class="sub2" style="margin-bottom:8px">${t.desc}</div><div class="lvi up"><span class="lvk">🅿️</span><span>${t.slots} auto vietas · ${t.builds} būves</span></div><div class="lvi up"><span class="lvk">📞</span><span>Pircēji zvana ×${t.mult}</span></div><div class="lvi"><span class="lvk">💶</span><span>Īre ${eur(t.rent)} dienā</span></div>${rq?`<div class="lvsec">Prasības</div>${rq}`:""}`,[{l:"Skaidrs",c:"pri"}])}
 function upgrade(){
   const t=TIERS[S.tier+1];if(!t)return;
-  if(S.level<t.lvl||S.money<t.cost||S.stats.sold<t.sold)return;
+  if(!tierOk(t)){toast("Vēl nav izpildītas visas prasības.","bad");return}
   spend(t.cost);S.tier++;S.trash=[];log(`Pārcēlies: ${t.name}!`,"pos");snd("lvl");confetti();toast(`🚚 Jauna vieta: ${t.name}!`,"good");
   S.tab="home";render();checkAch();
   if(S.tier===9)dialog("👑 Impērija!",`Tīkls pa visu Baltiju ${S.day} dienās. Pārdoti ${S.stats.sold} auto. Tu esi leģenda!`,[{l:"Urrā!",c:"pri"}]);
@@ -3666,19 +3687,21 @@ function vGoals(){
     return`<div class="gtask wk ${cl?"done":""}"><div class="gt-top"><div class="gt-name">${w.ic} ${w.name}</div>
     ${done&&!cl?`<button class="btn ok sm" onclick="claimWeek('${w.key}')">Paņemt ${eur(w.reward)}</button>`:`<span class="sub2">${cl?"✓ paņemts":eur(w.reward)}</span>`}</div>
     <div class="gt-bar"><div class="pb"><i style="width:${Math.min(100,have/w.need*100)}%"></i></div><span>${w.key==="profit"?eur(Math.min(have,w.need)):Math.min(have,w.need)}/${w.key==="profit"?eur(w.need):w.need}</span></div></div>`}).join("");
-  let next="";if(nt){const req=[["nauda pārcelšanās izmaksām "+eur(nt.cost),S.money,nt.cost,eur],[nt.lvl+". līmenis",S.level,nt.lvl,x=>x],[nt.sold+" pārdoti auto",S.stats.sold,nt.sold,x=>x]];
-    const ok=req.every(r=>r[1]>=r[2]);
-    next=`<div class="nexttier"><div class="nt-k">${S.tier+2}. VIETA NO ${TIERS.length}</div><div class="nt-name">${nt.name}</div><div class="sub2">${nt.desc}</div>
-      <div class="nt-req">${req.map(([l,h,n,fm])=>`<div class="${h>=n?"ok":""}"><span class="dot"></span><span>${l}</span><b>${fm(Math.max(0,Math.floor(Math.min(h,n))))}/${fm(n)}</b></div>`).join("")}</div>
-      <div class="pb big"><i style="width:${req.reduce((a,[,h,n])=>a+clamp(h/n,0,1),0)/3*100}%"></i></div>
-      <button class="btn pri" style="width:100%;margin-top:10px" ${ok?"":"disabled"} onclick="upgrade()">🚚 Pārcelties</button></div>`}
-  const road=TIERS.map((t,i)=>`<div class="stop ${i<S.tier?"done":i===S.tier?"cur":""}"><div class="row between"><b>${t.name}</b><span class="sub2">${i?eur(t.cost):"sākums"}</span></div>
-    <div class="sub2">${t.desc} · ${t.slots} vietas · ${t.builds} būves · pircēji ×${t.mult} · ${eur(t.rent)}/d.</div></div>`).join("");
+  const req=nt?tierReq(nt):[],ntOk=nt&&req.every(r=>r[1]>=r[2]),ntPr=req.length?req.reduce((a,[,h,n])=>a+clamp(h/n,0,1),0)/req.length:1;
+  const ct=TIERS[S.tier];let next=`<div class="nexttier"><div class="nt-k">${S.tier+1}. POSMS NO ${TIERS.length}</div><div class="nt-name">${ct.name}</div>`;
+  if(nt)next+=`<div class="nt-req">${req.map(([l,h,n,fm])=>`<div class="${h>=n?"ok":""}"><span class="dot"></span><span>${l}</span><b>${fm(Math.max(0,Math.floor(Math.min(h,n))))}/${fm(n)}</b></div>`).join("")}</div>
+      <div class="pb big"><i style="width:${(ntPr*100).toFixed(0)}%"></i></div>
+      <button class="btn pri" style="width:100%;margin-top:10px" ${ntOk?"":"disabled"} onclick="upgrade()">🚚 Paplašināties: ${nt.name.toLowerCase()} · ${eur(nt.cost)} · no ${nt.lvl}. līm.</button></div>`;
+  else next+=`<div class="sub2">Tu esi sasniedzis virsotni. Impērija ir tava!</div></div>`;
+  const miss=req.filter(r=>r[1]<r[2]).map(r=>r[0]);
+  const road=TIERS.map((t,i)=>{const st=i<S.tier?"done":i===S.tier?"cur":i===S.tier+1?"nx":"far",pr=i<=S.tier?1:i===S.tier+1?ntPr:0,far=i>S.tier+1&&t.lvl>S.level+8;
+    return `<button class="emp ${st}" onclick="tierInfo(${i})"><div class="en">${i+1}.</div><div class="et">${t.name}</div><div class="ep">${i===0?"sākums":i<=S.tier?"✓ tavs":far?t.lvl+". līmenī":eur(t.cost)}</div><div class="eb"><i style="width:${(pr*100).toFixed(0)}%"></i></div></button>`}).join("");
   return `<h2 class="t">Mērķi</h2>
   <div class="two gtwo"><div class="panel"><div class="row between"><h3>📋 Šodienas darbi</h3><span class="sub2">jauni pēc ${cd(S.dayStart+DAY_MS)}</span></div>${seg}
     <div class="dadq">📞 Tētis: „${DAD_LINES[S.day%DAD_LINES.length]}”</div>${daily}<div class="sub2" style="margin-top:8px;text-align:center">Visi trīs darbi: vēl +€60 klāt.</div></div>
   <div>${next}<div class="panel"><h3>📅 Šīs nedēļas mērķi</h3>${wk}</div></div></div>
-  <div class="panel"><h3>🛣️ Ceļš uz salonu</h3><div class="road">${road}</div></div>
+  <div class="panel"><div class="row between" style="flex-wrap:wrap;gap:6px"><h3 style="margin:0">🛣️ Ceļš uz impēriju</h3>${miss.length?`<span class="sub2">Vēl vajag: <b style="color:var(--acc2)">${miss.join(", ")}</b></span>`:nt?`<span class="tag good">Vari pārcelties!</span>`:""}</div>
+    <div class="empw"><button class="empa l" onclick="this.parentElement.querySelector('.empr').scrollBy({left:-320,behavior:'smooth'})">‹</button><div class="empr">${road}</div><button class="empa r" onclick="this.parentElement.querySelector('.empr').scrollBy({left:320,behavior:'smooth'})">›</button></div></div>
   <div class="panel"><h3>🏆 Sasniegumi <span class="sub2">${S.ach.length}/${ACH.length}</span></h3>${ACH.map(a=>`<div class="ach ${S.ach.includes(a.key)?"":"no"}"><div class="ic">${a.ic}</div><div style="flex:1"><b>${a.name}</b><div class="sub2">${a.desc}</div></div><div class="sub2">${S.ach.includes(a.key)?"✅":eur(a.reward)}</div></div>`).join("")}</div>
   <div class="panel"><div class="row between"><h3>🧳 Bagāžnieka kolekcija</h3><span class="sub2">${S.album.length}/${TRUNK.length}</span></div>
     <div class="album">${TRUNK.map(t=>`<div class="al ${S.album.includes(t[1])?"":"no"}" title="${S.album.includes(t[1])?t[1]:"???"}">${t[0]}</div>`).join("")}</div></div>`;

@@ -771,3 +771,20 @@ button.vcar{cursor:pointer}@media(hover:hover){button.vcar:hover{background:rgba
 .tlx{flex:1;min-width:0}
 .tlst{margin-top:5px;display:grid;gap:3px;font-size:13px}
 .tlst>div{opacity:.6}.tlst>div.on{opacity:1}
+.empw{position:relative;margin-top:10px}
+.empr{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x proximity;padding:2px 2px 10px;scrollbar-width:thin}
+.emp{flex:0 0 170px;scroll-snap-align:start;text-align:left;border-radius:14px;padding:10px 12px;background:rgba(255,255,255,.03);border:1px solid var(--line);color:inherit;font:inherit;cursor:pointer}
+.emp .en{font-size:11px;color:var(--muted);font-family:ui-monospace,monospace}
+.emp .et{font-weight:900;font-size:14.5px;line-height:1.2;margin:2px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.emp .ep{font-family:var(--display);font-size:16px;color:var(--acc2)}
+.emp .eb{height:4px;border-radius:3px;background:rgba(255,255,255,.08);margin-top:8px;overflow:hidden}
+.emp .eb i{display:block;height:100%;background:var(--acc2);border-radius:3px}
+.emp.cur{border-color:var(--acc2);background:rgba(255,200,61,.1)}
+.emp.done .ep{color:var(--mint)}.emp.done .eb i{background:var(--mint)}
+.emp.far{opacity:.55}
+.empa{position:absolute;top:calc(50% - 22px);z-index:2;width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:#0d0b1a;color:#fff;font-size:20px;cursor:pointer;display:grid;place-items:center}
+.empa.l{left:-8px}.empa.r{right:-8px}
+.empw{padding:0 26px}
+.empa.l{left:-4px}.empa.r{right:-4px}
+.empr::-webkit-scrollbar{height:6px}.empr::-webkit-scrollbar-track{background:rgba(255,255,255,.04);border-radius:3px}.empr::-webkit-scrollbar-thumb{background:rgba(255,255,255,.22);border-radius:3px}
+.empr{scrollbar-color:rgba(255,255,255,.25) rgba(255,255,255,.04)}
