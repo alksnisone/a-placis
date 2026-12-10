@@ -802,3 +802,96 @@ button.vcar{cursor:pointer}@media(hover:hover){button.vcar:hover{background:rgba
 .tls.past{opacity:.55}
 .tlhow{font-size:12.5px;margin-top:3px;color:var(--muted)}
 .tlhow.nx{color:#ffc83d;font-weight:800}
+
+/* ===== Ziemassvētki: svētku noformējums (body.xmas) ===== */
+.xtw{animation:xtw 1.8s ease-in-out infinite}
+@keyframes xtw{0%,100%{opacity:1}50%{opacity:.28}}
+.xsp{animation:xsp 3.2s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes xsp{0%,70%,100%{opacity:0;transform:scale(.3)}82%{opacity:1;transform:scale(1)}}
+body.xmas{background:radial-gradient(1100px 520px at 50% -8%,#283a6e 0%,rgba(40,58,110,0) 62%),radial-gradient(900px 600px at 100% 100%,rgba(200,16,46,.13),rgba(0,0,0,0) 60%),var(--bg1);background-attachment:fixed}
+body.xmas:before{content:"";position:fixed;inset:-300px 0 0 0;pointer-events:none;z-index:-1;opacity:.55;
+  background-image:radial-gradient(2px 2px at 30px 40px,#fff 50%,transparent 51%),radial-gradient(1.5px 1.5px at 120px 160px,#fff 50%,transparent 51%),radial-gradient(2.5px 2.5px at 210px 90px,#fff 50%,transparent 51%),radial-gradient(1px 1px at 260px 220px,#fff 50%,transparent 51%),radial-gradient(2px 2px at 80px 250px,#e8f0ff 50%,transparent 51%),
+    radial-gradient(1.5px 1.5px at 60px 110px,#fff 50%,transparent 51%),radial-gradient(1px 1px at 170px 30px,#fff 50%,transparent 51%),radial-gradient(2px 2px at 150px 200px,#fff 50%,transparent 51%);
+  background-size:300px 300px,300px 300px,300px 300px,300px 300px,300px 300px,190px 190px,190px 190px,190px 190px;animation:xsnow 26s linear infinite}
+@keyframes xsnow{from{background-position:0 0,0 0,0 0,0 0,0 0,0 0,0 0,0 0}to{background-position:60px 300px,40px 300px,80px 300px,30px 300px,50px 300px,-40px 380px,-30px 380px,-50px 380px}}
+@media(prefers-reduced-motion:reduce){body.xmas:before,.xtw,.xsp{animation:none}}
+/* virtene zem HUD */
+.xmas .hud:after{content:"";position:absolute;left:0;right:0;bottom:-9px;height:16px;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='16'%3E%3Cstyle%3E.b%7Banimation:t 1.6s infinite%7D.b2%7Banimation-delay:.55s%7D.b3%7Banimation-delay:1.1s%7D@keyframes t%7B50%25%7Bopacity:.35%7D%7D%3C/style%3E%3Cpath d='M0 2 Q15 9 30 2 Q45 9 60 2 Q75 9 90 2 Q105 9 120 2' stroke='%2314261d' stroke-width='1.2' fill='none'/%3E%3Cellipse class='b' cx='15' cy='9.5' rx='2.6' ry='3.6' fill='%23ff4d5e'/%3E%3Cellipse class='b b2' cx='45' cy='9.5' rx='2.6' ry='3.6' fill='%23ffd34d'/%3E%3Cellipse class='b b3' cx='75' cy='9.5' rx='2.6' ry='3.6' fill='%234ee08f'/%3E%3Cellipse class='b b2' cx='105' cy='9.5' rx='2.6' ry='3.6' fill='%235fb8ff'/%3E%3C/svg%3E") repeat-x;filter:drop-shadow(0 0 3px rgba(255,220,140,.55))}
+/* Salaveča cepure uz logo */
+.xmas .logo{position:relative}
+.xmas .logo:before{content:"";position:absolute;left:-7px;top:-12px;width:30px;height:22px;z-index:2;transform:rotate(-20deg);pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 22'%3E%3Cpath d='M3 17 Q8 2 20 3 Q27 4 27 12 Q24 8 21 9 Q22 13 25 17Z' fill='%23d42a35'/%3E%3Cpath d='M20 3 Q26 5 27 12' stroke='%23a81c26' stroke-width='1.2' fill='none'/%3E%3Crect x='1' y='15' width='26' height='6' rx='3' fill='%23fff'/%3E%3Ccircle cx='26' cy='13' r='3.3' fill='%23fff'/%3E%3C/svg%3E") no-repeat center/contain}
+.xmas .lvl{background:linear-gradient(135deg,#e0283c,#a8172b);box-shadow:inset 0 -2px 0 rgba(0,0,0,.2)}
+.xmas .nav button.on:before{background:repeating-linear-gradient(115deg,#e8283c 0 5px,#fff 5px 10px);height:4px}
+.xmas .nav{border-top:1px solid rgba(255,211,77,.25)}
+/* sniega cepures uz paneļiem */
+.xmas .panel,.xmas .board{position:relative}
+.xmas .panel:before,.xmas .board:before{content:"";position:absolute;left:18px;right:18px;top:-6px;height:11px;pointer-events:none;border-radius:8px;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 11' preserveAspectRatio='none'%3E%3Cpath d='M0 6 Q6 0 18 3 Q30 -1 44 3 Q58 0 70 4 Q86 0 100 3 Q116 -1 130 4 Q146 0 160 3 Q176 0 188 3 Q197 1 200 6 Q200 9 196 9 L4 9 Q0 9 0 6Z' fill='%23f4f8fd'/%3E%3Cpath d='M30 8 q3 4 6 0 M92 8 q2 3 4 0 M150 8 q3 4 6 0' fill='%23f4f8fd'/%3E%3C/svg%3E") no-repeat center/100% 100%;filter:drop-shadow(0 1px 1px rgba(0,0,0,.25))}
+.xmas .sheet .panel:before{display:none}
+.xmas .scene{box-shadow:0 0 0 1px rgba(255,211,77,.18),0 14px 40px -18px rgba(95,184,255,.45)}
+/* svētku josla augšā */
+.ubar.xbar{border-color:#ff4d5e;background:linear-gradient(90deg,rgba(200,16,46,.22),rgba(31,138,76,.18));animation:xpulse 2.4s ease-in-out infinite}
+.ubar.xbar b{color:#ffd34d}
+@keyframes xpulse{0%,100%{box-shadow:0 0 0 0 rgba(255,77,94,0)}50%{box-shadow:0 0 14px 1px rgba(255,77,94,.45)}}
+/* adventes kartīte sākumlapā */
+.xcard{position:relative;overflow:hidden;display:flex;align-items:center;gap:12px;margin-bottom:12px;padding:12px 14px;border-radius:20px;cursor:pointer;
+  background:radial-gradient(circle at 12% 120%,rgba(255,211,77,.25),transparent 45%),linear-gradient(120deg,#8e1424 0%,#b3202e 38%,#1f5a3c 100%);border:1px solid rgba(255,211,77,.35);box-shadow:0 12px 30px -16px rgba(200,16,46,.8)}
+.xcard:after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.35;background-image:radial-gradient(1.5px 1.5px at 20px 20px,#fff 50%,transparent 51%),radial-gradient(1px 1px at 70px 50px,#fff 50%,transparent 51%),radial-gradient(2px 2px at 120px 15px,#fff 50%,transparent 51%);background-size:140px 70px;animation:xsnow2 9s linear infinite}
+@keyframes xsnow2{to{background-position:20px 70px,10px 70px,30px 70px}}
+.xc-l{display:flex;align-items:center;gap:8px;flex:none}
+.xc-k{font-family:var(--display);font-size:38px;line-height:1;color:#ffd34d;text-shadow:0 2px 0 rgba(0,0,0,.35),0 0 18px rgba(255,211,77,.45)}
+.xc-s{font-size:10.5px;font-weight:900;text-transform:uppercase;letter-spacing:.6px;color:#ffe9c2;line-height:1.15}
+.xc-m{flex:1;min-width:0}.xc-m b{font-size:15.5px}.xc-m .sub2{color:#ffe1d6}
+.xc-dots{display:flex;gap:3px;margin-top:6px;flex-wrap:wrap}
+.xc-dots i{width:9px;height:9px;border-radius:3px;background:rgba(255,255,255,.18)}
+.xc-dots i.on{background:#ffd34d;box-shadow:0 0 6px rgba(255,211,77,.7)}
+.xc-dots i.td{background:#fff;animation:xtw 1.2s infinite}
+.xc-r{flex:none;position:relative;z-index:1}
+@media(max-width:560px){.xc-k{font-size:30px}.xc-dots{display:none}.xcard{gap:9px;padding:10px 11px}}
+/* adventes kalendāra logs */
+.adv-head{display:flex;flex-direction:column;gap:6px;margin-bottom:10px}
+.adv-bar{height:7px;border-radius:5px;background:rgba(255,255,255,.1);overflow:hidden}
+.adv-bar i{display:block;height:100%;background:linear-gradient(90deg,#c8102e,#ffd34d,#1f8a4c)}
+.adv-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:7px}
+.adv-d{min-width:0;width:100%;padding:0;white-space:normal;position:relative;aspect-ratio:1/1.08;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;overflow:hidden;color:#fff;
+  background:linear-gradient(90deg,transparent 44%,rgba(255,211,77,.9) 44% 56%,transparent 56%),linear-gradient(0deg,transparent 44%,rgba(255,211,77,.9) 44% 56%,transparent 56%),repeating-linear-gradient(45deg,rgba(255,255,255,.07) 0 6px,transparent 6px 12px),var(--c);
+  box-shadow:inset 0 -3px 0 rgba(0,0,0,.25),0 3px 8px -3px rgba(0,0,0,.6);transition:transform .15s}
+.adv-d .an{font-family:var(--display);font-size:18px;line-height:1;text-shadow:0 2px 0 rgba(0,0,0,.4);position:relative;background:var(--c);border:2px solid #ffd34d;border-radius:10px;padding:4px 6px 3px;min-width:30px;text-align:center;box-shadow:0 2px 4px rgba(0,0,0,.35)}
+.adv-d .at{font-size:9.5px;font-weight:900;line-height:1.1;text-align:center;padding:0 3px;position:relative;background:rgba(0,0,0,.45);border-radius:5px}
+.adv-d .ai{font-size:20px;line-height:1}
+.adv-d.big .an{font-size:24px;color:#ffd34d}
+.adv-d.today{outline:2.5px solid #ffd34d;animation:xglow 1.6s ease-in-out infinite;cursor:pointer}
+.adv-d.today:hover,.adv-d.miss:hover{transform:translateY(-2px) scale(1.04)}
+@keyframes xglow{0%,100%{box-shadow:0 0 0 0 rgba(255,211,77,.0),inset 0 -3px 0 rgba(0,0,0,.25)}50%{box-shadow:0 0 18px 3px rgba(255,211,77,.6),inset 0 -3px 0 rgba(0,0,0,.25)}}
+.adv-d.lock{filter:saturate(.45) brightness(.6);cursor:default}
+.adv-d.miss{filter:saturate(.75) brightness(.85)}
+.adv-d.open{background:linear-gradient(180deg,#f4efe4,#ddd3bf);color:#3a2400;box-shadow:inset 0 2px 6px rgba(0,0,0,.25)}
+.adv-d.open .at{background:none;color:#5b3b10;font-size:8.5px}
+.adv-d.pop{animation:xpop .5s ease-out}
+@keyframes xpop{0%{transform:scale(.6) rotate(-8deg)}60%{transform:scale(1.15) rotate(3deg)}100%{transform:none}}
+@media(max-width:420px){.adv-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+/* svētki ielogošanās, reģistrācijas un ievada ekrānos */
+.xmas #auth,.xmas #onb{background:radial-gradient(900px 500px at 50% 0%,#2c3f7a,transparent 70%),radial-gradient(700px 500px at 100% 100%,rgba(200,16,46,.22),transparent 65%),radial-gradient(700px 500px at 0% 100%,rgba(31,138,76,.2),transparent 65%),linear-gradient(180deg,#1b2147,#0f0b22)}
+.xmas #auth:before,.xmas #onb:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.7;
+  background-image:radial-gradient(2px 2px at 30px 40px,#fff 50%,transparent 51%),radial-gradient(1.5px 1.5px at 120px 160px,#fff 50%,transparent 51%),radial-gradient(3px 3px at 210px 90px,#fff 50%,transparent 51%),radial-gradient(1px 1px at 260px 220px,#fff 50%,transparent 51%),radial-gradient(2px 2px at 80px 250px,#e8f0ff 50%,transparent 51%),radial-gradient(1.5px 1.5px at 60px 110px,#fff 50%,transparent 51%),radial-gradient(1px 1px at 170px 30px,#fff 50%,transparent 51%),radial-gradient(2.5px 2.5px at 150px 200px,#fff 50%,transparent 51%);
+  background-size:300px 300px,300px 300px,300px 300px,300px 300px,300px 300px,190px 190px,190px 190px,190px 190px;animation:xsnow 22s linear infinite}
+.xmas #auth:after,.xmas #onb:after{content:"";position:fixed;left:0;right:0;bottom:0;height:70px;pointer-events:none;z-index:0;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 70' preserveAspectRatio='none'%3E%3Cpath d='M0 40 Q40 22 90 34 Q140 46 190 30 Q250 14 300 32 Q350 46 400 28 L400 70 L0 70Z' fill='%23dfe8f4'/%3E%3Cpath d='M0 52 Q60 38 120 50 Q190 62 250 46 Q320 32 400 48 L400 70 L0 70Z' fill='%23f4f8fd'/%3E%3C/svg%3E") no-repeat bottom/100% 100%}
+.xmas .onb-in{position:relative;z-index:1}
+.xmas .onb-logo{position:relative}
+.xmas .onb-logo .mk{position:relative}
+.xmas .onb-logo:before{content:"";position:absolute;left:calc(50% - 64px);top:-30px;width:78px;height:58px;z-index:2;transform:rotate(-18deg);pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 22'%3E%3Cpath d='M3 17 Q8 2 20 3 Q27 4 27 12 Q24 8 21 9 Q22 13 25 17Z' fill='%23d42a35'/%3E%3Cpath d='M20 3 Q26 5 27 12' stroke='%23a81c26' stroke-width='1.2' fill='none'/%3E%3Crect x='1' y='15' width='26' height='6' rx='3' fill='%23fff'/%3E%3Ccircle cx='26' cy='13' r='3.3' fill='%23fff'/%3E%3C/svg%3E") no-repeat center/contain;filter:drop-shadow(0 3px 6px rgba(0,0,0,.35))}
+.xmas .onb-tag:after{content:"🎄 Priecīgus Ziemassvētkus! 🎄";display:block;margin-top:8px;font-family:var(--display);font-size:15px;letter-spacing:.4px;background:linear-gradient(90deg,#ff4d5e,#ffd34d,#4ee08f);-webkit-background-clip:text;background-clip:text;color:transparent}
+.xmas .onb-card,.xmas .sheet{position:relative;border-color:rgba(255,211,77,.28)}
+.xmas .onb-card{box-shadow:0 20px 50px -20px rgba(0,0,0,.8),0 0 40px -12px rgba(95,184,255,.35)}
+.xmas .onb-card:before{content:"";position:absolute;left:16px;right:16px;top:-8px;height:14px;pointer-events:none;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 11' preserveAspectRatio='none'%3E%3Cpath d='M0 6 Q6 0 18 3 Q30 -1 44 3 Q58 0 70 4 Q86 0 100 3 Q116 -1 130 4 Q146 0 160 3 Q176 0 188 3 Q197 1 200 6 Q200 9 196 9 L4 9 Q0 9 0 6Z' fill='%23f4f8fd'/%3E%3C/svg%3E") no-repeat center/100% 100%;filter:drop-shadow(0 1px 1px rgba(0,0,0,.25))}
+.xmas .onb-card:after,.xmas .sheet:before{content:"";position:absolute;left:0;right:0;top:4px;height:16px;pointer-events:none;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='16'%3E%3Cstyle%3E.b%7Banimation:t 1.6s infinite%7D.b2%7Banimation-delay:.55s%7D.b3%7Banimation-delay:1.1s%7D@keyframes t%7B50%25%7Bopacity:.35%7D%7D%3C/style%3E%3Cpath d='M0 2 Q15 9 30 2 Q45 9 60 2 Q75 9 90 2 Q105 9 120 2' stroke='%2314261d' stroke-width='1.2' fill='none'/%3E%3Cellipse class='b' cx='15' cy='9.5' rx='2.6' ry='3.6' fill='%23ff4d5e'/%3E%3Cellipse class='b b2' cx='45' cy='9.5' rx='2.6' ry='3.6' fill='%23ffd34d'/%3E%3Cellipse class='b b3' cx='75' cy='9.5' rx='2.6' ry='3.6' fill='%234ee08f'/%3E%3Cellipse class='b b2' cx='105' cy='9.5' rx='2.6' ry='3.6' fill='%235fb8ff'/%3E%3C/svg%3E") repeat-x;opacity:.9}
+.xmas .onb-card .seg2{margin-top:10px}
+.xmas .sheet{padding-top:24px!important}
+.xmas .sheet h2{text-shadow:0 0 14px rgba(255,211,77,.25)}
+.xmas .toast{background:linear-gradient(135deg,#3a2c6c,#2b2a5c);border-color:rgba(255,211,77,.35)}
+.xmas .toast.good{border-color:#4ee08f}
+.xmas .btn.pri{background:linear-gradient(180deg,#ff6b6b,#d42a35);color:#fff;box-shadow:0 4px 0 #8e1424,0 8px 20px -6px rgba(212,42,53,.6)}
+@media(max-width:560px){.xc-s{display:none}.xc-m b{font-size:14px;white-space:nowrap}.xc-m .sub2{font-size:12px}}

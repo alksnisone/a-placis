@@ -821,6 +821,99 @@ button.vcar{cursor:pointer}@media(hover:hover){button.vcar:hover{background:rgba
 .tlhow{font-size:12.5px;margin-top:3px;color:var(--muted)}
 .tlhow.nx{color:#ffc83d;font-weight:800}
 
+/* ===== Ziemassvētki: svētku noformējums (body.xmas) ===== */
+.xtw{animation:xtw 1.8s ease-in-out infinite}
+@keyframes xtw{0%,100%{opacity:1}50%{opacity:.28}}
+.xsp{animation:xsp 3.2s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes xsp{0%,70%,100%{opacity:0;transform:scale(.3)}82%{opacity:1;transform:scale(1)}}
+body.xmas{background:radial-gradient(1100px 520px at 50% -8%,#283a6e 0%,rgba(40,58,110,0) 62%),radial-gradient(900px 600px at 100% 100%,rgba(200,16,46,.13),rgba(0,0,0,0) 60%),var(--bg1);background-attachment:fixed}
+body.xmas:before{content:"";position:fixed;inset:-300px 0 0 0;pointer-events:none;z-index:-1;opacity:.55;
+  background-image:radial-gradient(2px 2px at 30px 40px,#fff 50%,transparent 51%),radial-gradient(1.5px 1.5px at 120px 160px,#fff 50%,transparent 51%),radial-gradient(2.5px 2.5px at 210px 90px,#fff 50%,transparent 51%),radial-gradient(1px 1px at 260px 220px,#fff 50%,transparent 51%),radial-gradient(2px 2px at 80px 250px,#e8f0ff 50%,transparent 51%),
+    radial-gradient(1.5px 1.5px at 60px 110px,#fff 50%,transparent 51%),radial-gradient(1px 1px at 170px 30px,#fff 50%,transparent 51%),radial-gradient(2px 2px at 150px 200px,#fff 50%,transparent 51%);
+  background-size:300px 300px,300px 300px,300px 300px,300px 300px,300px 300px,190px 190px,190px 190px,190px 190px;animation:xsnow 26s linear infinite}
+@keyframes xsnow{from{background-position:0 0,0 0,0 0,0 0,0 0,0 0,0 0,0 0}to{background-position:60px 300px,40px 300px,80px 300px,30px 300px,50px 300px,-40px 380px,-30px 380px,-50px 380px}}
+@media(prefers-reduced-motion:reduce){body.xmas:before,.xtw,.xsp{animation:none}}
+/* virtene zem HUD */
+.xmas .hud:after{content:"";position:absolute;left:0;right:0;bottom:-9px;height:16px;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='16'%3E%3Cstyle%3E.b%7Banimation:t 1.6s infinite%7D.b2%7Banimation-delay:.55s%7D.b3%7Banimation-delay:1.1s%7D@keyframes t%7B50%25%7Bopacity:.35%7D%7D%3C/style%3E%3Cpath d='M0 2 Q15 9 30 2 Q45 9 60 2 Q75 9 90 2 Q105 9 120 2' stroke='%2314261d' stroke-width='1.2' fill='none'/%3E%3Cellipse class='b' cx='15' cy='9.5' rx='2.6' ry='3.6' fill='%23ff4d5e'/%3E%3Cellipse class='b b2' cx='45' cy='9.5' rx='2.6' ry='3.6' fill='%23ffd34d'/%3E%3Cellipse class='b b3' cx='75' cy='9.5' rx='2.6' ry='3.6' fill='%234ee08f'/%3E%3Cellipse class='b b2' cx='105' cy='9.5' rx='2.6' ry='3.6' fill='%235fb8ff'/%3E%3C/svg%3E") repeat-x;filter:drop-shadow(0 0 3px rgba(255,220,140,.55))}
+/* Salaveča cepure uz logo */
+.xmas .logo{position:relative}
+.xmas .logo:before{content:"";position:absolute;left:-7px;top:-12px;width:30px;height:22px;z-index:2;transform:rotate(-20deg);pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 22'%3E%3Cpath d='M3 17 Q8 2 20 3 Q27 4 27 12 Q24 8 21 9 Q22 13 25 17Z' fill='%23d42a35'/%3E%3Cpath d='M20 3 Q26 5 27 12' stroke='%23a81c26' stroke-width='1.2' fill='none'/%3E%3Crect x='1' y='15' width='26' height='6' rx='3' fill='%23fff'/%3E%3Ccircle cx='26' cy='13' r='3.3' fill='%23fff'/%3E%3C/svg%3E") no-repeat center/contain}
+.xmas .lvl{background:linear-gradient(135deg,#e0283c,#a8172b);box-shadow:inset 0 -2px 0 rgba(0,0,0,.2)}
+.xmas .nav button.on:before{background:repeating-linear-gradient(115deg,#e8283c 0 5px,#fff 5px 10px);height:4px}
+.xmas .nav{border-top:1px solid rgba(255,211,77,.25)}
+/* sniega cepures uz paneļiem */
+.xmas .panel,.xmas .board{position:relative}
+.xmas .panel:before,.xmas .board:before{content:"";position:absolute;left:18px;right:18px;top:-6px;height:11px;pointer-events:none;border-radius:8px;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 11' preserveAspectRatio='none'%3E%3Cpath d='M0 6 Q6 0 18 3 Q30 -1 44 3 Q58 0 70 4 Q86 0 100 3 Q116 -1 130 4 Q146 0 160 3 Q176 0 188 3 Q197 1 200 6 Q200 9 196 9 L4 9 Q0 9 0 6Z' fill='%23f4f8fd'/%3E%3Cpath d='M30 8 q3 4 6 0 M92 8 q2 3 4 0 M150 8 q3 4 6 0' fill='%23f4f8fd'/%3E%3C/svg%3E") no-repeat center/100% 100%;filter:drop-shadow(0 1px 1px rgba(0,0,0,.25))}
+.xmas .sheet .panel:before{display:none}
+.xmas .scene{box-shadow:0 0 0 1px rgba(255,211,77,.18),0 14px 40px -18px rgba(95,184,255,.45)}
+/* svētku josla augšā */
+.ubar.xbar{border-color:#ff4d5e;background:linear-gradient(90deg,rgba(200,16,46,.22),rgba(31,138,76,.18));animation:xpulse 2.4s ease-in-out infinite}
+.ubar.xbar b{color:#ffd34d}
+@keyframes xpulse{0%,100%{box-shadow:0 0 0 0 rgba(255,77,94,0)}50%{box-shadow:0 0 14px 1px rgba(255,77,94,.45)}}
+/* adventes kartīte sākumlapā */
+.xcard{position:relative;overflow:hidden;display:flex;align-items:center;gap:12px;margin-bottom:12px;padding:12px 14px;border-radius:20px;cursor:pointer;
+  background:radial-gradient(circle at 12% 120%,rgba(255,211,77,.25),transparent 45%),linear-gradient(120deg,#8e1424 0%,#b3202e 38%,#1f5a3c 100%);border:1px solid rgba(255,211,77,.35);box-shadow:0 12px 30px -16px rgba(200,16,46,.8)}
+.xcard:after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.35;background-image:radial-gradient(1.5px 1.5px at 20px 20px,#fff 50%,transparent 51%),radial-gradient(1px 1px at 70px 50px,#fff 50%,transparent 51%),radial-gradient(2px 2px at 120px 15px,#fff 50%,transparent 51%);background-size:140px 70px;animation:xsnow2 9s linear infinite}
+@keyframes xsnow2{to{background-position:20px 70px,10px 70px,30px 70px}}
+.xc-l{display:flex;align-items:center;gap:8px;flex:none}
+.xc-k{font-family:var(--display);font-size:38px;line-height:1;color:#ffd34d;text-shadow:0 2px 0 rgba(0,0,0,.35),0 0 18px rgba(255,211,77,.45)}
+.xc-s{font-size:10.5px;font-weight:900;text-transform:uppercase;letter-spacing:.6px;color:#ffe9c2;line-height:1.15}
+.xc-m{flex:1;min-width:0}.xc-m b{font-size:15.5px}.xc-m .sub2{color:#ffe1d6}
+.xc-dots{display:flex;gap:3px;margin-top:6px;flex-wrap:wrap}
+.xc-dots i{width:9px;height:9px;border-radius:3px;background:rgba(255,255,255,.18)}
+.xc-dots i.on{background:#ffd34d;box-shadow:0 0 6px rgba(255,211,77,.7)}
+.xc-dots i.td{background:#fff;animation:xtw 1.2s infinite}
+.xc-r{flex:none;position:relative;z-index:1}
+@media(max-width:560px){.xc-k{font-size:30px}.xc-dots{display:none}.xcard{gap:9px;padding:10px 11px}}
+/* adventes kalendāra logs */
+.adv-head{display:flex;flex-direction:column;gap:6px;margin-bottom:10px}
+.adv-bar{height:7px;border-radius:5px;background:rgba(255,255,255,.1);overflow:hidden}
+.adv-bar i{display:block;height:100%;background:linear-gradient(90deg,#c8102e,#ffd34d,#1f8a4c)}
+.adv-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:7px}
+.adv-d{min-width:0;width:100%;padding:0;white-space:normal;position:relative;aspect-ratio:1/1.08;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;overflow:hidden;color:#fff;
+  background:linear-gradient(90deg,transparent 44%,rgba(255,211,77,.9) 44% 56%,transparent 56%),linear-gradient(0deg,transparent 44%,rgba(255,211,77,.9) 44% 56%,transparent 56%),repeating-linear-gradient(45deg,rgba(255,255,255,.07) 0 6px,transparent 6px 12px),var(--c);
+  box-shadow:inset 0 -3px 0 rgba(0,0,0,.25),0 3px 8px -3px rgba(0,0,0,.6);transition:transform .15s}
+.adv-d .an{font-family:var(--display);font-size:18px;line-height:1;text-shadow:0 2px 0 rgba(0,0,0,.4);position:relative;background:var(--c);border:2px solid #ffd34d;border-radius:10px;padding:4px 6px 3px;min-width:30px;text-align:center;box-shadow:0 2px 4px rgba(0,0,0,.35)}
+.adv-d .at{font-size:9.5px;font-weight:900;line-height:1.1;text-align:center;padding:0 3px;position:relative;background:rgba(0,0,0,.45);border-radius:5px}
+.adv-d .ai{font-size:20px;line-height:1}
+.adv-d.big .an{font-size:24px;color:#ffd34d}
+.adv-d.today{outline:2.5px solid #ffd34d;animation:xglow 1.6s ease-in-out infinite;cursor:pointer}
+.adv-d.today:hover,.adv-d.miss:hover{transform:translateY(-2px) scale(1.04)}
+@keyframes xglow{0%,100%{box-shadow:0 0 0 0 rgba(255,211,77,.0),inset 0 -3px 0 rgba(0,0,0,.25)}50%{box-shadow:0 0 18px 3px rgba(255,211,77,.6),inset 0 -3px 0 rgba(0,0,0,.25)}}
+.adv-d.lock{filter:saturate(.45) brightness(.6);cursor:default}
+.adv-d.miss{filter:saturate(.75) brightness(.85)}
+.adv-d.open{background:linear-gradient(180deg,#f4efe4,#ddd3bf);color:#3a2400;box-shadow:inset 0 2px 6px rgba(0,0,0,.25)}
+.adv-d.open .at{background:none;color:#5b3b10;font-size:8.5px}
+.adv-d.pop{animation:xpop .5s ease-out}
+@keyframes xpop{0%{transform:scale(.6) rotate(-8deg)}60%{transform:scale(1.15) rotate(3deg)}100%{transform:none}}
+@media(max-width:420px){.adv-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+/* svētki ielogošanās, reģistrācijas un ievada ekrānos */
+.xmas #auth,.xmas #onb{background:radial-gradient(900px 500px at 50% 0%,#2c3f7a,transparent 70%),radial-gradient(700px 500px at 100% 100%,rgba(200,16,46,.22),transparent 65%),radial-gradient(700px 500px at 0% 100%,rgba(31,138,76,.2),transparent 65%),linear-gradient(180deg,#1b2147,#0f0b22)}
+.xmas #auth:before,.xmas #onb:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.7;
+  background-image:radial-gradient(2px 2px at 30px 40px,#fff 50%,transparent 51%),radial-gradient(1.5px 1.5px at 120px 160px,#fff 50%,transparent 51%),radial-gradient(3px 3px at 210px 90px,#fff 50%,transparent 51%),radial-gradient(1px 1px at 260px 220px,#fff 50%,transparent 51%),radial-gradient(2px 2px at 80px 250px,#e8f0ff 50%,transparent 51%),radial-gradient(1.5px 1.5px at 60px 110px,#fff 50%,transparent 51%),radial-gradient(1px 1px at 170px 30px,#fff 50%,transparent 51%),radial-gradient(2.5px 2.5px at 150px 200px,#fff 50%,transparent 51%);
+  background-size:300px 300px,300px 300px,300px 300px,300px 300px,300px 300px,190px 190px,190px 190px,190px 190px;animation:xsnow 22s linear infinite}
+.xmas #auth:after,.xmas #onb:after{content:"";position:fixed;left:0;right:0;bottom:0;height:70px;pointer-events:none;z-index:0;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 70' preserveAspectRatio='none'%3E%3Cpath d='M0 40 Q40 22 90 34 Q140 46 190 30 Q250 14 300 32 Q350 46 400 28 L400 70 L0 70Z' fill='%23dfe8f4'/%3E%3Cpath d='M0 52 Q60 38 120 50 Q190 62 250 46 Q320 32 400 48 L400 70 L0 70Z' fill='%23f4f8fd'/%3E%3C/svg%3E") no-repeat bottom/100% 100%}
+.xmas .onb-in{position:relative;z-index:1}
+.xmas .onb-logo{position:relative}
+.xmas .onb-logo .mk{position:relative}
+.xmas .onb-logo:before{content:"";position:absolute;left:calc(50% - 64px);top:-30px;width:78px;height:58px;z-index:2;transform:rotate(-18deg);pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 22'%3E%3Cpath d='M3 17 Q8 2 20 3 Q27 4 27 12 Q24 8 21 9 Q22 13 25 17Z' fill='%23d42a35'/%3E%3Cpath d='M20 3 Q26 5 27 12' stroke='%23a81c26' stroke-width='1.2' fill='none'/%3E%3Crect x='1' y='15' width='26' height='6' rx='3' fill='%23fff'/%3E%3Ccircle cx='26' cy='13' r='3.3' fill='%23fff'/%3E%3C/svg%3E") no-repeat center/contain;filter:drop-shadow(0 3px 6px rgba(0,0,0,.35))}
+.xmas .onb-tag:after{content:"🎄 Priecīgus Ziemassvētkus! 🎄";display:block;margin-top:8px;font-family:var(--display);font-size:15px;letter-spacing:.4px;background:linear-gradient(90deg,#ff4d5e,#ffd34d,#4ee08f);-webkit-background-clip:text;background-clip:text;color:transparent}
+.xmas .onb-card,.xmas .sheet{position:relative;border-color:rgba(255,211,77,.28)}
+.xmas .onb-card{box-shadow:0 20px 50px -20px rgba(0,0,0,.8),0 0 40px -12px rgba(95,184,255,.35)}
+.xmas .onb-card:before{content:"";position:absolute;left:16px;right:16px;top:-8px;height:14px;pointer-events:none;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 11' preserveAspectRatio='none'%3E%3Cpath d='M0 6 Q6 0 18 3 Q30 -1 44 3 Q58 0 70 4 Q86 0 100 3 Q116 -1 130 4 Q146 0 160 3 Q176 0 188 3 Q197 1 200 6 Q200 9 196 9 L4 9 Q0 9 0 6Z' fill='%23f4f8fd'/%3E%3C/svg%3E") no-repeat center/100% 100%;filter:drop-shadow(0 1px 1px rgba(0,0,0,.25))}
+.xmas .onb-card:after,.xmas .sheet:before{content:"";position:absolute;left:0;right:0;top:4px;height:16px;pointer-events:none;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='16'%3E%3Cstyle%3E.b%7Banimation:t 1.6s infinite%7D.b2%7Banimation-delay:.55s%7D.b3%7Banimation-delay:1.1s%7D@keyframes t%7B50%25%7Bopacity:.35%7D%7D%3C/style%3E%3Cpath d='M0 2 Q15 9 30 2 Q45 9 60 2 Q75 9 90 2 Q105 9 120 2' stroke='%2314261d' stroke-width='1.2' fill='none'/%3E%3Cellipse class='b' cx='15' cy='9.5' rx='2.6' ry='3.6' fill='%23ff4d5e'/%3E%3Cellipse class='b b2' cx='45' cy='9.5' rx='2.6' ry='3.6' fill='%23ffd34d'/%3E%3Cellipse class='b b3' cx='75' cy='9.5' rx='2.6' ry='3.6' fill='%234ee08f'/%3E%3Cellipse class='b b2' cx='105' cy='9.5' rx='2.6' ry='3.6' fill='%235fb8ff'/%3E%3C/svg%3E") repeat-x;opacity:.9}
+.xmas .onb-card .seg2{margin-top:10px}
+.xmas .sheet{padding-top:24px!important}
+.xmas .sheet h2{text-shadow:0 0 14px rgba(255,211,77,.25)}
+.xmas .toast{background:linear-gradient(135deg,#3a2c6c,#2b2a5c);border-color:rgba(255,211,77,.35)}
+.xmas .toast.good{border-color:#4ee08f}
+.xmas .btn.pri{background:linear-gradient(180deg,#ff6b6b,#d42a35);color:#fff;box-shadow:0 4px 0 #8e1424,0 8px 20px -6px rgba(212,42,53,.6)}
+@media(max-width:560px){.xc-s{display:none}.xc-m b{font-size:14px;white-space:nowrap}.xc-m .sub2{font-size:12px}}
+
 </style>
 </head>
 <body>
@@ -1981,8 +2074,10 @@ function pedsSvg(t,y0){const n=Math.min(7,Math.round(footF(t)*5)),cur=S.wx?.cur,
   for(let i=0;i<n;i++){const rev=i%2===1,du=46+(i*13)%24,ph=((t/1000+i*19.7)%du).toFixed(1),yy=y0+(rev?.68:.32),xa=-14,xb=W+16;
     const[a0,b0]=P(rev?xb:xa,yy,0),[a1,b1]=P(rev?xa:xb,yy,0),col=COL[(i*3+Math.floor(t/600000))%COL.length];
     const umb=cur==="rain"||(cur==="snow"&&i%2===0)?`<line x1="0" y1="-40" x2="0" y2="-22" stroke="#222" stroke-width="1"/><path d="M-12 -38 Q0 -54 12 -38 Z" fill="${UMB[i%UMB.length]}"/>`:"";
-    const hat=win?`<path d="M-5.5 -33 a5.5 5 0 0 1 11 0 z" fill="${COL[(i+2)%COL.length]}"/><circle cx="0" cy="-38.5" r="2" fill="#fff"/>`:`<path d="M-5 -32 a5 5 0 0 1 10 0 z" fill="#4a3426"/>`;
-    out.push(`<g pointer-events="none" opacity="${cur==="fog"?.7:1}"><animateTransform attributeName="transform" type="translate" from="${a0.toFixed(1)} ${b0.toFixed(1)}" to="${a1.toFixed(1)} ${b1.toFixed(1)}" dur="${du}s" begin="-${ph}s" repeatCount="indefinite"/><g transform="scale(.8)"><ellipse cx="0" cy="0" rx="7" ry="3" fill="rgba(0,0,0,.3)"/><rect x="-3.8" y="-12" width="3.2" height="12" rx="1.4" fill="#2a2a38"><animate attributeName="y" values="-12;-10;-12" dur=".7s" repeatCount="indefinite"/></rect><rect x=".6" y="-12" width="3.2" height="12" rx="1.4" fill="#2a2a38"><animate attributeName="y" values="-10;-12;-10" dur=".7s" repeatCount="indefinite"/></rect><rect x="-5.5" y="-26" width="11" height="16" rx="4.5" fill="${col}"/><circle cx="0" cy="-30.5" r="5" fill="#f1c9a5"/>${hat}${umb}</g></g>`)}
+    const xm=xmasOn()&&!S.noXmas,santa=xm&&i===3;
+    const hat=santa?`<path d="M-5.5 -33 Q0 -44 8 -38 Q2 -38 5.5 -33z" fill="#d42a35"/><rect x="-6" y="-34" width="12" height="2.4" rx="1.2" fill="#fff"/><circle cx="8" cy="-38" r="1.8" fill="#fff"/>`:win?`<path d="M-5.5 -33 a5.5 5 0 0 1 11 0 z" fill="${COL[(i+2)%COL.length]}"/><circle cx="0" cy="-38.5" r="2" fill="#fff"/>`:`<path d="M-5 -32 a5 5 0 0 1 10 0 z" fill="#4a3426"/>`;
+    const carry=!xm?"":i%3===1?`<rect x="4.5" y="-17" width="7" height="6" rx=".8" fill="${["#c8102e","#2f6db5","#1f8a4c"][i%3]}"/><rect x="7.4" y="-17" width="1.2" height="6" fill="#ffd34d"/><path d="M8 -17 q-2.5 -2.5 -3.4 0 M8 -17 q2.5 -2.5 3.4 0" stroke="#ffd34d" stroke-width="1" fill="none"/>`:i%4===2&&!(cur==="rain"||(cur==="snow"&&i%2===0))?`<g transform="rotate(-28 2 -24)"><rect x="1" y="-24" width="1.4" height="6" fill="#5b3b25"/><path d="M-4 -22 L1.7 -40 L7.4 -22Z" fill="#1f5a3c"/><path d="M-2 -30 L1.7 -40 L5.4 -30Z" fill="#2e7d4f"/></g>`:i%5===4?`<path d="M4 -16 h7 l-1 7 h-5z" fill="#c9a77a"/><path d="M5.5 -16 q2 -3 4 0" stroke="#8a6a44" stroke-width=".8" fill="none"/>`:"";
+    out.push(`<g pointer-events="none" opacity="${cur==="fog"?.7:1}"><animateTransform attributeName="transform" type="translate" from="${a0.toFixed(1)} ${b0.toFixed(1)}" to="${a1.toFixed(1)} ${b1.toFixed(1)}" dur="${du}s" begin="-${ph}s" repeatCount="indefinite"/><g transform="scale(.8)"><ellipse cx="0" cy="0" rx="7" ry="3" fill="rgba(0,0,0,.3)"/><rect x="-3.8" y="-12" width="3.2" height="12" rx="1.4" fill="#2a2a38"><animate attributeName="y" values="-12;-10;-12" dur=".7s" repeatCount="indefinite"/></rect><rect x=".6" y="-12" width="3.2" height="12" rx="1.4" fill="#2a2a38"><animate attributeName="y" values="-10;-12;-10" dur=".7s" repeatCount="indefinite"/></rect><rect x="-5.5" y="-26" width="11" height="16" rx="4.5" fill="${santa?"#d42a35":col}"/>${santa?`<rect x="-5.5" y="-17" width="11" height="2" fill="#2b2b38"/>`:""}<circle cx="0" cy="-30.5" r="5" fill="#f1c9a5"/>${santa?`<path d="M-4.5 -29 q4.5 7 9 0 q-1 5 -4.5 6 q-3.5 -1 -4.5 -6z" fill="#fff"/>`:""}${hat}${carry}${umb}</g></g>`)}
   return out.join("")}
 function clearSnow(){if((S.snowC||0)<5){toast("Sniega gandrīz nav.");return}if(S.energy<2){toast("Nav enerģijas.","bad");return}S.energy-=2;S.snowC=Math.max(0,S.snowC-50);addXp(2);snd("pop");toast("❄️ Paņēmi lāpstu: sniegs −50%.","good")}
 // ===== Ziema placī: sniegs, smiltis, lāstekas, svētku rotājumi =====
@@ -2011,8 +2106,47 @@ function openWinter(){const w=wint(),t=now(),sc=Math.round(S.snowC||0),xm=xmasOn
   ${opt("snowman","⛄","Sniegavīrs",w.snowman>t?`Stāv vēl ${fmt(w.snowman-t)}`:sc<20?"Vajag vismaz 20% sniega.":"Pievilcība +4% uz 3 dienām.","3 ⚡",w.snowman>t||sc<20)}
   ${xm?`<h3 style="margin:12px 0 4px">🎄 Svētki</h3>
   ${opt("tree","🎄","Egle pie vārtiem",w.tree===y?"Stāv līdz svētku beigām.":"Pievilcība +6% līdz 10. janvārim.","€70",w.tree===y)}
-  ${opt("lights","💡","Virtenes uz žoga",w.lights===y?"Deg katru nakti.":"Pievilcība +3%, naktī +30% garāmgājēju.","€35",w.lights===y)}`:""}`;
+  ${opt("lights","💡","Virtenes uz žoga",w.lights===y?"Deg katru nakti.":"Pievilcība +3%, naktī +30% garāmgājēju.","€35",w.lights===y)}<button class="btn block" style="margin-top:6px" onclick="advDialog()">🎁 Adventes kalendārs${advToday()?" · atver šodienas lodziņu":""}</button>`:""}`;
   dialog(win?"❄️ Ziema placī":"❄️ Sniegs placī",body,[{l:"Aizvērt"}])}
+// ===== Adventes kalendārs: 1.–24. decembris, katru dienu viens lodziņš =====
+// Šodienas lodziņš bez maksas; nokavētos var atvērt par 1 🔑 līdz 10. janvārim. 6., 12., 18. — svētku paka, 24. — lielā dāvana.
+function xmasDay(){const d=new Date();return d.getMonth()===11?d.getDate():d.getMonth()===0?99:0}
+function advState(){const y=xmasYear();if(!S.adv||S.adv.y!==y)S.adv={y,op:[]};return S.adv}
+function advGift(d){const L=S.level;
+  if(d===24)return{ic:"🎁",n:"Lielā dāvana",money:400+L*80,keys:12,xp:40,energy:20};
+  if(d%6===0)return{ic:"🎀",n:"Svētku paka",money:150+L*30,keys:4,energy:10};
+  return[{ic:"⭐",n:"Pieredze",xp:12+L*3},{ic:"💶",n:"Nauda",money:70+L*18},{ic:"⚡",n:"Enerģija",energy:10+Math.floor(L/2)},{ic:"🔑",n:"Atslēgas",keys:2},{ic:"🍪",n:"Piparkūkas",money:40+L*8,energy:5}][d%5]}
+function advTxt(g){return[g.money?eur(g.money):"",g.energy?`+${g.energy} ⚡`:"",g.keys?`🔑 ${g.keys}`:"",g.xp?`+${g.xp} XP`:""].filter(Boolean).join(" · ")}
+function advToday(){const td=xmasDay();return td>=1&&td<=24&&!advState().op.includes(td)?td:0}
+function advMissed(){const a=advState(),td=Math.min(25,xmasDay());let n=0;for(let d=1;d<td&&d<=24;d++)if(!a.op.includes(d))n++;return n}
+function advOpen(d){const a=advState(),td=xmasDay();if(!xmasOn()||d<1||d>24||d>td||a.op.includes(d))return;
+  if(d!==td&&!useKey(1))return;
+  const g=advGift(d);a.op.push(d);
+  if(g.money)gain(g.money);if(g.energy)S.energy+=g.energy;if(g.keys)S.keys=(S.keys||0)+g.keys;if(g.xp)addXp(g.xp);
+  snd("done");confetti();toast(`${g.ic} ${d}. lodziņš: ${advTxt(g)}`,"good");
+  if(a.op.length===24)setTimeout(()=>toast("🎄 Visi 24 lodziņi atvērti! Priecīgus Ziemassvētkus!","good"),900);
+  render();advDialog(d)}
+function advDialog(justOpened){const a=advState(),td=xmasDay(),y=xmasYear(),dl=Math.ceil((new Date(y,11,24)-new Date())/86400000);
+  const cols=["#b3202e","#1f6b45","#2f5fa8","#c9902a"];
+  const doors=Array.from({length:24},(_,i)=>{const d=i+1,op=a.op.includes(d),g=advGift(d),big=d===24||d%6===0,c=cols[(d*7)%4];
+    const st=op?"open":d===td?"today":d>td?"lock":"miss";
+    return `<button class="adv-d ${st}${big?" big":""}${justOpened===d?" pop":""}" style="--c:${c}" ${st==="lock"||op?"disabled":""} onclick="advOpen(${d})" title="${op?advTxt(g):""}">
+      ${op?`<span class="ai">${g.ic}</span><span class="at">${advTxt(g)}</span>`:`<span class="an">${d}</span>${st==="today"?`<span class="at">atvērt!</span>`:st==="miss"?`<span class="at">🔑 1</span>`:st==="lock"?`<span class="at">🔒</span>`:""}`}</button>`}).join("");
+  const T=td>=1&&td<=24?advGift(td):null;
+  dialog("🎄 Adventes kalendārs",`<div class="adv-head"><div><b>${dl>0?`Līdz Ziemassvētkiem ${dl} ${dl===1?"diena":"dienas"}`:dl===0?"Šodien Ziemassvētku vakars!":"Priecīgus svētkus!"}</b>
+    <div class="sub2">Katru dienu viens lodziņš. Nokavētos var atvērt par 🔑 1. Atvērti ${a.op.length}/24.</div></div><div class="adv-bar"><i style="width:${a.op.length/24*100}%"></i></div></div>
+    <div class="adv-grid">${doors}</div>
+    ${T&&!a.op.includes(td)?`<div class="sub2" style="margin-top:8px">🎁 Šodien: <b>${T.n}</b>. 6., 12. un 18. — svētku paka, 24. — lielā dāvana.</div>`:`<div class="sub2" style="margin-top:8px">6., 12. un 18. — svētku paka, 24. decembrī — lielā dāvana.</div>`}
+    <label class="row between panel" style="margin-top:10px;cursor:pointer"><span>Svētku noformējums<div class="sub2">Sniegs, virtenes un rotājumi spēlē.</div></span><input type="checkbox" ${S.noXmas?"":"checked"} onchange="S.noXmas=!this.checked;render()"></label>`,[{l:"Aizvērt"}])}
+function advBar(){if(!xmasOn())return"";const td=advToday(),dl=Math.ceil((new Date(xmasYear(),11,24)-new Date())/86400000);
+  if(td)return `<button class="ubar xbar" onclick="advDialog()"><span>🎁 Adventes kalendārs: atver ${td}. lodziņu${td%6===0||td===24?" · svētku paka!":""}</span><b>→</b></button>`;
+  return ""}
+function xmasCard(){if(!xmasOn()||S.noXmas)return"";const a=advState(),td=advToday(),dl=Math.ceil((new Date(xmasYear(),11,24)-new Date())/86400000),mis=advMissed();
+  const w=wint(),y=xmasYear(),dec=[w.tree===y?"🎄":"",w.lights===y?"💡":""].join("");
+  return `<div class="xcard" onclick="advDialog()"><div class="xc-l"><div class="xc-k">${dl>0?dl:"🎄"}</div><div class="xc-s">${dl>0?(dl===1?"diena līdz<br>svētkiem":"dienas līdz<br>svētkiem"):"Priecīgus<br>svētkus!"}</div></div>
+    <div class="xc-m"><b>🎄 Adventes kalendārs</b><div class="sub2">${td?`Šodienas ${td}. lodziņš gaida tevi!`:`Šodienas lodziņš atvērts.`} ${a.op.length}/24${mis?` · nokavēti ${mis}`:""}</div>
+    <div class="xc-dots">${Array.from({length:24},(_,i)=>`<i class="${a.op.includes(i+1)?"on":i+1===xmasDay()?"td":""}"></i>`).join("")}</div></div>
+    <div class="xc-r">${td?`<button class="btn pri sm" onclick="event.stopPropagation();advOpen(${td})">🎁 Atvērt</button>`:`<button class="btn sm" onclick="event.stopPropagation();openWinter()">${dec||"🎄"} Rotāt placi</button>`}</div></div>`}
 // ===== Bonusi (buffi) =====
 function buffs(){const t=now(),b=[];
   if(S.tv>t)b.push(["📺 Tavs placis TV · zvani +30%",S.tv,"good"]);
@@ -2927,7 +3061,8 @@ function pine(x,y,s,col,dark){const[bx,by]=P(x,y,0);const w=U*.95*s,h=U*1.25*s;
 function house(x,y,w,d,h,wall,rc,nf,seed){const win=nf>.35&&seed%3!==0?"#ffd36b":"#9fb6c9";let s=box(x,y,0,w,d,h,wall);
   for(let i=0;i<Math.floor(w/1.3);i++)s+=qY(x+.4+i*1.3,x+.4+i*1.3+.6,y+d+.001,h*.4,h*.75,win);
   for(let i=0;i<Math.floor(d/1.4);i++)s+=qX(x+w+.001,y+.4+i*1.4,y+.4+i*1.4+.6,h*.4,h*.75,win);
-  return s+qY(x+w*.55,x+w*.55+.55,y+d+.002,0,h*.62,"#4a3428")+roof(x,y,h,w,d,1.1,rc,wall)+icicles(x-.25,x+w+.25,y+d+.25,h,seed)+box(x+w*.3,y+d*.25,h,.4,.4,1,"#7a3b2c")+smoke(x+w*.3+.2,y+d*.25+.2,h+1,seed)}
+  let xl="";if(XM){const pal=seed%3===0?XWARM:XC,m=y+d/2;xl=xWire([x-.25,y+d+.25,h],[x+w+.25,y+d+.25,h],Math.round(w*3.4),2.2,seed,pal)+xWire([x+w+.25,y+d+.25,h],[x+w+.25,m,h+1.1],Math.round(d*1.8),1.4,seed+1,pal)+xWire([x+w+.25,m,h+1.1],[x+w+.25,y-.25,h],Math.round(d*1.8),1.4,seed+2,pal)+(()=>{const[a,b]=P(x+w*.55+.27,y+d+.003,h*.62+.22);return xWreath(a,b,.8)})()}
+  return s+qY(x+w*.55,x+w*.55+.55,y+d+.002,0,h*.62,"#4a3428")+roof(x,y,h,w,d,1.1,rc,wall)+icicles(x-.25,x+w+.25,y+d+.25,h,seed)+box(x+w*.3,y+d*.25,h,.4,.4,1,"#7a3b2c")+xl+smoke(x+w*.3+.2,y+d*.25+.2,h+1,seed)}
 /* skursteņa dūmi: pelēki mākonīši, kas kāpj un izplūst */
 function smoke(x,y,z,seed=0){const[a,b]=P(x,y,z),d=5+(seed%3);let s="";
   for(let i=0;i<4;i++){const bg=(-(i*d/4)-(seed%5)*.7).toFixed(1);
@@ -2946,7 +3081,8 @@ function streetLamp(x,y,nf,g){const[pa,pb]=P(x+.06,y+.06,3.2),hx=pa+14,hy=pb-2;
     g.push(`<g pointer-events="none" opacity="${o}"><path d="M${hx-4},${hy+4} L${hx+4},${hy+4} L${ga+60},${gb+14} L${ga-28},${gb+14} Z" fill="url(#coneG)"/><ellipse cx="${ga+16}" cy="${gb+10}" rx="62" ry="24" fill="url(#lampG)"/><circle cx="${hx}" cy="${hy+3}" r="9" fill="url(#hlG)"/><circle cx="${hx}" cy="${hy+3}" r="2.6" fill="#fffbe6"/></g>`)}
   return box(x,y,0,.2,.2,.35,"#2a2933")+box(x+.03,y+.03,.35,.13,.13,2.85,"#3a3946",{right:"#262530",left:"#34333f"})+
     `<path d="M${pa},${pb} Q${pa+2},${pb-10} ${hx},${hy-1}" stroke="#34333f" stroke-width="2.2" fill="none"/><path d="M${hx-6},${hy+2} Q${hx},${hy-6} ${hx+6},${hy+2} Z" fill="#2c2b36"/><rect x="${hx-4}" y="${hy+2}" width="8" height="2" rx="1" fill="${nf>.3?"#fff3c4":"#9aa3b2"}"/>`+
-    (SNOWY?`<path d="M${hx-6},${hy+1} Q${hx},${hy-8} ${hx+6},${hy+1} Q${hx},${hy-4} ${hx-6},${hy+1} Z" fill="#f3f7fb"/>`:"")}
+    (SNOWY?`<path d="M${hx-6},${hy+1} Q${hx},${hy-8} ${hx+6},${hy+1} Q${hx},${hy-4} ${hx-6},${hy+1} Z" fill="#f3f7fb"/>`:"")+
+    (XM?(()=>{const[wa,wb]=P(x+.1,y+.2,1.75);return xWreath(wa.toFixed(1)*1,wb.toFixed(1)*1,.9)+`<path d="M${pa-1},${pb+4} l2 3 l-2 3 l2 3 l-2 3 l2 3" stroke="#e0283c" stroke-width="1.6" fill="none" opacity=".9" pointer-events="none"/>`})():"")}
 /* bērzs: balts stumbrs ar melniem plankumiem, kailie zari (ziemā) vai lapotne */
 function birch(x,y,s,leaf){const[bx,by]=P(x,y,0),h=U*2.3*s;let r=`<ellipse cx="${bx}" cy="${by}" rx="${10*s}" ry="${4*s}" fill="rgba(0,0,0,.22)"/>`;
   r+=`<path d="M${bx-1.6*s},${by} L${bx-1*s},${by-h} L${bx+1*s},${by-h} L${bx+1.8*s},${by} Z" fill="#ecebe6"/>`;
@@ -2960,11 +3096,68 @@ function birch(x,y,s,leaf){const[bx,by]=P(x,y,0),h=U*2.3*s;let r=`<ellipse cx="$
 function icicles(x0,x1,y,z,seed=1){if(!SNOWY||iceOk())return"";let s="",k=seed;for(let x=x0+.08;x<x1-.05;x+=.16){k=(k*9301+49297)%233280;const len=.08+(k%100)/100*.32;s+=poly([P(x,y,z),P(x+.09,y,z),P(x+.045,y,z-len)],"#dff0ff",'opacity=".9"')}
   return s+qY(x0,x1,y+.001,z-.04,z+.02,"#f2f7fc")}
 function iciclesX(x,y0,y1,z,seed=1){if(!SNOWY||iceOk())return"";let s="",k=seed;for(let y=y0+.08;y<y1-.05;y+=.16){k=(k*9301+49297)%233280;const len=.08+(k%100)/100*.3;s+=poly([P(x,y,z),P(x,y+.09,z),P(x,y+.045,z-len)],"#d4e8fb",'opacity=".85"')}return s}
+/* ===== Ziemassvētku aina: spuldzīšu virtenes, egles, Salavecis ===== */
+let XM=false,XNF=0,XT=0,XGLOW=[];
+const XC=["#ff4d5e","#ffd34d","#4ee08f","#5fb8ff","#ff9a3d","#ff7ad9"],XWARM=["#ffe7a8","#fff3cf","#ffd98a"];
+// spuldzītes ekrāna punktos: mirgo 3 grupās (CSS), naktī spīd virs tumsas
+function xBulbs(pts,r=1.7,seed=0,pal=XC){if(!pts.length)return"";const g=["","",""],gl=["","",""];
+  pts.forEach(([a,b],i)=>{const c=pal[(i+seed)%pal.length],k=(i+seed)%3,A=a.toFixed(1),B=b.toFixed(1);
+    g[k]+=`<circle cx="${A}" cy="${B}" r="${r}" fill="${c}"/>`;
+    if(XNF>.3)gl[k]+=`<circle cx="${A}" cy="${B}" r="${(r*3.4).toFixed(1)}" fill="${c}" opacity=".3"/><circle cx="${A}" cy="${B}" r="${r}" fill="${c}"/><circle cx="${A}" cy="${B}" r="${(r*.55).toFixed(1)}" fill="#fff" opacity=".85"/>`});
+  const grp=arr=>arr.map((s,k)=>s?`<g class="xtw" style="animation-delay:-${((XT/1000)%1.8+k*.6).toFixed(2)}s">${s}</g>`:"").join("");
+  if(XNF>.3)XGLOW.push(`<g pointer-events="none" opacity="${Math.min(1,XNF*1.1).toFixed(2)}">${grp(gl)}</g>`);
+  return `<g pointer-events="none">${grp(g)}</g>`}
+// vads ar nokarenām starp p0 un p1 (x,y,z), spuldzīte katras nokares apakšā
+function xWire(p0,p1,n,sag=3,seed=0,pal=XC,r=1.6){const[a0,b0]=P(...p0),[a1,b1]=P(...p1),pts=[];let d=`M${a0.toFixed(1)},${b0.toFixed(1)}`;
+  for(let i=0;i<n;i++){const u1=(i+1)/n,um=(i+.5)/n,ex=a0+(a1-a0)*u1,ey=b0+(b1-b0)*u1,mx=a0+(a1-a0)*um,my=b0+(b1-b0)*um;
+    d+=` Q${mx.toFixed(1)},${(my+sag*2).toFixed(1)} ${ex.toFixed(1)},${ey.toFixed(1)}`;pts.push([mx,my+sag+r*.8])}
+  return `<path d="${d}" stroke="#1c2a24" stroke-width=".7" fill="none" pointer-events="none" opacity=".8"/>`+xBulbs(pts,r,seed,pal)}
+// egle ar virteni spirālē, rotaļlietām, zvaigzni un dāvanām (s: mērogs)
+function xTree(x,y,s,o={}){const[bx,by]=P(x,y,0),w=26*s,h=74*s,t0=by-7*s;
+  let r=`<g pointer-events="none"><ellipse cx="${bx}" cy="${by}" rx="${w*1.05}" ry="${w*.38}" fill="rgba(20,30,60,.28)"/><rect x="${bx-3*s}" y="${by-9*s}" width="${6*s}" height="${10*s}" fill="#5b3b25"/>`;
+  if(o.pot)r+=`<path d="M${bx-9*s},${by-8*s} L${bx+9*s},${by-8*s} L${bx+7*s},${by+1*s} L${bx-7*s},${by+1*s}Z" fill="#a2382c"/><rect x="${bx-9.5*s}" y="${by-9.5*s}" width="${19*s}" height="${2.6*s}" fill="#c9a24f"/>`;
+  const tiers=[[1,0,.42],[.8,.27,.4],[.6,.5,.36],[.4,.7,.32]];
+  for(const[k,z,hh]of tiers){const yb=t0-h*z,yt=yb-h*hh*1.25,ww=w*k;
+    r+=`<path d="M${bx-ww},${yb} Q${bx-ww*.5},${yb+3*s} ${bx},${yb+1.5*s} Q${bx+ww*.5},${yb+3*s} ${bx+ww},${yb} L${bx},${yt}Z" fill="#1f5a3c"/><path d="M${bx},${yt} L${bx+ww},${yb} Q${bx+ww*.5},${yb+3*s} ${bx},${yb+1.5*s}Z" fill="#17472f"/>`;
+    if(SNOWY)r+=`<path d="M${bx-ww*.46},${yb-h*hh*.62} L${bx},${yt} L${bx+ww*.46},${yb-h*hh*.62} Q${bx+ww*.2},${yb-h*hh*.5} ${bx},${yb-h*hh*.66} Q${bx-ww*.2},${yb-h*hh*.5} ${bx-ww*.46},${yb-h*hh*.62}Z" fill="#f2f7fc" opacity=".92"/>`}
+  // virtene spirālē: 3 loki no apakšas uz augšu
+  const pts=[],top=t0-h*1.12;let gp="";
+  for(let i=0;i<=34;i++){const u=i/34,yy=t0-4*s-(t0-4*s-top)*u,half=w*(1-u)*.92,ang=u*Math.PI*6.4,xx=bx+Math.cos(ang)*half;
+    gp+=(i?" L":"M")+xx.toFixed(1)+","+(yy+Math.sin(ang)*2.4*s).toFixed(1);if(Math.sin(ang)>-.2&&i%2===0)pts.push([xx,yy+Math.sin(ang)*2.4*s])}
+  r+=`<path d="${gp}" stroke="#d7b45a" stroke-width="${.7*s}" fill="none" opacity=".55"/>`;
+  [[-.5,.18,"#c8102e"],[.45,.22,"#ffd34d"],[-.25,.45,"#5fb8ff"],[.3,.5,"#c8102e"],[0,.32,"#e6e9f2"],[-.12,.7,"#ffd34d"],[.15,.82,"#c8102e"]].forEach(([dx,dz,c])=>{
+    const yy=t0-h*dz,half=w*(1-dz/1.12)*.8;r+=`<circle cx="${(bx+dx*half*2).toFixed(1)}" cy="${yy.toFixed(1)}" r="${2.3*s}" fill="${c}"/><circle cx="${(bx+dx*half*2-.7*s).toFixed(1)}" cy="${(yy-.8*s).toFixed(1)}" r="${.8*s}" fill="#fff" opacity=".6"/>`});
+  r+=`</g>`+xBulbs(pts,1.25*s,o.seed||0);
+  // zvaigzne
+  const sy=top-4*s,st=(R,rr)=>Array.from({length:10},(_,i)=>{const a=-Math.PI/2+i*Math.PI/5,q=i%2?rr:R;return`${(bx+Math.cos(a)*q).toFixed(1)},${(sy+Math.sin(a)*q).toFixed(1)}`}).join(" ");
+  r+=`<polygon points="${st(6.5*s,2.8*s)}" fill="#ffd84a" stroke="#c99a1e" stroke-width=".6" pointer-events="none"/>`;
+  XGLOW.push(`<g pointer-events="none" opacity="${(.35+XNF*.65).toFixed(2)}"><circle cx="${bx}" cy="${sy}" r="${16*s}" fill="url(#starG)"/><polygon points="${st(6.5*s,2.8*s)}" fill="#fff6c8"/></g>`);
+  if(o.gifts){const G=[[-14,"#c8102e","#ffd34d",9,7],[11,"#2f6db5","#fff",8,6],[-3,"#1f8a4c","#ff4d5e",7,9],[20,"#ffd34d","#c8102e",6,5]];
+    r+=G.map(([dx,c,rb,gw,gh])=>{const gx=bx+dx*s*.9,gy=by+2*s;return`<g pointer-events="none"><rect x="${(gx-gw/2*s).toFixed(1)}" y="${(gy-gh*s).toFixed(1)}" width="${(gw*s).toFixed(1)}" height="${(gh*s).toFixed(1)}" rx="${.6*s}" fill="${c}"/><rect x="${(gx-gw/2*s).toFixed(1)}" y="${(gy-gh*s).toFixed(1)}" width="${(gw*s).toFixed(1)}" height="${(1.6*s).toFixed(1)}" fill="${shade(c,.15)}"/><rect x="${(gx-.6*s).toFixed(1)}" y="${(gy-gh*s).toFixed(1)}" width="${(1.2*s).toFixed(1)}" height="${(gh*s).toFixed(1)}" fill="${rb}"/><path d="M${gx},${gy-gh*s} q-3 -3 -4 0 q2 1 4 0 q3 -3 4 0 q-2 1 -4 0" fill="${rb}"/></g>`}).join("")}
+  return r}
+// Salavecis ar briežiem lido pāri debesīm (tikai naktī svētku laikā)
+function xSleigh(vb,t){const du=70,ph=((t/1000)%du).toFixed(1),y0=vb[1]+62,y1=vb[1]+28;
+  const deer=dx=>`<g transform="translate(${dx},0)"><path d="M-9 0 Q-2 -5 7 -2 L10 -7 L12 -6 L10 -1 Q8 2 5 1 L-6 2Z" fill="#6b4a32"/><path d="M-7 1 l-3 6 M-4 1 l-1 7 M4 1 l2 6 M6 1 l4 5" stroke="#4a3222" stroke-width="1.2"><animate attributeName="d" values="M-7 1 l-3 6 M-4 1 l-1 7 M4 1 l2 6 M6 1 l4 5;M-7 1 l1 6 M-4 1 l-4 6 M4 1 l-2 6 M6 1 l1 7;M-7 1 l-3 6 M-4 1 l-1 7 M4 1 l2 6 M6 1 l4 5" dur=".6s" repeatCount="indefinite"/></path><path d="M10 -7 l-2 -5 m1 2 l-3 -1 M12 -6 l2 -5 m-1 2 l3 -1" stroke="#c9a77a" stroke-width=".9" fill="none"/></g>`;
+  return `<g pointer-events="none"><animateTransform attributeName="transform" type="translate" values="${vb[0]-160} ${y0};${vb[0]+vb[2]+160} ${y1};${vb[0]+vb[2]+160} ${y1}" keyTimes="0;.42;1" dur="${du}s" begin="-${ph}s" repeatCount="indefinite"/>
+    <g><animateTransform attributeName="transform" type="translate" values="0 0;0 -5;0 0" dur="2.4s" repeatCount="indefinite"/>
+    <g opacity=".75">${Array.from({length:9},(_,i)=>`<circle cx="${-36-i*9}" cy="${2+Math.sin(i)*2}" r="${1.4-i*.12}" fill="#ffe9a0"><animate attributeName="opacity" values="1;.2;1" dur="${(.7+i*.1).toFixed(1)}s" repeatCount="indefinite"/></circle>`).join("")}</g>
+    <path d="M-12 -2 L30 -4 M-12 -2 L52 -4" stroke="#d8c49a" stroke-width=".6"/>
+    <path d="M-34 -4 Q-34 6 -22 6 L-8 6 Q-4 6 -3 2" stroke="#d8b24a" stroke-width="1.4" fill="none"/>
+    <path d="M-32 -10 L-10 -10 Q-6 -10 -7 -3 L-9 3 L-30 3 Q-34 3 -32 -10Z" fill="#b3202e"/><path d="M-32 -10 L-10 -10" stroke="#ffd34d" stroke-width="1.2"/>
+    <rect x="-30" y="-17" width="8" height="8" rx="1" fill="#2f6db5"/><rect x="-27" y="-17" width="1.5" height="8" fill="#ffd34d"/>
+    <circle cx="-17" cy="-15" r="5" fill="#d42a35"/><circle cx="-15.5" cy="-20" r="3.4" fill="#f1c9a5"/><path d="M-17 -18 q2 4 4 0 q0 3 -2 4 q-2 -1 -2 -4" fill="#fff"/><path d="M-19 -22 Q-15 -27 -11 -23 Q-14 -24 -15 -22Z" fill="#d42a35"/><circle cx="-11" cy="-23" r="1.3" fill="#fff"/>
+    ${deer(18)}${deer(40)}<circle cx="52" cy="-6.4" r="1.6" fill="#ff3030"/></g></g>`}
+// vainags ar sarkanu bantīti uz staba
+function xWreath(a,b,s=1){return `<g pointer-events="none"><circle cx="${a}" cy="${b}" r="${4.6*s}" fill="none" stroke="#1f5a3c" stroke-width="${2.6*s}"/><circle cx="${a}" cy="${b}" r="${4.6*s}" fill="none" stroke="#2e7d4f" stroke-width="${1.2*s}" stroke-dasharray="1.5 1.5"/>${[[-3,-2.5],[3.4,-1.6],[-1,4]].map(([dx,dy])=>`<circle cx="${a+dx*s}" cy="${b+dy*s}" r="${.9*s}" fill="#e0283c"/>`).join("")}<path d="M${a},${b+4*s} l-3 -2.4 l0 4.2z M${a},${b+4*s} l3 -2.4 l0 4.2z" fill="#d42a35"/><path d="M${a},${b+4.4*s} l-1.6 4 M${a},${b+4.4*s} l1.6 4" stroke="#d42a35" stroke-width="1.1"/></g>`}
+// sniega dzirkstis uz zemes
+function xSparkle(pts){return `<g pointer-events="none">${pts.map(([a,b],i)=>`<path class="xsp" style="animation-delay:-${((XT/1000+i*.73)%3.2).toFixed(2)}s" d="M${a},${b-2.6} L${a+.6},${b-.6} L${a+2.6},${b} L${a+.6},${b+.6} L${a},${b+2.6} L${a-.6},${b+.6} L${a-2.6},${b} L${a-.6},${b-.6}Z" fill="#fff"/>`).join("")}</g>`}
 /* padomju laika paneļmāja: logu režģis, balkoni, naktī daļa logu deg */
 function panelBlock(x,y,w,d,h,nf,seed,col="#8e929c"){let s=box(x,y,0,w,d,h,col,{left:shade(col,-.08),right:shade(col,-.28),top:shade(col,-.18)}),k=seed;
   const R=()=>{k=(k*9301+49297)%233280;return k/233280};const fl=Math.floor(h/.78);
   for(let f=0;f<fl;f++){const z=.35+f*.78;
-    for(let xx=x+.3;xx<x+w-.4;xx+=.62){const on=nf>.3&&R()<.42;s+=qY(xx,xx+.32,y+d+.001,z,z+.42,on?(R()<.3?"#ffe2a0":"#ffc96a"):"#4c5564")+qY(xx-.02,xx+.34,y+d+.002,z-.03,z,"#b9bcc4")}
+    for(let xx=x+.3;xx<x+w-.4;xx+=.62){const on=nf>.3&&R()<.42;s+=qY(xx,xx+.32,y+d+.001,z,z+.42,on?(R()<.3?"#ffe2a0":"#ffc96a"):"#4c5564")+qY(xx-.02,xx+.34,y+d+.002,z-.03,z,"#b9bcc4");
+      if(XM&&R()<.3){const k=R();if(k<.5)s+=[0,1,2,3,4].map(j=>{const[a,b]=P(xx+.05+j*.055,y+d+.003,z+.04+(2-Math.abs(2-j))*.06);return`<circle cx="${a.toFixed(1)}" cy="${b.toFixed(1)}" r=".8" fill="#ffd36b"/>`}).join("");
+        else{const[a,b]=P(xx+.16,y+d+.003,z+.25);s+=`<path d="M${a.toFixed(1)},${(b-2.6).toFixed(1)} l.8,1.8 2,.2 -1.5,1.3 .5,2 -1.8,-1.1 -1.8,1.1 .5,-2 -1.5,-1.3 2,-.2z" fill="${k<.75?"#fff1b8":"#ff9ad5"}"/>`}}}
     for(let yy=y+.3;yy<y+d-.4;yy+=.62){const on=nf>.3&&R()<.35;s+=qX(x+w+.001,yy,yy+.32,z,z+.42,on?"#ffcf78":"#3f4756")}
     if(f>0&&f%1===0)s+=qY(x+.2,x+w-.2,y+d+.003,z-.12,z-.08,"rgba(0,0,0,.18)")}
   for(let xx=x+.9;xx<x+w-1;xx+=2.6)s+=box(xx,y+d,.8,.9,.25,.06,"#a8acb4")+box(xx,y+d,1.58,.9,.25,.06,"#a8acb4");
@@ -3240,7 +3433,7 @@ function yardDecor(add,nf,glow){const T=S.tier;if(T>4)return;
     add(23.6,pallet(15.6,7.2,1.1,.9)+pallet(15.6,7.2,1.1,.9,.2)+pallet(15.6,7.2,1.1,.9,.4));
   }}
 function sceneSvg(){
-  const t=now(),nf=nightF(t),h=hourOf(t),SEA=season(),glow=[];SNOWY=!!SEA.snow;
+  const t=now(),nf=nightF(t),h=hourOf(t),SEA=season(),glow=[];SNOWY=!!SEA.snow;XM=SNOWY&&xmasOn()&&!S.noXmas;XNF=nf;XT=t;XGLOW=[];
   const day={t:"#8fd3ff",b:"#fff0d6"},dusk={t:"#4a2f7a",b:"#ff9a62"},night={t:"#0b1030",b:"#2b2352"};
   const sk=nf<.5?{t:mix(day.t,dusk.t,nf*2),b:mix(day.b,dusk.b,nf*2)}:{t:mix(dusk.t,night.t,(nf-.5)*2),b:mix(dusk.b,night.b,(nf-.5)*2)};
   const vb=[-300,-165,720,585];
@@ -3277,7 +3470,7 @@ function sceneSvg(){
     faceText(cx,H-.418,1.16,sub,sf.toFixed(1),"#6b4a10")}})();
   add(H+8.5,SGN.svg);
   // karodziņu virtene: īsa pie izkārtnes vienmēr, gar priekšu un sānu tikai ar būvi „Karodziņu virtene”
-  if(S.tier<9){const BC=["#ff7a45","#ffc83d","#3ddc97","#6fc3ff","#ff5470","#fff"],ph=2.6,sw=S.wx?.cur==="rain"||S.wx?.cur==="snow"?2.2:4.5;
+  if(S.tier<9){const BC=XM?["#c8102e","#1f8a4c","#ffd34d","#fff","#c8102e","#2f6db5"]:["#ff7a45","#ffc83d","#3ddc97","#6fc3ff","#ff5470","#fff"],ph=2.6,sw=S.wx?.cur==="rain"||S.wx?.cur==="snow"?2.2:4.5;
     const fl=S.builds.includes("flags");add(W+H+3.2,flagPole(9.6,H-.45,ph)+bunting([SGN.x1+.1,H-.5,1.95],[9.65,H-.4,ph],7,BC,sw)+(fl?flagPole(W-.5,H-.45,ph)+bunting([9.65,H-.4,ph],[W-.45,H-.4,ph],14,BC,sw+.7):""));
     if(fl)add(W+3.5,flagPole(W-.45,3.4,ph)+bunting([W-.4,3.45,ph],[W-.4,H-.45,ph],13,BC,sw+1.3))}
   // koki
@@ -3303,6 +3496,12 @@ function sceneSvg(){
   add(7.3+Y1+.6,bench(7.3,Y1+.12));add(15.6+Y1+.6,trashBin(15.2,Y1+.15));add(-1.5+Y1+.6,trashBin(-1.8,Y1+.15)+bench(-.9,Y1+.12));
   if(SNOWY){for(const[mx,my,r]of [[5.6,3.9,14],[W-.7,4.1,18],[W-.8,H-.8,16],[.9,H-.7,15],[9.6,H-.7,12]])add(mx+my,snowMound(mx,my,r));for(const[mx,my,r]of [[-1,Y1+.5,12],[8,Y1+.55,16],[18.5,Y1+.5,13],[X1+.5,2,12]])add(mx+my-1,snowMound(mx,my,r))}
   for(const y of [-2,5.5])add(X1+y+3.6,streetLamp(X1+.45,y,nf,glow));
+  if(XM){// pilsētas egle aiz paneļmājām, virtenes starp laternām, dzirkstis sniegā
+    add(-3.4,xTree(-3.2,-1.2,2.1,{seed:2,gifts:true}));
+    const LX=[-3,3.4,11,17.2];for(let i=0;i<LX.length-1;i++)add(LX[i]+Y1+3.7,xWire([LX[i]+.1,Y1+.55,3.05],[LX[i+1]+.1,Y1+.55,3.05],16,5,i*3));
+    add(X1+3.7,xWire([X1+.55,-1.9,3.05],[X1+.55,5.6,3.05],18,5,5));
+    let sd=21;const Rs=()=>{sd=(sd*9301+49297)%233280;return sd/233280};
+    add(-.5,xSparkle(Array.from({length:26},()=>{const[a,b]=P(-6+Rs()*30,-4+Rs()*24,.06);return[+a.toFixed(1),+b.toFixed(1)]})))}
   // būves
   const used={};
   S.builds.forEach(k=>{if(k==="flags"){add(6.4,buildSvg(k,0,0,nf));return}const n=used[k]=(used[k]||0)+1;const sp=(BUILD_POS[k]||[[1,5]])[(n-1)%(BUILD_POS[k]||[1]).length];add(sp[0]+sp[1]+.8,buildSvg(k,sp[0],sp[1],nf))});
@@ -3344,7 +3543,7 @@ function sceneSvg(){
   add(999,pedsSvg(t,Y1));
   {const w=wint(),xy=xmasYear(),xm=xmasOn();
     if(w.snowman>t&&SNOWY){const[a,b]=P(W-1.1,H-.7,0);add(W-1.1+H-.7,`<g transform="translate(${a.toFixed(1)},${b.toFixed(1)})" pointer-events="none"><ellipse cx="0" cy="0" rx="11" ry="4" fill="rgba(0,0,0,.2)"/><circle cy="-9" r="10" fill="#f4f8fc" stroke="#c9d6e4"/><circle cy="-24" r="7.5" fill="#f4f8fc" stroke="#c9d6e4"/><circle cy="-35" r="5.5" fill="#f4f8fc" stroke="#c9d6e4"/><path d="M0 -35 l7 1.5 l-7 1.5z" fill="#ff8a2a"/><circle cx="-2" cy="-37" r=".9" fill="#222"/><circle cx="2" cy="-37" r=".9" fill="#222"/><rect x="-4.5" y="-45" width="9" height="6" fill="#2b2b38"/><rect x="-6.5" y="-40" width="13" height="1.6" fill="#2b2b38"/><path d="M-7 -29 q7 4 14 0" stroke="#c94f4f" stroke-width="2.5" fill="none"/></g>`)}
-    if(xm&&w.tree===xy){const[a,b]=P(W-.8,H-2.4,0);add(W-.8+H-2.4,`<g transform="translate(${a.toFixed(1)},${b.toFixed(1)})" pointer-events="none"><ellipse cx="0" cy="0" rx="14" ry="5" fill="rgba(0,0,0,.25)"/><rect x="-2.5" y="-8" width="5" height="8" fill="#6b4326"/><path d="M-16 -8 L0 -26 L16 -8Z M-13 -20 L0 -38 L13 -20Z M-10 -32 L0 -50 L10 -32Z" fill="#2c6b48"/>${[[-8,-11,"#ff5470"],[7,-12,"#ffc83d"],[-5,-24,"#6fc3ff"],[5,-23,"#ff5470"],[0,-36,"#ffc83d"]].map(([x,y,c])=>`<circle cx="${x}" cy="${y}" r="2" fill="${c}"><animate attributeName="opacity" values="1;.4;1" dur="${1.2+(x&3)*.3}s" repeatCount="indefinite"/></circle>`).join("")}<path d="M0 -55 l1.6 3.4 3.6.4-2.7 2.4.8 3.6-3.3-1.9-3.3 1.9.8-3.6-2.7-2.4 3.6-.4z" fill="#ffd84a"/><rect x="6" y="-5" width="7" height="5" fill="#c94f4f"/><rect x="9" y="-5" width="1.2" height="5" fill="#ffc83d"/></g>`)}
+    if(xm&&w.tree===xy){add(W-.8+H-2.4,xTree(W-.8,H-2.4,.95,{seed:1,gifts:true,pot:true}))}
     if(xm&&w.lights===xy){let s="";const C=["#ff5470","#ffc83d","#5fd3a5","#6fc3ff"];for(let x=5.4,i=0;x<W-.3;x+=.45,i++){const[a,b]=P(x,H-.05,.95+(i%2?-.05:0));s+=`<circle cx="${a.toFixed(1)}" cy="${b.toFixed(1)}" r="${(1.6+nf*1.2).toFixed(1)}" fill="${C[i%4]}"><animate attributeName="opacity" values="1;.35;1" dur="1.6s" begin="${(i%4)*.4}s" repeatCount="indefinite"/></circle>`}
       add(5+H+W,`<g pointer-events="none">${s}</g>`);if(nf>.35)glow.push(`<g opacity="${(nf*.5).toFixed(2)}">${s}</g>`)}}
   items.sort((a,b)=>a.k-b.k);
@@ -3374,7 +3573,11 @@ function sceneSvg(){
     glow.push(`<ellipse cx="${ga}" cy="${gb}" rx="70" ry="30" fill="#2f6bff" opacity=".0"><animate attributeName="fill" values="#2f6bff;#ff3048;#2f6bff" dur=".7s" repeatCount="indefinite"/><animate attributeName="opacity" values=".35;.15;.35" dur=".35s" repeatCount="indefinite"/></ellipse>`)}
   let wx="";
   const WXC=S.wx?.cur;if(WXC==="rain"){let sd=7;const Rr=()=>{sd=(sd*9301+49297)%233280;return sd/233280};for(let i=0;i<70;i++){const x0=vb[0]+Rr()*vb[2],d=.6+Rr()*.5,ph=((t/1000)%d).toFixed(2);wx+=`<line x1="${x0.toFixed(0)}" y1="0" x2="${(x0-4).toFixed(0)}" y2="14" stroke="#cfe3ff" stroke-width="1.2" opacity=".55"><animateTransform attributeName="transform" type="translate" from="0 ${vb[1]-20}" to="-30 ${vb[1]+vb[3]}" dur="${d.toFixed(2)}s" begin="-${ph}s" repeatCount="indefinite"/></line>`}}
-  if((SEA.k==="winter"&&WXC!=="sun")||SEA.k==="autumn"){const win=SEA.k==="winter",nn=win?(WXC==="snow"?60:14):12;let sd=11;const Rr=()=>{sd=(sd*9301+49297)%233280;return sd/233280};
+  if(SEA.k==="winter"&&(WXC!=="sun"||XM)){// trīs sniega slāņi: tālais sīks un lēns, tuvais liels un ātrs
+    const heavy=WXC==="snow",L=[[heavy?70:18,.5,1,16,.55],[heavy?45:12,1.1,1.8,11,.8],[heavy?18:5,2.2,3.2,7,.95]];let sd=11;const Rr=()=>{sd=(sd*9301+49297)%233280;return sd/233280};
+    for(const[nn,r0,r1,dd,op]of L)for(let i=0;i<nn;i++){const x0=vb[0]+Rr()*vb[2],d=dd+Rr()*dd*.6,r=r0+Rr()*(r1-r0),ph=((t/1000+Rr()*d)%d).toFixed(1),sw=(6+Rr()*14).toFixed(0);
+      wx+=`<circle cx="${x0.toFixed(0)}" cy="${vb[1]-10}" r="${r.toFixed(1)}" fill="#fff" opacity="${op}"><animateTransform attributeName="transform" type="translate" values="0 0;${sw} ${(vb[3]/2+10).toFixed(0)};0 ${vb[3]+20}" dur="${d.toFixed(1)}s" begin="-${ph}s" repeatCount="indefinite"/></circle>`}}
+  else if(SEA.k==="autumn"){const win=false,nn=12;let sd=11;const Rr=()=>{sd=(sd*9301+49297)%233280;return sd/233280};
     for(let i=0;i<nn;i++){const x0=vb[0]+Rr()*vb[2],d=(win?7:10)+Rr()*6,r=1+Rr()*1.8,ph=((t/1000)%d).toFixed(1);
       wx+=win?`<circle cx="${x0.toFixed(0)}" cy="${vb[1]}" r="${r.toFixed(1)}" fill="#fff" opacity=".85"><animate attributeName="cy" from="${vb[1]-10}" to="${vb[1]+vb[3]+10}" dur="${d.toFixed(1)}s" begin="-${ph}s" repeatCount="indefinite"/><animate attributeName="cx" values="${x0.toFixed(0)};${(x0+14).toFixed(0)};${x0.toFixed(0)}" dur="${(d/2).toFixed(1)}s" repeatCount="indefinite"/></circle>`
         :`<text x="${x0.toFixed(0)}" y="0" font-size="10">🍂<animate attributeName="y" from="${vb[1]-10}" to="${vb[1]+vb[3]+10}" dur="${d.toFixed(1)}s" begin="-${ph}s" repeatCount="indefinite"/></text>`}}
@@ -3382,12 +3585,15 @@ function sceneSvg(){
   const lights=nf>.35?`<g opacity="${nf}">${S.tier===0?(()=>{const[a,b]=P(2.6,3.9,1.3);return`<ellipse cx="${a}" cy="${b+30}" rx="60" ry="22" fill="#ffd36b" opacity=".12"/>`})():""}</g>`:"";
   let birds="";if(nf<.4&&WXC!=="rain"&&WXC!=="snow"){for(let k=0;k<2;k++){const du=38+k*14,ph=((t/1000+k*17)%du).toFixed(1),y0=vb[1]+40+k*38;
     birds+=`<g pointer-events="none" opacity=".75"><animateTransform attributeName="transform" type="translate" from="${vb[0]-60} ${y0}" to="${vb[0]+vb[2]+60} ${y0-30}" dur="${du}s" begin="-${ph}s" repeatCount="indefinite"/>${[[0,0],[-14,6],[-12,-7],[-26,10]].slice(0,3+k).map(([bx,by],i)=>`<path d="M${bx-5},${by} Q${bx-2.5},${by-4} ${bx},${by} Q${bx+2.5},${by-4} ${bx+5},${by}" stroke="#2b2150" stroke-width="1.4" fill="none"><animate attributeName="d" values="M${bx-5},${by} Q${bx-2.5},${by-4} ${bx},${by} Q${bx+2.5},${by-4} ${bx+5},${by};M${bx-5},${by-1} Q${bx-2.5},${by+2} ${bx},${by} Q${bx+2.5},${by+2} ${bx+5},${by-1};M${bx-5},${by} Q${bx-2.5},${by-4} ${bx},${by} Q${bx+2.5},${by-4} ${bx+5},${by}" dur="${(.5+i*.07).toFixed(2)}s" repeatCount="indefinite"/></path>`).join("")}</g>`}}
+  if(XM&&nf>.55)birds+=xSleigh(vb,t);
+  glow.push(...XGLOW);
   const zz=S.zoom||1,fx=60,fy=178,zvb=zz<=1?vb:[clamp(fx-vb[2]/zz/2,vb[0],vb[0]+vb[2]-vb[2]/zz),clamp(fy-vb[3]/zz*.5,vb[1],vb[1]+vb[3]-vb[3]/zz),vb[2]/zz,vb[3]/zz];
   return `<svg viewBox="${zvb.map(v=>v.toFixed(1)).join(" ")}" role="img" aria-label="Tavs placis">
     <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${sk.t}"/><stop offset="1" stop-color="${sk.b}"/></linearGradient>
       <linearGradient id="beamG" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff3c0" stop-opacity=".85"/><stop offset="1" stop-color="#fff3c0" stop-opacity="0"/></linearGradient>
       <radialGradient id="lampG"><stop offset="0" stop-color="#ffe7a0" stop-opacity=".6"/><stop offset="1" stop-color="#ffe7a0" stop-opacity="0"/></radialGradient>
       <radialGradient id="hlG"><stop offset="0" stop-color="#fffbe6" stop-opacity="1"/><stop offset=".35" stop-color="#ffe9a8" stop-opacity=".55"/><stop offset="1" stop-color="#ffe9a8" stop-opacity="0"/></radialGradient>
+      <radialGradient id="starG"><stop offset="0" stop-color="#fff6c8" stop-opacity=".95"/><stop offset=".3" stop-color="#ffd84a" stop-opacity=".45"/><stop offset="1" stop-color="#ffd84a" stop-opacity="0"/></radialGradient>
       <radialGradient id="tlG"><stop offset="0" stop-color="#ff6060" stop-opacity="1"/><stop offset="1" stop-color="#ff2020" stop-opacity="0"/></radialGradient>
       <linearGradient id="coneG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffefb8" stop-opacity=".45"/><stop offset="1" stop-color="#ffefb8" stop-opacity="0"/></linearGradient>
       <linearGradient id="glassG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${nf>.5?"#2a3850":"#a8cdee"}"/><stop offset=".45" stop-color="${nf>.5?"#16202f":"#3d5c80"}"/><stop offset="1" stop-color="#121a26"/></linearGradient>
@@ -3571,7 +3777,7 @@ function renderHud(){{const ob=document.getElementById("outBtn");if(ob)ob.style.
   const hb=document.getElementById("hBars");if(hb){const t=now();
     const urg=S.offers.filter(o=>o.amount>0&&find(o.cid)).sort((a,b)=>(a.st==="deal"?-1:0)-(b.st==="deal"?-1:0)||a.until-b.until)[0];
     let h="";if(urg){const c=find(urg.cid),st=urg.inv||urg.until-300000;h+=`<button class="ubar" onclick="S.phTab='buy';setTab('phone')"><span>💬 ${esc(urg.name)}: ${eur(urg.st==="deal"?dealPrice(urg):urg.amount)} · ${c.make} ${c.model}</span><b data-t="${urg.until}">${fmt(urg.until-t)}</b><i data-s="${urg.until}" data-e="${st}"></i></button>`}
-    h+=evBar(t);h+=buffs().map(([l,u,k])=>`<span class="bchip ${k}">${l} · <b data-t="${u}">${fmt(u-t)}</b></span>`).join("");
+    h+=advBar()+evBar(t);h+=buffs().map(([l,u,k])=>`<span class="bchip ${k}">${l} · <b data-t="${u}">${fmt(u-t)}</b></span>`).join("");
     hb.innerHTML=h;hb.style.display=h?"":"none"}
   const c=S.owned.find(c=>!c.arrive&&!c.job&&nextStep(c)[0]!=="⏳");
   const dl=S.offers.find(o=>o.st==="deal"&&find(o.cid));
@@ -3589,6 +3795,7 @@ function render(){
   const offers=S.offers.length;
   const navs=[["home","🏠","Placis"],["market","🏷️","Tirgus",pmPending()?"💬"+pmPending():S.market.filter(c=>c.hot).length?"🔥":0],["shed","🏚️","Šķūnis",(S.shed||[]).filter(b=>!b.open&&now()>=b.end).length,"desk"],["phone","📱","Telefons",offers+S.claims.length+S.inbox.length],["map","🗺️","Karte",S.owned.filter(c=>c.arrive>now()).length],["goals","🏁","Mērķi",S.daily.tasks.filter(t=>t.done).length+"/3"],["top","🏆","Tops"],["biz","🧰","Bizness"],["shop","🛒","Veikals",0,"desk"]];
   document.getElementById("nav").innerHTML=navs.map(([k,ic,l,b,cl])=>`<button class="${S.tab===k?"on":""} ${cl||""}" onclick="setTab('${k}')"><span class="ic">${ic}</span>${l}${b&&b!=="0/3"?`<span class="dot">${b}</span>`:""}</button>`).join("");
+  document.body.classList.toggle("xmas",xmasOn()&&!S.noXmas);
   document.body.classList.toggle("sidehide",!!S.sideHide);const wide=isWide()&&!S.sideHide,sd=document.getElementById("side");if(wide&&S.tab==="phone")S.tab="home";
   if(sd)sd.innerHTML=wide?vPhone():"";const sl=document.getElementById("sideLot");if(sl)sl.textContent=lotName();
   const ms0=document.querySelector(".mapscroll"),msk=ms0?[ms0.scrollLeft,ms0.scrollTop,ms0.querySelector("svg")?.clientWidth,S.tab+S.mapV]:null;
@@ -3611,7 +3818,7 @@ function vHome(){
     <div style="flex:1"><div style="font-weight:800;font-size:13.5px">${X.name}</div><div class="pb"><i style="width:${Math.min(100,dt.have/X.need*100)}%"></i></div></div>
     <div class="sub2" style="font-weight:800">+${eur(Math.round(X.reward*(1+.25*(S.level-1))))}</div></div>`}).join("");
   const cars=S.owned.map(c=>carCard(c,true)).join("");
-  return `<div class="scene"><div id="scene">${sceneSvg()}</div>
+  return `${xmasCard()}<div class="scene"><div id="scene">${sceneSvg()}</div>
     <div class="scene-cap"><span>${T.name} · 🚗 ${S.owned.length}/${T.slots} · 🔧 ${busy()}/${stations()}</span>${S.my?`<button onclick="openMy()">🚗 Mans auto</button>`:""}
       <span title="Laikapstākļi">${WX[S.wx?.cur]?.ic||"☁️"} ${WX[S.wx?.cur]?.n||""} → ${WX[S.wx?.next]?.ic||""} <b data-t="${S.wx?.at||0}">${fmt((S.wx?.at||0)-now())}</b></span>
       <button onclick="openFoot()" title="Garāmgājēji: laikapstākļi un diennakts">🚶 ${Math.round(footF()*100)}%${S.wx?.rb>now()&&S.wx?.cur==="sun"?" 🌈":""}</button>
@@ -4483,6 +4690,7 @@ window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();INST.ev=e;i
 window.addEventListener("appinstalled",()=>{instHide(365);toast("📲 A-PLACIS uzlikts uz ekrāna!")});
 setTimeout(instBar,1500);
 (function start(){
+  try{document.body.classList.toggle("xmas",xmasOn())}catch(e){}
   const unlockA=()=>{try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();if(actx.state!=="running")actx.resume();const b=actx.createBuffer(1,1,22050),s=actx.createBufferSource();s.buffer=b;s.connect(actx.destination);s.start(0)}catch(e){}};
   ["touchend","pointerdown","click"].forEach(ev=>document.addEventListener(ev,unlockA,{once:true,passive:true}));
   if(FB_CONFIG)onlineBoot();else offlineBoot();
