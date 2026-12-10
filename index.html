@@ -913,6 +913,19 @@ body.xmas:before{content:"";position:fixed;inset:-300px 0 0 0;pointer-events:non
 .xmas .toast.good{border-color:#4ee08f}
 .xmas .btn.pri{background:linear-gradient(180deg,#ff6b6b,#d42a35);color:#fff;box-shadow:0 4px 0 #8e1424,0 8px 20px -6px rgba(212,42,53,.6)}
 @media(max-width:560px){.xc-s{display:none}.xc-m b{font-size:14px;white-space:nowrap}.xc-m .sub2{font-size:12px}}
+/* Retumi un tūnings */
+.tag.rarb.r1{background:rgba(111,195,255,.18);color:#a9dcff}
+.tag.rarb.r2{background:rgba(192,139,255,.2);color:#dcc2ff}
+.tag.rarb.r3{background:rgba(255,211,77,.2);color:#ffe08a}
+.tag.tun{background:rgba(255,61,240,.14);color:#ffa8f5}
+.car.rar.r1{border-color:rgba(111,195,255,.55);box-shadow:0 0 0 1px rgba(111,195,255,.25),0 0 18px rgba(111,195,255,.18)}
+.car.rar.r2{border-color:rgba(192,139,255,.7);box-shadow:0 0 0 1px rgba(192,139,255,.35),0 0 22px rgba(192,139,255,.28)}
+.car.rar.r3{border-color:rgba(255,211,77,.8);box-shadow:0 0 0 1px rgba(255,211,77,.4),0 0 26px rgba(255,211,77,.35);animation:legGlow 2.4s ease-in-out infinite}
+@keyframes legGlow{50%{box-shadow:0 0 0 1px rgba(255,211,77,.6),0 0 34px rgba(255,211,77,.55)}}
+.ribbon.rar.r1{background:#6fc3ff;color:#08263f}
+.ribbon.rar.r2{background:#c08bff;color:#250a45}
+.ribbon.rar.r3{background:#ffd34d;color:#3a2800}
+.tunebox{margin-top:8px;padding:8px 10px;border-radius:12px;background:rgba(255,61,240,.07);border:1px solid rgba(255,61,240,.22)}
 
 </style>
 </head>
@@ -945,32 +958,303 @@ body.xmas:before{content:"";position:fixed;inset:-300px 0 0 0;pointer-events:non
 <div id="sheetRoot"></div>
 
 <script>
+/* ---------------- AUTO KATALOGS ----------------
+   Paaudzes kā Latvijas sludinājumos: marka, modelis ar paaudzi, virsbūve, siluets, cena [jaunākais..vecākais gads ar labu stāvokli],
+   ražošanas gadi, līmenis, dzinēji ("nosaukums|cenas reizinātājs"), papildus: g restes stils, o silueta labojumi,
+   r retums (1 rets, 2 episks, 3 leģendārs). */
+const CAR_ROWS=[
+// ===== 1. līmenis: lēti, veci, visur =====
+["Lada","2107","sedan","sedanS",600,1100,1995,2008,1,"1.5,1.6",{g:"lada",o:{x1:20,x2:222,roof:27,belt:52,rw:66,dk:52,rx1:84,rx2:146,ws:162,hood:52,wr:13,wb:[60,180],chrome:1,boxy:1,grille:1}}],
+["Lada","Niva 4x4","suv","suvS",900,3500,1995,2016,1,"1.7",{g:"niva",o:{x1:44,x2:212,roof:18,belt:46,rw:45,dk:24,rx1:48,rx2:146,ws:166,hood:48,wr:15,wb:[78,176],boxy:1,spare:0}}],
+["VW","Golf III","hatch","hatchM",500,1500,1992,1998,1,"1.4,1.6,1.8,1.9 TDI|1.1,1.9 D|.9",{o:{boxy:1,roof:26,ws:164,hood:53}}],
+["VW","Golf IV","hatch","hatchM",700,2200,1998,2004,1,"1.4 16v,1.6,1.9 SDI|.95,1.9 TDI|1.12",{o:{cpil:13}}],
+["VW","Polo 6N","hatch","hatchS",450,1300,1995,2001,1,"1.0,1.4 16v,1.6,1.9 SDI",{}],
+["VW","Passat B5","wagon","wagonL",700,2400,1997,2005,1,"1.6,1.8T|1.05,1.9 TDI|1.12,2.5 TDI|1.08",{}],
+["Opel","Astra G","hatch","hatchM",500,1700,1998,2004,1,"1.4,1.6,1.8,1.7 DTI,2.0 DTI",{o:{round:1}}],
+["Opel","Vectra B","sedan","sedanS",450,1500,1996,2002,1,"1.6,1.8,2.0 DTI",{}],
+["Opel","Corsa C","hatch","hatchS",500,1600,2000,2006,1,"1.0,1.2,1.7 DI",{o:{round:1}}],
+["Opel","Zafira A","van","mpv",600,1900,1999,2005,1,"1.6,1.8,2.0 DTI,2.2 DTI",{}],
+["Renault","Clio II","hatch","hatchS",500,1600,1998,2005,1,"1.2,1.4,1.5 dCi",{o:{round:1}}],
+["Renault","Kangoo I","van","van",600,2200,1998,2008,1,"1.2,1.5 dCi,1.9 D",{}],
+["Peugeot","206","hatch","hatchS",400,1700,1998,2009,1,"1.1,1.4,1.4 HDi,1.6",{o:{round:1}}],
+["Peugeot","307","hatch","hatchM",700,2100,2001,2008,1,"1.6,1.6 HDi,2.0 HDi",{o:{roof:22,rx2:118,ws:172,hood:55}}],
+["Ford","Focus I","wagon","wagonM",500,1800,1998,2004,1,"1.4,1.6,1.8 TDDi,1.8 TDCi",{}],
+["Škoda","Fabia I","hatch","hatchS",500,1700,2000,2007,1,"1.2,1.4,1.9 SDI,1.9 TDI",{}],
+["Škoda","Octavia I","wagon","wagonM",700,2600,1997,2010,1,"1.6,1.8T,1.9 SDI,1.9 TDI|1.1",{}],
+["Audi","80 B4","sedan","sedanS",700,1800,1991,1995,1,"2.0,2.6,1.9 TDI",{o:{boxy:1,chrome:1}}],
+["Audi","100 C4","wagon","wagonL",700,2000,1991,1994,1,"2.0,2.3,2.5 TDI|1.1,2.8",{o:{boxy:1}}],
+["Nissan","Almera N16","sedan","sedanS",500,1500,2000,2006,1,"1.5,1.8,2.2 dCi",{}],
+["Citroën","Berlingo I","van","van",500,1900,1996,2008,1,"1.4,1.6 HDi,1.9 D,2.0 HDi",{}],
+["Fiat","Punto II","hatch","hatchS",350,1200,1999,2005,1,"1.2,1.2 16v,1.9 JTD",{o:{round:1}}],
+// ===== 2. līmenis =====
+["BMW","3. sērija E36","sedan","sedanS",800,2500,1991,1998,2,"316i,318i,320i|1.08,318tds,325tds|1.05",{o:{kink:1,boxy:1}}],
+["Mercedes","C klase W202","sedan","sedanS",700,2000,1994,2000,2,"C180,C200,C220 D,C250 TD|1.05",{o:{chrome:1}}],
+["Mercedes","E klase W210","sedan","sedanL",900,2800,1996,2002,2,"E200,E220 CDI|1.08,E290 TD,E320|1.1",{o:{round:1}}],
+["Volvo","940","wagon","wagonL",700,2000,1991,1998,2,"2.3,2.3 Turbo|1.08,2.4 TD",{o:{boxy:1,tall:1,rw:10,dk:26,rx1:12,ws:174,hood:50}}],
+["Volvo","S60 I","sedan","sedanM",900,3000,2001,2009,2,"2.4,2.4T,D5|1.12,2.4D",{o:{round:1}}],
+["Toyota","Corolla E12","sedan","sedanS",1100,3200,2002,2007,2,"1.4,1.6 VVT-i,2.0 D-4D",{}],
+["Toyota","Avensis T25","wagon","wagonM",1200,3800,2003,2009,2,"1.8,2.0,2.0 D-4D|1.08,2.2 D-4D",{}],
+["Mazda","6 GG","sedan","sedanM",1000,3200,2002,2007,2,"1.8,2.0,2.0 CiTD,2.3",{}],
+["Mazda","3 BK","hatch","hatchM",1100,3500,2003,2009,2,"1.6,1.6 CiTD,2.0",{}],
+["Ford","Mondeo Mk3","wagon","wagonL",800,2600,2001,2007,2,"1.8,2.0,2.0 TDCi,2.2 TDCi",{}],
+["Opel","Vectra C","wagon","wagonL",1000,3200,2002,2008,2,"1.8,2.2,1.9 CDTI|1.1,3.0 V6 CDTI",{}],
+["Renault","Laguna II","wagon","wagonM",700,2400,2001,2007,2,"1.8,2.0,1.9 dCi,2.2 dCi",{}],
+["Renault","Mégane II","hatch","hatchM",900,2800,2002,2008,2,"1.4,1.6,1.5 dCi,1.9 dCi",{o:{rw:30,dk:40,rx1:60}}],
+["Citroën","C5 I","wagon","wagonM",700,2200,2001,2007,2,"1.8,2.0,2.0 HDi,2.2 HDi",{o:{round:1}}],
+["Mitsubishi","Lancer IX","sedan","sedanS",1000,3000,2003,2007,2,"1.3,1.6,2.0",{}],
+["VW","Golf V","hatch","hatchM",1500,4200,2003,2009,2,"1.4,1.6 FSI,1.9 TDI|1.1,2.0 TDI|1.15",{o:{cpil:13}}],
+["VW","Bora","sedan","sedanS",800,2400,1999,2005,2,"1.6,1.9 TDI|1.1,2.0",{}],
+["Seat","Leon I","hatch","hatchM",800,2400,1999,2005,2,"1.6,1.8T|1.1,1.9 TDI|1.1",{}],
+["Hyundai","Getz","hatch","hatchS",800,2400,2002,2011,2,"1.1,1.3,1.5 CRDi",{o:{round:1}}],
+// ===== 3. līmenis =====
+["Audi","A4 B6","sedan","sedanM",1500,4000,2001,2005,3,"1.8T|1.05,1.9 TDI|1.1,2.5 TDI|1.1,3.0|1.08",{}],
+["Audi","A6 C5","wagon","wagonL",1300,3800,1998,2004,3,"1.9 TDI,2.5 TDI|1.1,2.4,2.7T|1.1",{}],
+["BMW","3. sērija E46","sedan","sedanM",1500,4500,1998,2005,3,"316i,318i,320d|1.1,330i|1.2,330d|1.22",{o:{kink:1,wb:[56,190]}}],
+["Mercedes","C klase W203","sedan","sedanM",1300,4000,2000,2007,3,"C180,C200 CDI,C220 CDI|1.08,C270 CDI|1.1",{o:{round:1}}],
+["Volvo","V70 II","wagon","wagonL",1300,4200,2000,2007,3,"2.4,2.4T,D5|1.12,2.5T",{o:{tall:1}}],
+["Škoda","Octavia II","wagon","wagonM",1600,5200,2004,2013,3,"1.6,1.4 TSI,1.9 TDI|1.08,2.0 TDI|1.15,1.8 TSI|1.1",{}],
+["Honda","Civic VIII","hatch","hatchM",1800,4800,2006,2011,3,"1.4,1.8 i-VTEC,2.2 i-CTDi|1.08",{o:{x1:36,rw:37,dk:46,rx1:82,rx2:130,ws:168,hood:54,spoiler:1}}],
+["Honda","Accord VII","sedan","sedanM",1500,4200,2003,2008,3,"2.0,2.4|1.08,2.2 i-CTDi",{}],
+["Honda","CR-V II","suv","suvS",1800,4500,2002,2006,3,"2.0,2.2 i-CTDi",{o:{spare:1}}],
+["Toyota","RAV4 II","suv","suvS",1800,4200,2000,2005,3,"2.0,2.0 D-4D",{o:{spare:1}}],
+["Ford","Focus II","wagon","wagonM",1400,4200,2005,2011,3,"1.6,1.6 TDCi,1.8 TDCi,2.0",{}],
+["Ford","Transit Mk6","van","vanL",1200,3500,2000,2006,3,"2.0 TDCi,2.4 TDCi",{}],
+["Opel","Astra H","wagon","wagonM",1200,3800,2004,2010,3,"1.4,1.6,1.7 CDTI,1.9 CDTI|1.08",{}],
+["Peugeot","407","sedan","sedanM",1200,3800,2004,2010,3,"1.8,2.0,1.6 HDi,2.0 HDi|1.08",{o:{hood:53}}],
+["VW","Passat B6","wagon","wagonL",1800,5000,2005,2010,3,"1.9 TDI,2.0 TDI|1.1,1.8 TSI|1.05,2.0 FSI",{}],
+["VW","Touran I","van","mpv",1500,4500,2003,2010,3,"1.6,1.9 TDI|1.08,2.0 TDI|1.12",{}],
+// ===== 4.–5. līmenis =====
+["Audi","A4 B7","sedan","sedanM",2400,5800,2005,2008,4,"1.8T,2.0 TDI|1.08,2.7 TDI|1.1,3.0 TDI quattro|1.2",{}],
+["BMW","5. sērija E39","sedan","sedanL",1500,4500,1996,2003,4,"520i,523i,525d|1.08,530d|1.15,540i|1.25",{o:{kink:1}}],
+["VW","Caddy III","van","van",1800,6500,2004,2015,4,"1.6 TDI,1.9 TDI,2.0 TDI|1.08",{}],
+["Nissan","X-Trail T30","suv","suvM",1800,4800,2001,2007,4,"2.0,2.2 dCi,2.5",{o:{boxy:1}}],
+["Mitsubishi","Outlander I","suv","suvS",2000,4800,2003,2006,4,"2.0,2.4",{}],
+["Subaru","Legacy IV","wagon","wagonM",1800,5000,2003,2009,4,"2.0,2.5|1.05,3.0 R|1.15,2.0D",{}],
+["Subaru","Forester SG","suv","suvS",2000,5500,2002,2008,4,"2.0,2.5 XT|1.15",{o:{x1:30,rw:31,rx1:34,roof:20,belt:46}}],
+["Hyundai","i30 FD","hatch","hatchM",2200,5500,2007,2012,4,"1.4,1.6,1.6 CRDi",{}],
+["Kia","Ceed I","hatch","hatchM",2000,5200,2006,2012,4,"1.4,1.6,1.6 CRDi|1.05",{}],
+["Kia","Sportage II","suv","suvS",2500,6000,2004,2010,4,"2.0,2.0 CRDi",{o:{boxy:1}}],
+["Toyota","Corolla E15","sedan","sedanS",2500,5800,2007,2013,4,"1.33,1.6,1.4 D-4D",{}],
+["Škoda","Fabia II","hatch","hatchS",1800,4800,2007,2014,4,"1.2,1.4,1.6 TDI",{}],
+["Renault","Laguna III","wagon","wagonM",1800,5000,2008,2015,4,"2.0,1.5 dCi,2.0 dCi|1.08",{}],
+["Volvo","V50","wagon","wagonM",1700,4800,2004,2012,4,"1.6D,2.0D|1.08,2.4",{}],
+["Toyota","RAV4 III","suv","suvS",4000,9500,2006,2012,5,"2.0,2.2 D-4D|1.08",{o:{spare:1}}],
+["Nissan","Qashqai J10","suv","suvS",3500,8000,2007,2013,5,"1.6,2.0,1.5 dCi,2.0 dCi|1.08",{o:{x1:30,rw:31,rx1:36,roof:20,belt:46}}],
+["Škoda","Superb II","sedan","sedanL",3000,8500,2008,2015,5,"1.8 TSI,1.9 TDI,2.0 TDI|1.1,3.6 V6 4x4|1.15",{}],
+["VW","Golf VI","hatch","hatchM",3500,8000,2009,2013,5,"1.2 TSI,1.4 TSI,1.6 TDI,2.0 TDI|1.1",{o:{cpil:13}}],
+["Ford","Mondeo Mk4","wagon","wagonL",2800,7000,2007,2014,5,"1.8 TDCi,2.0,2.0 TDCi|1.08,2.2 TDCi",{}],
+["Ford","Galaxy II","van","mpv",2500,6500,2006,2015,5,"2.0 TDCi,2.2 TDCi",{o:{x1:16,x2:226,rw:17,rx1:22,wb:[62,186]}}],
+["Mercedes","Vito W639","van","vanL",3000,9000,2003,2014,5,"109 CDI,111 CDI,115 CDI|1.05",{o:{x1:16,x2:226,rx2:178,ws:206,wb:[58,188]}}],
+// ===== 6.–9. līmenis =====
+["Audi","A6 C6","sedan","sedanL",3500,9000,2005,2011,6,"2.0 TDI,2.7 TDI|1.08,3.0 TDI quattro|1.18,3.2 FSI",{}],
+["BMW","3. sērija E90","sedan","sedanM",3500,9000,2005,2011,6,"318i,320i,318d,320d|1.1,330d|1.2",{o:{kink:1}}],
+["Mercedes","E klase W211","sedan","sedanL",3000,9000,2002,2009,6,"E200 CDI,E220 CDI|1.05,E280 CDI|1.1,E320 CDI|1.12,E500|1.15",{o:{round:1}}],
+["VW","Passat B7","wagon","wagonL",4000,9500,2011,2014,6,"1.4 TSI,1.6 TDI,2.0 TDI|1.12,2.0 TDI 4Motion|1.2",{}],
+["Opel","Insignia A","sedan","sedanL",3500,9500,2008,2016,6,"1.6,1.8,2.0 CDTI|1.1,2.0 Turbo",{}],
+["Mitsubishi","Pajero III","suv","suvM",3000,7000,2000,2006,6,"3.2 DI-D|1.1,3.5 V6",{o:{boxy:1,tall:1,spare:1}}],
+["Audi","TT 8N","coupe","coupe",2500,6500,1999,2006,6,"1.8T,1.8T quattro|1.12,3.2 V6|1.2",{o:{round:1,roof:30,rx1:92,rx2:136}}],
+["BMW","5. sērija E60","sedan","sedanL",3500,9000,2003,2010,7,"520d,525d|1.05,530d|1.15,535d|1.2,545i",{o:{kink:1}}],
+["BMW","X5 E53","suv","suvL",3500,8500,2000,2006,7,"3.0d|1.1,3.0i,4.4i|1.05",{}],
+["VW","Touareg I","suv","suvL",4000,10000,2003,2010,7,"2.5 TDI,3.0 TDI|1.12,3.2 V6,V10 TDI|1.2",{}],
+["VW","Transporter T5","van","vanL",4000,13000,2003,2015,7,"1.9 TDI,2.0 TDI,2.5 TDI|1.1",{}],
+["Volvo","XC90 I","suv","suvL",4000,12000,2003,2014,7,"2.5T,D5|1.12,3.2,4.4 V8|1.05",{o:{tall:1,boxy:1}}],
+["Toyota","Avensis T27","wagon","wagonL",5000,12000,2009,2017,7,"1.8,2.0 D-4D,2.2 D-4D|1.08",{}],
+["Audi","A4 B8","wagon","wagonL",5000,13000,2008,2015,8,"1.8 TFSI,2.0 TDI|1.1,2.0 TFSI quattro|1.12,3.0 TDI quattro|1.2",{}],
+["Mercedes","C klase W204","sedan","sedanM",5000,13000,2007,2014,8,"C180,C200 CDI,C220 CDI|1.08,C250 CDI|1.12",{}],
+["Volvo","V70 III","wagon","wagonL",5000,14000,2007,2016,8,"2.0D,D3,D5|1.12,T6|1.15",{o:{tall:1}}],
+["VW","Tiguan I","suv","suvS",5000,12000,2008,2016,8,"1.4 TSI,2.0 TDI|1.1,2.0 TSI",{}],
+["Toyota","Prius III","hatch","hatchM",5500,11000,2010,2015,8,"1.8 Hybrid",{o:{x1:20,x2:224,roof:24,rw:24,dk:36,rx1:70,rx2:130,ws:176}}],
+["Volvo","XC70 II","wagon","wagonL",6000,15000,2007,2016,9,"D4,D5|1.1,3.2 AWD",{o:{tall:1,wr:17}}],
+["Mercedes","ML W164","suv","suvL",5000,13000,2005,2011,9,"ML280 CDI,ML320 CDI|1.1,ML350|1.05",{}],
+["Audi","Q7 4L","suv","suvL",7000,18000,2006,2015,9,"3.0 TDI|1.1,4.2 TDI|1.18,3.6 FSI",{o:{x1:8,x2:232,roof:18,dk:28,rx1:32}}],
+["Mercedes","Sprinter W906","van","vanL",5000,16000,2006,2018,9,"313 CDI,316 CDI|1.08,319 CDI|1.12",{o:{roof:4,tall:1}}],
+["Lexus","IS II","sedan","sedanM",5000,11000,2006,2012,9,"IS 220d,IS 250|1.08",{}],
+// ===== 10.–15. līmenis =====
+["Audi","Q5 8R","suv","suvS",8000,18000,2009,2016,10,"2.0 TDI|1.05,2.0 TFSI,3.0 TDI|1.15",{}],
+["Toyota","Land Cruiser 120","suv","suvM",8000,16000,2003,2009,10,"3.0 D-4D|1.1,4.0 V6",{o:{boxy:1,tall:1,spare:1}}],
+["Land Rover","Discovery 3","suv","suvL",5000,12000,2004,2009,10,"2.7 TDV6,4.4 V8",{o:{boxy:1,tall:1,roof:12}}],
+["VW","Golf VII","hatch","hatchM",8000,16000,2013,2019,10,"1.0 TSI,1.4 TSI,1.6 TDI,2.0 TDI|1.1",{o:{cpil:13}}],
+["Volvo","XC60 I","suv","suvS",8000,19000,2008,2017,11,"D4,D5|1.12,T5,T6|1.1",{}],
+["Toyota","Camry XV50","sedan","sedanL",9000,17000,2012,2017,11,"2.5,3.5 V6|1.1",{}],
+["Audi","A6 C7","sedan","sedanL",9000,22000,2011,2018,12,"2.0 TDI,3.0 TDI quattro|1.18,3.0 TFSI|1.12",{}],
+["BMW","X5 E70","suv","suvL",8000,20000,2007,2013,12,"3.0d|1.08,3.0sd|1.15,4.8i,xDrive40d|1.2",{}],
+["BMW","X3 F25","suv","suvS",10000,20000,2011,2017,12,"xDrive20d|1.05,xDrive30d|1.15",{}],
+["Mercedes","E klase W212","sedan","sedanL",9000,22000,2009,2016,12,"E200 CDI,E220 CDI|1.05,E250 CDI|1.08,E350 CDI|1.15",{}],
+["Porsche","Cayenne 955","suv","suvL",6000,15000,2003,2010,12,"3.2 V6,S 4.5|1.1,Turbo|1.3",{}],
+["Land Rover","Range Rover Sport I","suv","suvM",7000,20000,2005,2013,12,"2.7 TDV6,3.6 TDV8|1.12,4.2 Supercharged|1.15",{o:{boxy:1}}],
+["BMW","5. sērija F10","sedan","sedanL",10000,24000,2010,2016,13,"520d,525d|1.05,530d|1.15,535i|1.1",{o:{kink:1}}],
+["Lexus","RX III","suv","suvM",12000,24000,2009,2015,14,"RX 350,RX 450h|1.12",{}],
+["Mercedes","S klase W221","sedan","sedanXL",8000,24000,2005,2013,14,"S320 CDI,S350|1.05,S500|1.15,S63 AMG|1.4",{o:{chrome:1}}],
+["BMW","7. sērija F01","sedan","sedanXL",10000,26000,2008,2015,15,"730d|1.05,740d|1.1,750i|1.15",{o:{kink:1}}],
+["Land Rover","Range Rover L322","suv","suvL",8000,24000,2002,2012,15,"3.0 Td6,3.6 TDV8|1.12,4.4 TDV8|1.18,5.0 SC|1.2",{o:{boxy:1,tall:1}}],
+["VW","Passat B8","wagon","wagonL",12000,24000,2015,2021,15,"1.4 TSI,1.6 TDI,2.0 TDI|1.1,2.0 BiTDI|1.2",{}],
+// ===== 18.–40. līmenis: salona līmenis =====
+["Škoda","Kodiaq","suv","suvM",18000,30000,2017,2022,18,"1.5 TSI,2.0 TDI|1.08,2.0 TDI 4x4|1.12",{o:{boxy:1}}],
+["Porsche","Cayenne 958","suv","suvL",20000,45000,2010,2017,20,"3.0 Diesel,S|1.1,GTS|1.18,Turbo|1.3",{}],
+["Tesla","Model S","sedan","sedanL",18000,40000,2013,2020,20,"75D,85D|1.05,P90D|1.15,P100D|1.25",{o:{round:1,rx1:90}}],
+["Toyota","Land Cruiser 200","suv","suvL",22000,55000,2008,2020,22,"4.5 D-4D|1.08,4.6 V8",{o:{boxy:1,tall:1}}],
+["BMW","X5 F15","suv","suvL",25000,45000,2014,2018,22,"xDrive25d,xDrive30d|1.08,xDrive40d|1.12,M50d|1.25",{}],
+["BMW","5. sērija G30","sedan","sedanL",25000,45000,2017,2022,23,"520d,530d|1.1,540i|1.12,M550i|1.25",{o:{kink:1}}],
+["Mercedes","GLE W166","suv","suvL",30000,48000,2015,2019,24,"GLE 250d,GLE 350d|1.1,GLE 43 AMG|1.2",{}],
+["Porsche","Panamera 970","sedan","sedanXL",25000,50000,2009,2016,24,"3.6,Diesel,4S|1.12,Turbo|1.25",{o:{roof:29,rw:30,dk:44,rx1:84,rx2:140,belt:51}}],
+["Mercedes","E klase W213","sedan","sedanL",26000,48000,2016,2022,25,"E200d,E220d|1.05,E350d|1.12,E63 AMG|1.4",{}],
+["Mercedes","G klase W463","suv","suvM",15000,60000,1990,2015,25,"G300 CDI,G350 CDI|1.1,G500|1.15,G55 AMG|1.3",{g:"gkl",o:{boxy:1,tall:1,spare:1,roof:12,belt:42,hood:46,ws:166}}],
+["Porsche","911 997","coupe","coupe",30000,60000,2005,2012,26,"Carrera,Carrera S|1.12,Carrera 4S|1.18,Turbo|1.4",{g:"por",o:{round:1,x1:26,x2:222,rw:28,dk:44,rx1:72,rx2:136,hood:57,wb:[66,180]}}],
+["Audi","Q7 4M","suv","suvL",30000,55000,2015,2022,27,"45 TDI,50 TDI|1.1,SQ7|1.35",{}],
+["Audi","A6 C8","sedan","sedanL",32000,52000,2018,2023,28,"40 TDI,45 TDI|1.08,50 TDI|1.15,55 TFSI|1.12",{}],
+["Bentley","Continental GT","coupe","coupe",25000,50000,2004,2011,30,"W12,W12 Speed|1.2",{o:{x1:14,x2:230,wb:[60,190],chrome:1,round:1}}],
+["Land Rover","Range Rover L405","suv","suvL",35000,75000,2013,2021,30,"3.0 TDV6,4.4 SDV8|1.15,5.0 SC|1.2",{}],
+["Mercedes","S klase W222","sedan","sedanXL",35000,70000,2013,2020,32,"S350d,S400d|1.08,S560|1.15,S63 AMG|1.4",{o:{chrome:1}}],
+["Porsche","911 991","coupe","coupe",55000,95000,2012,2019,34,"Carrera,Carrera S|1.12,GTS|1.2,Turbo S|1.45",{g:"por",o:{round:1,x1:26,x2:222,rw:28,dk:44,rx1:72,rx2:136,hood:57,wb:[66,180]}}],
+["Mercedes","G 63 AMG W463","suv","suvM",60000,110000,2012,2018,36,"5.5 V8 Biturbo",{g:"gkl",o:{boxy:1,tall:1,spare:1,roof:12,belt:42,hood:46,ws:166,wr:19}}],
+// ===== RETI (r:1): sporta versijas, kas parādās reti =====
+["VW","Golf IV GTI","hatch","hatchM",2200,4500,1998,2004,3,"1.8T 25 Jahre|1.15,1.8T|1,V5|.95",{r:1,o:{cpil:13,wr:16}}],
+["Škoda","Octavia II RS","hatch","hatchM",4500,9000,2006,2013,4,"2.0 TFSI,2.0 TDI",{r:1,o:{x1:18,x2:226,rw:24,dk:38,rx1:74,rx2:144,ws:176,spoiler:1,wr:16}}],
+["Ford","Focus ST Mk2","hatch","hatchM",4000,8500,2005,2010,4,"2.5 T",{r:1,o:{spoiler:1,wr:16}}],
+["Honda","Civic Type R FN2","hatch","hatchM",6000,11000,2007,2011,5,"2.0 i-VTEC",{r:1,o:{x1:36,rw:37,dk:46,rx1:82,rx2:130,ws:168,hood:54,spoiler:1,wr:16}}],
+["Mazda","MX-5 NB","coupe","coupe",3000,6500,1998,2005,3,"1.6,1.8|1.1",{r:1,o:{x1:40,x2:214,roof:36,rx1:104,rx2:130,round:1,wb:[76,176],wr:14}}],
+["Subaru","Impreza WRX GD","sedan","sedanS",4500,9000,2001,2007,5,"2.0 WRX",{r:1,o:{spoiler:1,wr:16}}],
+["Audi","S4 B6","sedan","sedanM",5000,10000,2003,2005,6,"4.2 V8 quattro",{r:1,o:{wr:17}}],
+["Volvo","V70 R","wagon","wagonL",5000,10000,2003,2007,6,"2.5T AWD",{r:1,o:{tall:1,wr:17}}],
+["VW","Passat W8","sedan","sedanM",4000,8000,2001,2004,6,"4.0 W8 4Motion",{r:1}],
+["BMW","330Ci E46 M Sport","coupe","coupe",4500,9000,2000,2006,5,"330Ci,330Cd|1.05",{r:1,o:{kink:1,x1:14,x2:228,roof:29,rw:52,rx1:96,rx2:140,wb:[56,190]}}],
+["Mercedes","CLK W208","coupe","coupe",2500,6000,1997,2002,4,"CLK 200,CLK 320|1.15,CLK 430|1.25",{r:1,o:{round:1,x1:14,x2:228,wb:[58,188]}}],
+["Lada","2106","sedan","sedanS",1400,3200,1976,1990,2,"1.3,1.6",{r:1,g:"lada",o:{x1:22,x2:220,roof:27,belt:52,rw:66,dk:52,rx1:86,rx2:146,ws:162,hood:52,wr:13,wb:[62,178],chrome:1,boxy:1,grille:1}}],
+// ===== EPISKI (r:2): leģendas, kuras kolekcionāri medī =====
+["BMW","M3 E46","coupe","coupe",18000,32000,2000,2006,8,"3.2 S54",{r:2,o:{kink:1,x1:14,x2:228,roof:29,rw:52,rx1:96,rx2:140,wb:[56,190],wr:17,spoiler:1}}],
+["BMW","M5 E39","sedan","sedanL",18000,35000,1998,2003,8,"4.9 V8 S62",{r:2,o:{kink:1,wr:17}}],
+["BMW","750iL E38","sedan","sedanXL",6000,14000,1994,2001,6,"5.4 V12",{r:2,o:{kink:1}}],
+["BMW","325i E30","sedan","sedanS",6000,14000,1985,1991,5,"2.5 M20",{r:2,o:{boxy:1,kink:1,chrome:1,x1:26,x2:218,wb:[64,180],wr:14}}],
+["Mercedes","500 E W124","sedan","sedanL",15000,30000,1990,1995,8,"5.0 V8",{r:2,o:{boxy:1,wr:16}}],
+["Mercedes","W123","sedan","sedanL",3000,8000,1976,1985,4,"200,230E,240D,300D|1.1",{r:2,g:"merc",o:{boxy:1,chrome:1,wr:14}}],
+["GAZ","24 Volga","sedan","sedanL",2500,6000,1970,1985,3,"2.4",{r:2,g:"volga",o:{boxy:1,chrome:1,grille:1,wr:14,roof:25}}],
+["VW","Golf II GTI","hatch","hatchM",4000,9000,1984,1991,4,"1.8 8v,1.8 16v|1.15",{r:2,o:{boxy:1,x1:46,x2:216,rw:46,dk:34,rx1:58,rx2:132,ws:162,wb:[80,176],wr:13}}],
+["Toyota","Land Cruiser 80","suv","suvL",10000,22000,1990,1997,8,"4.2 TD,4.5",{r:2,o:{boxy:1,tall:1,spare:1}}],
+["Audi","RS4 B5","wagon","wagonM",18000,32000,2000,2001,9,"2.7 Biturbo",{r:2,o:{wr:17}}],
+["Mitsubishi","Lancer Evolution VI","sedan","sedanS",20000,40000,1999,2001,9,"2.0 Turbo 4G63",{r:2,o:{spoiler:1,wr:16}}],
+["Subaru","Impreza STI GD","sedan","sedanS",12000,22000,2003,2007,8,"2.5 STI",{r:2,o:{spoiler:1,wr:16}}],
+// ===== LEĢENDĀRI (r:3): viens uz simtiem sludinājumu =====
+["Toyota","Supra A80","coupe","coupe",35000,70000,1993,2002,12,"3.0 2JZ-GTE,3.0 2JZ-GE|.7",{r:3,o:{spoiler:1,round:1,roof:32,rx1:98,rx2:138,hood:56,wr:16}}],
+["Nissan","Skyline GT-R R34","coupe","coupe",60000,120000,1999,2002,15,"2.6 RB26DETT",{r:3,o:{spoiler:1,x1:16,x2:226,wb:[60,186],wr:17}}],
+["Lancia","Delta HF Integrale","hatch","hatchM",30000,60000,1988,1994,12,"2.0 16v Turbo",{r:3,o:{boxy:1,spoiler:1,wr:15}}],
+["Ford","Sierra RS Cosworth","hatch","hatchM",25000,50000,1986,1992,12,"2.0 Cosworth",{r:3,o:{boxy:1,spoiler:1,x1:20,x2:224,rw:22,dk:36,rx1:72,wb:[62,182]}}],
+["BMW","M3 E30","coupe","coupe",45000,90000,1986,1991,14,"2.3 S14",{r:3,o:{boxy:1,kink:1,spoiler:1,x1:26,x2:218,wb:[64,180],wr:15}}],
+["Porsche","911 964","coupe","coupe",50000,100000,1989,1994,16,"Carrera 2,Carrera 4|1.08,Turbo|1.5",{r:3,g:"por",o:{round:1,x1:26,x2:222,rw:28,dk:44,rx1:72,rx2:136,hood:57,wb:[66,180]}}],
+["Mercedes","190E 2.5-16 Evo II","sedan","sedanS",90000,160000,1990,1990,18,"2.5 16v",{r:3,o:{boxy:1,spoiler:1,wr:16}}],
+];
+const RARITY=[null,{k:"rare",n:"Rets",ic:"💠",col:"#6fc3ff",w:.12,coll:1.25},{k:"epic",n:"Episks",ic:"🟣",col:"#c08bff",w:.035,coll:1.5},{k:"leg",n:"Leģendārs",ic:"🏆",col:"#ffd34d",w:.008,coll:1.8}];
+/* Siluetu sagataves (sānskats 240×100); katrs modelis tās vēl pielāgo */
+const SHAPE_TPL={
+  sedanS:{t:"sedan",x1:16,x2:226,roof:26,belt:50,rw:68,dk:49,rx1:98,rx2:148,ws:178,hood:51,wr:15,wb:[60,182]},
+  sedanM:{t:"sedan",x1:14,x2:228,roof:27,belt:49,rw:66,dk:48,rx1:98,rx2:150,ws:182,hood:51,wr:16,wb:[58,186]},
+  sedanL:{t:"sedan",x1:10,x2:232,roof:26,belt:49,rw:64,dk:48,rx1:96,rx2:148,ws:180,hood:50,wr:16,wb:[56,190]},
+  sedanXL:{t:"sedan",x1:6,x2:236,roof:26,belt:49,rw:62,dk:47,rx1:94,rx2:152,ws:184,hood:50,wr:17,wb:[54,194]},
+  hatchS:{t:"hatch",x1:46,x2:214,roof:27,belt:51,rw:48,dk:42,rx1:70,rx2:128,ws:164,hood:55,wr:14,wb:[80,174]},
+  hatchM:{t:"hatch",x1:40,x2:220,roof:25,belt:50,rw:41,dk:33,rx1:56,rx2:136,ws:166,hood:52,wr:15,wb:[76,178]},
+  wagonM:{t:"wagon",x1:14,x2:226,roof:26,belt:50,rw:15,dk:30,rx1:22,rx2:146,ws:176,hood:52,wr:15,wb:[58,182],rails:1},
+  wagonL:{t:"wagon",x1:12,x2:228,roof:26,belt:49,rw:13,dk:31,rx1:24,rx2:148,ws:180,hood:50,wr:16,wb:[56,186],rails:1},
+  suvS:{t:"suv",x1:34,x2:220,roof:18,belt:44,rw:35,dk:22,rx1:38,rx2:146,ws:170,hood:44,wr:17,wb:[72,180]},
+  suvM:{t:"suv",x1:20,x2:224,roof:17,belt:44,rw:21,dk:22,rx1:26,rx2:148,ws:174,hood:44,wr:17,wb:[62,184],rails:1},
+  suvL:{t:"suv",x1:10,x2:230,roof:16,belt:43,rw:11,dk:20,rx1:16,rx2:150,ws:178,hood:44,wr:18,wb:[54,188],rails:1},
+  van:{t:"van",x1:26,x2:220,roof:14,belt:46,rw:26,dk:16,rx1:28,rx2:152,ws:180,hood:50,wr:14,wb:[66,180],tall:1},
+  mpv:{t:"van",x1:24,x2:222,roof:18,belt:47,rw:25,dk:22,rx1:30,rx2:140,ws:186,hood:52,wr:15,wb:[64,182]},
+  vanL:{t:"van",x1:8,x2:230,roof:8,belt:44,rw:8,dk:10,rx1:10,rx2:186,ws:212,hood:44,wr:15,wb:[52,190],tall:1,boxy:1},
+  coupe:{t:"coupe",x1:22,x2:226,roof:31,belt:52,rw:58,dk:47,rx1:96,rx2:140,ws:180,hood:55,wr:16,wb:[64,186]}};
+/* Katras markas restes stils (pēc īstā auto „sejas”) */
+const MAKE_GR={VW:"vw","Škoda":"skoda",Audi:"frame",BMW:"kidney",Mercedes:"merc",Volvo:"volvo",Lada:"lada",Toyota:"toy",Honda:"hon",Opel:"opel",Ford:"ford",
+  Peugeot:"peug",Renault:"ren","Citroën":"cit",Nissan:"nis",Mazda:"maz",Mitsubishi:"mit",Subaru:"sub",Kia:"kia",Hyundai:"hyu",Lexus:"lex","Land Rover":"lr",
+  Porsche:"por",Tesla:"tes",Fiat:"fiat",Seat:"seat",Bentley:"bent",GAZ:"volga",Lancia:"lan"};
+const MODELS=CAR_ROWS.map(([make,model,body,tpl,lo,hi,y0,y1,lvl,eng,x])=>({make,model,body,tpl,base:[lo,hi],yr:[y0,y1],lvl,eng:eng.split(","),g:x.g,o:x.o,r:x.r||0}));
+/* Vecie saglabājumi: agrākie modeļu nosaukumi → paaudze pēc gada */
+const OLD_MODEL={"Opel Astra":()=>"Astra G","Renault Clio":()=>"Clio II","Peugeot 307":()=>"307","VW Golf":y=>y>=2004?"Golf V":"Golf IV","Ford Focus":y=>y>=2005?"Focus II":"Focus I",
+  "Toyota Corolla":y=>y>=2007?"Corolla E15":"Corolla E12","Škoda Octavia":y=>y>=2004?"Octavia II":"Octavia I","Honda Civic":()=>"Civic VIII","Volvo V70":y=>y>=2008?"V70 III":"V70 II",
+  "VW Passat":y=>y>=2011?"Passat B7":y>=2005?"Passat B6":"Passat B5","VW Passat universālis":()=>"Passat B5","Audi A4":y=>y>=2008?"A4 B8":y>=2005?"A4 B7":"A4 B6",
+  "BMW 3. sērija":y=>y>=2005?"3. sērija E90":"3. sērija E46","BMW 318i E36":()=>"3. sērija E36","Toyota RAV4":y=>y>=2006?"RAV4 III":"RAV4 II",
+  "Mercedes E klase":y=>y>=2009?"E klase W212":"E klase W211","Volvo XC90":()=>"XC90 I","Audi Q7":()=>"Q7 4L"};
+function migrateCar(c){if(!c)return;const f=OLD_MODEL[c.make+" "+c.model];if(f)c.model=f(c.year||2004)}
+/* Īstām mašīnām raksturīgās krāsas pa laikmetiem */
+const CC={silver:"#b9bec6",grey:"#6e747c",black:"#23252b",white:"#eef0f2",navy:"#23365c",blue:"#2f6db5",red:"#b3262b",green:"#2f5a43",wine:"#6b1f2b",beige:"#c9b99a",teal:"#2e6f73",
+  gold:"#b9a26a",brown:"#6a4a33",yellow:"#e0b020",orange:"#d46a1f",sky:"#8fb3cf",lime:"#8fbf3a",vred:"#d01f2f",cream:"#e7dcc0"};
+function carColor(m,year){const prem=["BMW","Mercedes","Audi","Lexus","Porsche","Land Rover","Bentley","Tesla"].includes(m.make)||m.lvl>=12;
+  const W=year<1990?{beige:3,cream:3,wine:3,green:3,sky:2,navy:2,red:2,white:2,brown:2,yellow:1,silver:1,black:1}
+    :year<2000?{green:4,wine:3,navy:3,teal:3,silver:3,red:3,black:2,white:2,beige:2,blue:2,grey:1}
+    :year<2010?{silver:8,grey:4,black:4,navy:3,blue:2,red:2,white:1,wine:1,green:1,gold:1}
+    :{white:5,black:5,grey:5,silver:4,blue:2,navy:1,red:1,brown:1};
+  const w={...W};if(prem){w.black=(w.black||0)+5;w.grey=(w.grey||0)+3;w.silver=(w.silver||0)+2;delete w.lime;delete w.yellow}
+  if(m.r>=1||m.body==="coupe"){w.red=(w.red||0)+3;w.yellow=(w.yellow||0)+1;w.vred=2;w.blue=(w.blue||0)+2}
+  if(m.body==="van"){w.white=(w.white||0)+6}
+  let tot=0;for(const k in w)tot+=w[k];let r=Math.random()*tot;for(const k in w){r-=w[k];if(r<=0)return CC[k]}return CC.silver}
+/* Tūnings: ko pārdevēji „ieguldījuši”. Lielākajai daļai pircēju tas samazina vērtību. */
+const TUNE={low:{n:"Pazemināts",ic:"⬇️",hit:.06},rims:{n:"Lieli diski",ic:"🛞",hit:.02},neon:{n:"Neons",ic:"💡",hit:.04},wing:{n:"Spārns",ic:"🪽",hit:.05},
+  pipe:{n:"Taisnā plūsma",ic:"🔊",hit:.05},tint:{n:"Tonēti stikli",ic:"🕶️",hit:.02},chip:{n:"Čipots",ic:"⚙️",hit:.03},kit:{n:"Aero kits",ic:"🏁",hit:.05}};
+const TUNE_CLAIMS=["Tūningā ieguldīju €{s}. Atdodu par mašīnas cenu.","Pazemināts, skaļš, ar neonu. Kas zina, tas sapratīs.","Projekts gandrīz pabeigts, trūkst laika. Čeki par detaļām ir.",
+  "Uz šoviem dabūju 2. vietu. Bez kautrēšanās.","Tīrs stils, nekas nav pirkts lētāk par €200.","Skaņa kā lidmašīnai. Kaimiņi priecājas."];
+function rollTune(m){if(!["hatch","sedan","coupe","wagon"].includes(m.body)||m.lvl>14)return null;
+  if(Math.random()>(m.r?.22:.1))return null;const ks=Object.keys(TUNE).sort(()=>Math.random()-.5).slice(0,ri(2,4));return ks}
+const tuneHit=c=>(c.tune||[]).reduce((s,k)=>s+(TUNE[k]?TUNE[k].hit:0),0);
+const tuneCost=c=>r10(10+(c.tune||[]).length*10+c.base*tuneHit(c)*.45);
+/* Restes pēc markas: u = attālums no vidus (sānis), v = augstums virs bampera apakšas. f pildījums, rim mala, hb/vb līnijas, b emblēmas krāsa */
+const GRS={
+  vw:{pts:[[-.42,.4],[.42,.4],[.42,.31],[-.42,.31]],pts2:[[-.34,.22],[.34,.22],[.34,.12],[-.34,.12]],f:"#18171f",rim:"#d9dde5",b:"#dfe3ea",bz:.31},
+  skoda:{pts:[[-.36,.42],[.36,.42],[.3,.2],[-.3,.2]],f:"#141319",rim:"#d9dde5",vb:7,b:"#4ba82e",bz:.42},
+  toy:{pts:[[-.42,.4],[.42,.4],[.34,.18],[-.34,.18]],f:"#16151c",rim:"#c9ced8",hb:2,b:"#dfe3ea",bz:.31},
+  hon:{pts:[[-.42,.4],[.42,.4],[.42,.32],[-.42,.32]],f:"#d4d8e0",pts2:[[-.36,.3],[.36,.3],[.32,.18],[-.32,.18]],b:"#dfe3ea",bz:.36},
+  opel:{pts:[[-.45,.38],[.45,.38],[.4,.2],[-.4,.2]],f:"#17161d",bar:[.28,.31],b:"#e8ebf0",bz:.3},
+  ford:{pts:[[-.4,.42],[.4,.42],[.44,.3],[.34,.12],[-.34,.12],[-.44,.3]],f:"#1a1a22",rim:"#bfc4cc",hb:3,b:"#1d4fa3",bz:.33},
+  peug:{pts:[[-.55,.3],[.55,.3],[.5,.1],[-.5,.1]],f:"#141319",rim:"#c9ced8",pts2:[[-.3,.4],[.3,.4],[.3,.35],[-.3,.35]],b:"#dfe3ea",bz:.37},
+  ren:{pts:[[-.38,.38],[.38,.38],[.38,.22],[-.38,.22]],f:"#16151c",hb:2,dia:"#e9d98a"},
+  cit:{pts:[[-.4,.38],[.4,.38],[.38,.18],[-.38,.18]],f:"#16151c",chev:1},
+  nis:{pts:[[-.4,.4],[.4,.4],[.4,.18],[-.4,.18]],f:"#16151c",u:1,b:"#dfe3ea",bz:.3},
+  maz:{pts:[[-.4,.4],[.4,.4],[.36,.2],[0,.12],[-.36,.2]],f:"#141319",rim:"#d9dde5",b:"#dfe3ea",bz:.3},
+  mit:{pts:[[-.42,.38],[.42,.38],[.42,.2],[-.42,.2]],f:"#141319",bar:[.27,.31],b:"#d3202a",bz:.3},
+  sub:{pts:[[-.38,.38],[.38,.38],[.44,.28],[.38,.18],[-.38,.18],[-.44,.28]],f:"#141319",rim:"#c9ced8",hb:2,b:"#1d4fa3",bz:.28},
+  kia:{pts:[[-.42,.38],[-.06,.36],[0,.32],[.06,.36],[.42,.38],[.38,.2],[.06,.22],[0,.25],[-.06,.22],[-.38,.2]],f:"#141319",rim:"#c9ced8",b:"#dfe3ea",bz:.34},
+  hyu:{pts:[[-.32,.38],[.32,.38],[.44,.24],[.36,.08],[-.36,.08],[-.44,.24]],f:"#141319",rim:"#c9ced8",hb:3,b:"#dfe3ea",bz:.3},
+  lex:{pts:[[-.4,.42],[.4,.42],[.18,.28],[.42,.06],[-.42,.06],[-.18,.28]],f:"#121117",rim:"#d9dde5",hb:4,b:"#dfe3ea",bz:.34},
+  lr:{pts:[[-.48,.4],[.48,.4],[.48,.22],[-.48,.22]],f:"#2a2c33",rim:"#9aa0aa",hb:3,vb:9,b:"#0b5a3a",bz:.31},
+  por:{none:1,low:[[-.55,-.28],[-.14,.14],[.28,.55]]},
+  tes:{none:1,b:"#c9ced8",bz:.3},
+  fiat:{pts:[[-.2,.34],[.2,.34],[.2,.24],[-.2,.24]],f:"#16151c",pts2:[[-.4,.16],[.4,.16],[.36,.08],[-.36,.08]],b:"#b3262b",bz:.29},
+  seat:{pts:[[-.42,.38],[.42,.38],[.36,.2],[-.36,.2]],f:"#141319",hb:3,b:"#dfe3ea",bz:.3},
+  bent:{pts:[[-.34,.46],[.34,.46],[.34,.12],[-.34,.12]],f:"#3a3a40",rim:"#eef0f4",hb:5,vb:6,b:"#eef0f4",bz:.48},
+  volga:{pts:[[-.6,.38],[.6,.38],[.6,.2],[-.6,.2]],f:"#cfd3da",vb:12,vbc:"#2a2a33",b:"#d3202a",bz:.42},
+  niva:{pts:[[-.46,.38],[.46,.38],[.46,.2],[-.46,.2]],f:"#1d1c24",rim:"#cfd3da",hb:3},
+  gkl:{pts:[[-.4,.44],[.4,.44],[.4,.18],[-.4,.18]],f:"#141319",rim:"#d9dde5",hb:3,b:"#eef0f4",bz:.31},
+  lan:{pts:[[-.18,.4],[.18,.4],[.12,.2],[-.12,.2]],f:"#141319",rim:"#d9dde5",pts2:[[-.5,.34],[-.22,.34],[-.22,.24],[-.5,.24]],pts3:[[.22,.34],[.5,.34],[.5,.24],[.22,.24]]}};
+function grillSvg(g,gx,mY,zb,D){const k=D/1.55,Q=(pts,f,a)=>poly(pts.map(([u,v])=>P(gx,mY+u*k,zb+v)),f,a||"");
+  const rimA=g.rim?`stroke="${g.rim}" stroke-width=".9" stroke-linejoin="round"`:"";let s="";
+  if(g.low)for(const[a,b]of g.low)s+=Q([[a,.16],[b,.16],[b,.06],[a,.06]],"#111016");
+  if(g.pts){s+=Q(g.pts,g.f,rimA);const us=g.pts.map(p=>p[0]),vs=g.pts.map(p=>p[1]),u0=Math.min(...us),u1=Math.max(...us),v0=Math.min(...vs),v1=Math.max(...vs);
+    if(g.hb)for(let i=1;i<=g.hb;i++){const v=v0+(v1-v0)*i/(g.hb+1);s+=Q([[u0*.92,v],[u1*.92,v],[u1*.92,v+.012],[u0*.92,v+.012]],"rgba(255,255,255,.28)")}
+    if(g.vb)for(let i=1;i<g.vb;i++){const u=u0+(u1-u0)*i/g.vb;s+=Q([[u-.008,v1-.01],[u+.008,v1-.01],[u+.008,v0+.01],[u-.008,v0+.01]],g.vbc||"rgba(255,255,255,.3)")}}
+  if(g.pts2)s+=Q(g.pts2,g.f,rimA);if(g.pts3)s+=Q(g.pts3,g.f,rimA);
+  if(g.bar)s+=Q([[-.45,g.bar[1]],[.45,g.bar[1]],[.45,g.bar[0]],[-.45,g.bar[0]]],"#d9dde5");
+  if(g.chev)for(const v of [.27,.33])s+=`<polyline points="${pt([P(gx,mY-.38*k,zb+v-.03),P(gx,mY,zb+v+.03),P(gx,mY+.38*k,zb+v-.03)])}" stroke="#e3e6ec" stroke-width="1.6" fill="none"/>`;
+  if(g.u)s+=`<polyline points="${pt([P(gx,mY-.26*k,zb+.4),P(gx,mY-.2*k,zb+.2),P(gx,mY+.2*k,zb+.2),P(gx,mY+.26*k,zb+.4)])}" stroke="#e3e6ec" stroke-width="1.3" fill="none"/>`;
+  if(g.dia)s+=Q([[0,.37],[.06,.3],[0,.23],[-.06,.3]],g.dia);
+  if(g.b){const z=g.bz||.3;s+=Q([[-.05,z+.035],[.05,z+.035],[.05,z-.035],[-.05,z-.035]],g.b,'stroke="rgba(0,0,0,.35)" stroke-width=".5"')}
+  return s}
+/* Birkas kartītēm: retums un tūnings */
+function carBadges(c,big){let h="";if(c.rar){const R=RARITY[c.rar];h+=`<span class="tag rarb r${c.rar}">${R.ic} ${R.n}</span>`}
+  if(c.tune&&c.tune.length)h+=big?c.tune.map(k=>`<span class="tag tun">${TUNE[k].ic} ${TUNE[k].n}</span>`).join(""):`<span class="tag tun">🔧 Tūnēts ${c.tune.map(k=>TUNE[k].ic).join("")}</span>`;
+  return h?(big?h:`<div class="tags" style="margin-top:5px">${h}</div>`):""}
+function untune(cid){const c=S.owned.find(x=>x.id===cid);if(!c||!c.tune||c.job||c.listed||c.arrive)return;const p=tuneCost(c);
+  if(S.money<p){toast(`Vajag ${eur(p)}.`,"bad");return}spend(p);c.inv+=p;const was=c.tune.length;c.tune=null;addXp(3);snd("done");
+  toast(`🔧 ${c.make} ${c.model} atgriezts standartā (${was} lietas noņemtas). Tagad to grib vairāk pircēju.`,"good");refresh(cid)}
+function tuneHtml(c,mine){const h=Math.round(tuneHit(c)*100),p=tuneCost(c),dis=c.job||c.listed||c.arrive;
+  return `<div class="tunebox"><b>🔧 Tūnēts:</b> ${c.tune.map(k=>TUNE[k].ic+" "+TUNE[k].n).join(", ")}<div class="sub2">Lielākā daļa pircēju par to nemaksā: vērtība −${h}%. Pārdevējs domā otrādi.</div>
+    ${mine?`<button class="btn sm" style="margin-top:6px" ${dis?"disabled":""} onclick="untune('${c.id}')">Atgriezt standartā · ${eur(p)}</button>`:""}</div>`}
+
+</script>
+<script>
 "use strict";
 /* =========================================================
    A-PLACIS: lietotu auto tirgotāja spēle (reāllaikā)
    ========================================================= */
 
 /* ---------------- DATI ---------------- */
-const MODELS=[
-  {make:"Lada",model:"2107",body:"sedan",base:[600,1100],yr:[1995,2008],lvl:1},
-  {make:"Opel",model:"Astra",body:"hatch",base:[700,2200],yr:[1999,2009],lvl:1},
-  {make:"Renault",model:"Clio",body:"hatch",base:[700,2000],yr:[2001,2010],lvl:1},
-  {make:"Peugeot",model:"307",body:"hatch",base:[800,2100],yr:[2002,2008],lvl:1},
-  {make:"VW",model:"Golf",body:"hatch",base:[900,3200],yr:[1998,2010],lvl:1},
-  {make:"Ford",model:"Focus",body:"wagon",base:[900,2800],yr:[2000,2010],lvl:1},
-  {make:"Toyota",model:"Corolla",body:"sedan",base:[1200,3500],yr:[2000,2011],lvl:2},
-  {make:"Škoda",model:"Octavia",body:"wagon",base:[1300,4500],yr:[2002,2013],lvl:2},
-  {make:"Honda",model:"Civic",body:"hatch",base:[1500,4200],yr:[2003,2012],lvl:2},
-  {make:"Volvo",model:"V70",body:"wagon",base:[1600,5000],yr:[2001,2012],lvl:3},
-  {make:"VW",model:"Passat",body:"wagon",base:[1800,5500],yr:[2003,2014],lvl:3},
-  {make:"Audi",model:"A4",body:"sedan",base:[2200,7000],yr:[2003,2014],lvl:4},
-  {make:"BMW",model:"3. sērija",body:"sedan",base:[2500,8000],yr:[2003,2014],lvl:4},
-  {make:"Toyota",model:"RAV4",body:"suv",base:[3500,9500],yr:[2005,2015],lvl:5},
-  {make:"Mercedes",model:"E klase",body:"sedan",base:[4000,12000],yr:[2005,2016],lvl:6},
-  {make:"Volvo",model:"XC90",body:"suv",base:[5000,14000],yr:[2006,2016],lvl:7},
-  {make:"Audi",model:"Q7",body:"suv",base:[7000,18000],yr:[2007,2016],lvl:9},
-];
-const BODYNAME={sedan:"Sedani",hatch:"Hečbeki",wagon:"Universāļi",suv:"Apvidus auto"};
+const BODYNAME={sedan:"Sedani",hatch:"Hečbeki",wagon:"Universāļi",suv:"Apvidus auto",van:"Minivens un furgoni",coupe:"Kupejas"};
+const BODY1={sedan:"sedans",hatch:"hečbeks",wagon:"universālis",suv:"apvidus",van:"minivens",coupe:"kupeja"};
 const COLORS=["#c7392f","#2f6db5","#2f8a55","#c9c4b8","#2b2b33","#eeeae0","#8a5a2e","#5f7b8f","#d9a520","#7a3f8f","#a83e6a"];
 // found: look/drive/scan/lift · hit = vērtības kritums (daļa no bāzes) · cheap/good = remonta cena (daļa no bāzes)
 const FAULTS=[
@@ -1145,10 +1429,11 @@ function fixState(){if(!S.sideV2){S.sideV2=1;S.sideHide=false}if(S.my===undefine
   for(const k of ["fines","raids","refunds","ignored"])if(S.stats[k]===undefined)S.stats[k]=0;
   S.reviews.forEach(r=>{if(!r.id)r.id=id();if(r.rep===undefined)r.rep=null});
   if(S.lotName&&!S.player)S.player="Tirgotājs";if(S.player&&!S.city)S.city="Rīga";
+  if(!S.carV2){S.carV2=1;[...S.market,...S.owned,...(S.shed||[]).map(b=>b.car),...(S.coll||[]).map(x=>x.car),S.my].forEach(migrateCar)}
   if(!S.mapL)S.mapL={cars:1,lots:1,road:1};if(S.zoomV!==2){S.zoomV=2;if(!S.zoom||S.zoom<=1)S.zoom=1.3}for(const c of S.market)if(!c.loc)c.loc=c.eu?{eu:c.eu}:rollLoc()}
 function log(t,c=""){S.log.unshift({d:S.day,t,c});S.log=S.log.slice(0,120)}
 function rollDaily(){S.daily={day:S.day,bonus:false,tasks:[...TASKS].sort(()=>Math.random()-.5).slice(0,3).map(t=>({key:t.key,have:0,done:false}))}}
-function rollPulse(){const b=pick(Object.keys(BODYNAME)),m=pick([1.08,1.12,1.15,.88,.92]);S.pulse={body:b,mult:m}}
+function rollPulse(){const b=pick(["sedan","hatch","wagon","suv","van","sedan","wagon"]),m=pick([1.08,1.12,1.15,.88,.92]);S.pulse={body:b,mult:m}}
 function rollRivals(){S.rivals=RIVALS.map(([n,a,c],i)=>({n,a,c,lvl:ri(2,6)+i%4,rate:rnd(900,4200)*(1+i*.15),seed:ri(1,9999),fun:ri(0,FUN.length-1),fun2:ri(0,FUN.length-1)}))}
 
 /* ---------------- NOTIKUMI / UZDEVUMI ---------------- */
@@ -1169,24 +1454,32 @@ function gain(n){S.money+=n;if(!SILENT){floatAt("hMoney",(n>=0?"+":"")+eur(n),n>
 function spend(n){S.money-=n;if(!SILENT)floatAt("hMoney","−"+eur(n),"var(--bad)")}
 
 /* ---------------- AUTO ---------------- */
+function pickModel(L){const pool=MODELS.filter(m=>m.lvl<=L+1&&(!m.r||L>=Math.min(m.lvl,3)));
+  const w=pool.map(m=>m.r?RARITY[m.r].w:1/(1+Math.max(0,L-m.lvl)/5));let tot=w.reduce((a,b)=>a+b,0),r=Math.random()*tot;
+  for(let i=0;i<pool.length;i++){r-=w[i];if(r<=0)return pool[i]}return pool[0]}
 function genCar(t,easy){
-  const pool=MODELS.filter(m=>m.lvl<=S.level+1),m=pick(pool);
+  const m=pickModel(S.level);
   const year=ri(m.yr[0],m.yr[1]),age=Math.max(1,2026-year);
-  const km=Math.round(clamp(age*(Math.random()<.15?rnd(4000,8000):rnd(10000,19000)),40000,420000)/1000)*1000;
-  const fr=clamp(1-(year-m.yr[0])/(m.yr[1]-m.yr[0]+1),0,1);
-  const base=r10((m.base[1]-(m.base[1]-m.base[0])*fr)*clamp(1.15-km/600000,.7,1.1));
+  const km=Math.round((m.r?clamp(age*rnd(2500,9000),25000,280000):clamp(age*(Math.random()<.15?rnd(4000,8000):rnd(10000,19000)),40000,420000))/1000)*1000;
+  const fr=clamp(1-(year-m.yr[0])/(m.yr[1]-m.yr[0]+1),0,1)*(m.r>=2?.3:1);
+  const en=pick(m.eng).split("|"),em=+(en[1]||1);
+  const base=r10((m.base[1]-(m.base[1]-m.base[0])*fr)*clamp(1.15-km/600000,.7,1.1)*em*(m.r>=2?clamp(1.2-km/900000,.85,1.2):1));
+  const tune=easy?null:rollTune(m);
   const pool2=FAULTS.filter(f=>!f.rare&&(f.found!=="lift"||S.level>=3));
   const keys=[...pool2].sort(()=>Math.random()-.5).slice(0,easy?1:ri(0,4)).map(f=>f.key);
   if(km/age<9000&&!keys.includes("odo")&&Math.random()<.65) keys.push("odo");
   const orig=origRoll();if(orig==="de"&&!keys.includes("odo")&&Math.random()<.3)keys.push("odo");
   const auction=S.level>=3&&Math.random()<.22;
-  const c={id:id(),make:m.make,model:m.model,body:m.body,year,km,color:pick(COLORS),base,
+  const c={id:id(),make:m.make,model:m.model,body:m.body,eng:en[0],year,km,color:carColor(m,year),base,rar:m.r||0,tune,
     faults:keys.map(k=>({key:k,known:false,fix:null,disclosed:false,scrap:Math.random()<.6})),clean:ri(25,78),seller:pick(SELLERS),claim:pick(CLAIMS),
     orig,insp:{},exp:t+rnd(5,13)*60000,paid:0,inv:0,listed:false,price:0,honest:true,haggles:0,hot:false,auto:0,arrive:0,job:null,auction};
   const tv=value(c,"true"),r=Math.random();
   let f=easy?.72:r<.25?rnd(.55,.75):r<.75?rnd(.75,.95):rnd(.95,1.15);
   if(!easy&&keys.length>=2&&Math.random()<.5) f=value(c,"none")/tv*rnd(.8,.95);
+  if(tune){f*=1+tuneHit(c)*rnd(1.2,2.2);c.claim=pick(TUNE_CLAIMS).replace("{s}",(ri(15,40)*100).toLocaleString("lv-LV"))}
+  if(m.r){f*=rnd(.95,1.15)}
   c.ask=Math.max(150,r10(tv*f*CFG.price));c.min=r10(c.ask*rnd(.8,.94));c.hot=f<.78;
+  if(m.r){c.exp=t+rnd(3,6)*60000/(m.r>=2?1.4:1)}
   c.loc=rollLoc();
   if(!auction&&!easy&&S.level>=5&&Math.random()<.2){const k=pick(Object.keys(EUC));c.eu=k;c.loc={eu:k};c.orig="de";c.seller=`${EUC[k].g} dīleris`;c.claim=pick(EUCL);
     c.ask=Math.max(150,r10(c.ask*.84));c.min=r10(c.ask*rnd(.86,.95));c.clean=Math.max(c.clean,55);c.exp=t+rnd(8,15)*60000}
@@ -1197,6 +1490,7 @@ function genCar(t,easy){
 function value(c,mode){
   let v=c.base*(.88+.12*c.clean/100)*(S.pulse&&S.pulse.body===c.body?S.pulse.mult:1)*origMult(c)*(1+.03*(+c.ta||0))*(c.detail?1.05:1)*(c.war?1.06:1)*(1+.02*c.faults.filter(f=>f.fix==="orig").length);
   if(mode!=="true"&&c.boost)v+=c.base*c.boost;
+  if(c.tune)v-=c.base*tuneHit(c);
   for(const fa of c.faults){if(fa.fix)continue;const f=F(fa.key);if(mode==="known"&&fa.masked)continue;
     if(mode==="true"||(mode==="known"&&fa.known)||(mode==="buyer"&&fa.disclosed)) v-=c.base*f.hit}
   return Math.max(80,v);
@@ -2249,7 +2543,12 @@ const MYTRAIT={
   Toyota:{n:"Nenogalināms",d:"Uzticamība +12.",rel:12},Honda:{n:"Japāņu precizitāte",d:"Uzticamība +10.",rel:10},
   VW:{n:"Darba zirgs",d:"Praktiskums +10.",pra:10},Volvo:{n:"Zviedru tanks",d:"Uzticamība +6, praktiskums +6.",rel:6,pra:6},
   Mercedes:{n:"Zvaigzne uz pārsega",d:"Statuss +10.",sts:10},Audi:{n:"Četri apļi",d:"Statuss +8.",sts:8},
-  Lada:{n:"Labo ar āmuru",d:"Apkope par pusi lētāka.",svc:.5}};
+  Lada:{n:"Labo ar āmuru",d:"Apkope par pusi lētāka.",svc:.5},
+  "Škoda":{n:"Gudrā izvēle",d:"Praktiskums +8, apkope lētāka.",pra:8,svc:.85},Opel:{n:"Detaļas visur",d:"Apkope par 20% lētāka.",svc:.8},
+  Ford:{n:"Šrotā vienmēr ir",d:"Apkope par 15% lētāka, praktiskums +4.",svc:.85,pra:4},Subaru:{n:"Pilnpiedziņa",d:"Uzticamība +8.",rel:8},
+  Mazda:{n:"Prieks braukt",d:"Statuss +4, uzticamība +4.",sts:4,rel:4},Lexus:{n:"Klusā greznība",d:"Uzticamība +14, statuss +6.",rel:14,sts:6},
+  Porsche:{n:"Visi skatās",d:"Statuss +18, apkope dārga.",sts:18,svc:1.6},"Land Rover":{n:"Kungs uz ceļa",d:"Statuss +10, bet uzticamība −8.",sts:10,rel:-8},
+  Mitsubishi:{n:"Nenoslāpējams",d:"Uzticamība +6.",rel:6},Peugeot:{n:"Mīksta balstiekārta",d:"Praktiskums +5.",pra:5},Renault:{n:"Lēti uzturēt",d:"Apkope par 15% lētāka.",svc:.85}};
 const MYP=[
   {k:"hitch",n:"Sakabe",lvl:1,cost:70,eff:{pra:12},plus:"Praktiskums +12: auto atvest aiz troses vieglāk.",minus:"Nekā. Lētākais uzlabojums."},
   {k:"box",n:"Jumta kaste",lvl:1,cost:90,eff:{pra:9,sts:-4},plus:"Praktiskums +9: detaļas un riepas līdzi.",minus:"Statuss −4: izskaties pēc atvaļinājuma tūrista."},
@@ -2263,9 +2562,9 @@ const MYP=[
   {k:"chip",n:"Dzinēja čipošana",lvl:11,cost:780,eff:{rel:-8,cost:1},fast:.15,plus:"Darbi par 15% ātrāki: pa šoseju lido.",minus:"Uzticamība −8, izmaksas +€1 dienā."}];
 const hasP=k=>!!(S.my&&(S.my.parts||[]).includes(k));
 function carStats(c,parts){const age=Math.max(1,2026-(c.year||2000)),T=MYTRAIT[c.make]||{};
-  let sts=clamp(8+c.base/70+(["BMW","Mercedes","Audi"].includes(c.make)?14:0)+(c.body==="suv"?6:0),3,90);
+  let sts=clamp(8+c.base/70+(["BMW","Mercedes","Audi","Lexus","Porsche","Land Rover","Bentley","Tesla"].includes(c.make)?14:0)+(c.body==="suv"?6:0)+(c.body==="coupe"?10:0)+(c.rar||0)*6+(c.tune?6:0),3,90);
   let rel=clamp(88-age*1.1-(c.km||200000)/9000,8,95);
-  let pra={wagon:62,suv:58,hatch:44,sedan:38}[c.body]||40;
+  let pra={wagon:62,suv:58,hatch:44,sedan:38,van:72,coupe:20}[c.body]||40;
   let cost=Math.round(2+c.base*.0015);
   sts+=T.sts||0;rel+=T.rel||0;pra+=T.pra||0;
   for(const k of parts||[]){const p=MYP.find(x=>x.k===k);if(!p)continue;sts+=p.eff.sts||0;rel+=p.eff.rel||0;pra+=p.eff.pra||0;cost+=p.eff.cost||0}
@@ -2345,7 +2644,7 @@ function mySell(){const m=S.my;if(!m)return;if(m.driveUntil>now()){toast("Auto i
 const COLL_LVL=8;
 function collCap(){return 2+(S.tier>=4?1:0)+(S.tier>=6?1:0)+(S.tier>=8?2:0)}
 function collOk(){if(S.level<COLL_LVL){toast(`Kolekcija atveras ${COLL_LVL}. līmenī.`,"bad");return false}if(S.coll.length>=collCap()){toast("Kolekcija pilna.","bad");return false}return true}
-function collVal(x){const days=Math.max(0,S.day-x.since),cl=x.car.year<2000;return r10(x.car.base*Math.min(cl?1.8:1.35,1+(cl?.012:.005)*days))}
+function collVal(x){const days=Math.max(0,S.day-x.since),cl=x.car.year<2000,R=RARITY[x.car.rar||0],k=R?R.coll:1;return r10(x.car.base*Math.min((cl?1.8:1.35)*k,1+(cl?.012:.005)*k*k*days))}
 function collWorth(){return (S.coll||[]).reduce((s,x)=>s+collVal(x),0)}
 function toColl(cid){const c=find(cid);if(!c||c.listed||c.job||c.arrive||!collOk())return;S.owned=S.owned.filter(x=>x.id!==cid);S.coll.push({id:id(),car:c,since:S.day});snd("done");toast(`🏛️ ${c.make} ${c.model} nolikts kolekcijā. Reti auto stāvot kļūst dārgāki.`,"good");closeSheet();render()}
 function fromColl(xid){const x=S.coll.find(y=>y.id===xid);if(!x)return;if(S.owned.length>=slotsMax()){toast("Plačā nav vietas.","bad");return}
@@ -2696,13 +2995,13 @@ function vMap(){const t=now(),riga=mapMode()==="riga",L=S.mapL||{cars:1,lots:1,r
 /* ---------------- REĢISTRĀCIJA ---------------- */
 const CITIES=["Rīga","Jūrmala","Ogre","Jelgava","Sigulda","Cēsis","Valmiera","Liepāja","Ventspils","Daugavpils","Rēzekne","Tukums"];
 const STARTERS=[
-  {make:"Lada",model:"2107",body:"sedan",year:1996,km:288000,color:"#6b7f5a",base:650,clean:55,cost:0,tag:"Bez maksas",d:"Padomju klasika. Lēti uzturēt, bet ziemas rītos mēdz nesaiet."},
-  {make:"VW",model:"Passat universālis",body:"wagon",year:2001,km:315000,color:"#8a94a3",base:1100,clean:65,cost:250,tag:"Praktiskais",d:"Liels bagāžnieks: nopirktie auto atbrauc ātrāk, haltūras maksā vairāk."},
-  {make:"BMW",model:"318i E36",body:"sedan",year:1995,km:286000,color:"#3b3b44",base:1380,clean:70,cost:450,tag:"Statuss",d:"Pircēji redz, ka tev iet labi. BMW pircēji maksā par 5% vairāk."},
-  {make:"Toyota",model:"Corolla",body:"hatch",year:2002,km:240000,color:"#c9c2b3",base:1250,clean:75,cost:350,tag:"Uzticamais",d:"Saiet jebkurā salā. Garlaicīgi, bet bez pārsteigumiem."}];
+  {make:"Lada",model:"2107",eng:"1.5",body:"sedan",year:1996,km:288000,color:"#6b7f5a",base:650,clean:55,cost:0,tag:"Bez maksas",d:"Padomju klasika. Lēti uzturēt, bet ziemas rītos mēdz nesaiet."},
+  {make:"VW",model:"Passat B5",eng:"1.9 TDI",body:"wagon",year:2001,km:315000,color:"#8a94a3",base:1100,clean:65,cost:250,tag:"Praktiskais",d:"Liels bagāžnieks: nopirktie auto atbrauc ātrāk, haltūras maksā vairāk."},
+  {make:"BMW",model:"3. sērija E36",eng:"318i",body:"sedan",year:1995,km:286000,color:"#3b3b44",base:1380,clean:70,cost:450,tag:"Statuss",d:"Pircēji redz, ka tev iet labi. BMW pircēji maksā par 5% vairāk."},
+  {make:"Toyota",model:"Corolla E12",eng:"1.4",body:"sedan",year:2002,km:240000,color:"#c9c2b3",base:1250,clean:75,cost:350,tag:"Uzticamais",d:"Saiet jebkurā salā. Garlaicīgi, bet bez pārsteigumiem."}];
 let ONB={step:1,nick:"",lot:"",city:"Rīga",cars:null,my:0,err:""};
 const ONB_N=4;
-function obStarter(i){const s=STARTERS[i];return {...myStarter(),make:s.make,model:s.model,body:s.body,year:s.year,km:s.km,color:s.color,base:s.base,clean:s.clean,cond:80}}
+function obStarter(i){const s=STARTERS[i];return {...myStarter(),make:s.make,model:s.model,eng:s.eng,body:s.body,year:s.year,km:s.km,color:s.color,base:s.base,clean:s.clean,cond:80}}
 function renderOnboard(){
   let el=document.getElementById("onb");
   if(el&&+el.dataset.step===ONB.step&&!ONB.dirty)return;
@@ -2734,7 +3033,7 @@ function renderOnboard(){
   if(ONB.step===4){if(!ONB.cars){ONB.cars=[];for(let k=0;k<80&&ONB.cars.length<3;k++){const c=genCar(now(),true);if(!c.auction&&c.ask<=1500-STARTERS[ONB.my].cost-150&&!ONB.cars.some(x=>x.model===c.model))ONB.cars.push(c)}}
     const money=S.money-STARTERS[ONB.my].cost;
     body=`<h2>Pirmais auto pārdošanai</h2><p class="sub2">Tev paliek ${eur(money)}. Izvēlies pirmo auto, ko nopirkt, sakopt un pārdot dārgāk. To atvedīs uz <b>${esc(ONB.lot)}</b>.</p>
-    <div class="obcars">${ONB.cars.map((c,i)=>`<button class="obcar" onclick="obFinish(${i})">${carSvg(c,150)}<b>${c.make} ${c.model}</b><span class="sub2">${c.year} · ${c.km.toLocaleString("lv-LV")} km</span><span class="pr">${eur(c.ask)}</span></button>`).join("")}</div>
+    <div class="obcars">${ONB.cars.map((c,i)=>`<button class="obcar" onclick="obFinish(${i})">${carSvg(c,150)}<b>${c.make} ${c.model}</b><span class="sub2">${c.eng?c.eng+" · ":""}${c.year} · ${c.km.toLocaleString("lv-LV")} km</span><span class="pr">${eur(c.ask)}</span></button>`).join("")}</div>
     <div class="row" style="margin-top:12px">${back(3)}</div>`}
   el.innerHTML=`<div class="onb-in"><div class="onb-logo"><svg class="mk" aria-hidden="true"><use href="#apMark"/></svg><span>A-<b>PLACIS</b></span></div><div class="onb-tag">lietotu auto tirgotāja spēle</div>
     <div class="onb-card"><div class="obdots">${dots}<span>${ONB.step}/${ONB_N}</span></div>${body}</div></div>`;
@@ -2946,7 +3245,7 @@ function tick(t){
   for(const c of S.market)if(c.auction&&c.lastBy==="tu"&&c.npcAt&&t>=c.npcAt){
     if(c.npcMax>=c.bid+c.step){c.bid+=c.step;c.lastBy=pick(SELLERS);c.npcAt=0;if(c.exp-t<15000)c.exp=t+15000;if(!SILENT)snd("bad");ch=true}else c.npcAt=0}
   if(t>=S.nextSpawn){S.nextSpawn=t+rnd(30,70)*1000;
-    if(S.market.length<6+S.tier*2){const c=genCar(t);S.market.push(c);ch=true;if(!SILENT&&c.hot)toast(`🔥 Tirgū izdevīgs ${c.make} ${c.model} par ${eur(c.ask)}!`)}}
+    if(S.market.length<6+S.tier*2){const c=genCar(t);S.market.push(c);ch=true;if(!SILENT&&c.rar){snd("coin");toast(`${RARITY[c.rar].ic} ${RARITY[c.rar].n} retums tirgū: ${c.make} ${c.model}! Pazudīs ātri.`,"good")}else if(!SILENT&&c.hot)toast(`🔥 Tirgū izdevīgs ${c.make} ${c.model} par ${eur(c.ask)}!`)}}
   // atkritumi
   if(t>=S.nextTrash){S.nextTrash=t+rnd(50,110)*1000;if(S.trash.length<7){S.trash.push(mkTrash());ch=true}if(TL("lot").auto&&S.trash.length>=3){const sv=SILENT;SILENT=true;[...S.trash].forEach(x=>collectTrash(x.id));SILENT=sv}}
   // piegādes un darbi
@@ -3170,7 +3469,7 @@ function picket(x0,x1,y,alongY,col){let f="";
   if(!alongY){for(let x=x0;x<x1;x+=.36)f+=box(x,y,0,.09,.06,.72,col);f+=box(x0,y-.01,.48,x1-x0,.04,.07,col)+box(x0,y-.01,.2,x1-x0,.04,.07,col)}
   else{for(let yy=x0;yy<x1;yy+=.36)f+=box(y,yy,0,.06,.09,.72,col);f+=box(y-.01,x0,.48,.04,x1-x0,.07,col)+box(y-.01,x0,.2,.04,x1-x0,.07,col)}
   return f}
-const TRAFFIC=[{color:"#c7392f",make:"VW",model:"Golf",faults:[],clean:90},{color:"#eeeae0",make:"Volvo",model:"V70",faults:[],clean:90},{color:"#2f6db5",make:"Toyota",model:"RAV4",faults:[],clean:90},{color:"#2b2b33",make:"Audi",model:"A4",faults:[],clean:90}];
+const TRAFFIC=[{color:"#c7392f",make:"VW",model:"Golf IV",faults:[],clean:90},{color:"#eeeae0",make:"Volvo",model:"V70 II",faults:[],clean:90},{color:"#2f6db5",make:"Toyota",model:"RAV4 III",faults:[],clean:90},{color:"#2b2b33",make:"Audi",model:"A4 B6",faults:[],clean:90}];
 function towTruck(c,x,y){const sh=shapeOf(c),Lc=clamp((sh.x2-sh.x1)/240*3.75,2.9,3.75),bl=Math.max(3.9,Lc+.4);
   let s=qZ(x-.1,y-.05,x+bl+1.7,y+1.85,.005,"rgba(0,0,0,.3)");
   s+=box(x,y+.15,.32,bl+1.5,1.4,.22,"#34323e");
@@ -3193,20 +3492,20 @@ function deliverySvg(c,t,stopX,yy){
   return `<g pointer-events="none"><animateTransform attributeName="transform" type="translate" values="0 0;${dx} ${dy};${dx} ${dy}" keyTimes="0;.75;1" calcMode="spline" keySplines=".3 0 .4 1;0 0 1 1" dur="${tot}s" begin="-${el.toFixed(1)}s" fill="freeze"/>${body}${blink}${tag}</g>`}
 const L0=c=>{const sh=shapeOf(c);return clamp((sh.x2-sh.x1)/240*3.75,2.9,3.75)};
 const bl0=c=>Math.max(3.9,L0(c)+.4);
-const POLICE_CAR={color:"#f2f4f8",make:"Škoda",model:"Octavia",faults:[],clean:100};
+const POLICE_CAR={color:"#f2f4f8",make:"Škoda",model:"Octavia II",faults:[],clean:100};
 /* izometriskais ritenis: riepa, sāns, disks ar 5 spieķiem, rumba */
-function isoWheel(cx,Y,cz,r){const ring=(k,dy)=>{const a=[];for(let i=0;i<16;i++){const t=i/16*Math.PI*2;a.push(P(cx+r*k*Math.cos(t),Y+dy,cz+r*k*Math.sin(t)))}return a};
-  let s=poly(ring(1,0),"#121118")+poly(ring(.86,.004),"#24232b")+poly(ring(.62,.008),"#b8bcc8")+poly(ring(.5,.01),"#8a8e9c");
+function isoWheel(cx,Y,cz,r,rc){const ring=(k,dy)=>{const a=[];for(let i=0;i<16;i++){const t=i/16*Math.PI*2;a.push(P(cx+r*k*Math.cos(t),Y+dy,cz+r*k*Math.sin(t)))}return a};
+  let s=poly(ring(1,0),"#121118")+poly(ring(.86,.004),"#24232b")+poly(ring(rc?.7:.62,.008),rc||"#b8bcc8")+poly(ring(.5,.01),rc?shade(rc,-.25):"#8a8e9c");
   for(let i=0;i<5;i++){const t=i/5*Math.PI*2+.3;s+=`<polyline points="${pt([P(cx+r*.12*Math.cos(t),Y+.012,cz+r*.12*Math.sin(t)),P(cx+r*.5*Math.cos(t),Y+.012,cz+r*.5*Math.sin(t))])}" stroke="#d6d9e2" stroke-width="1.3"/>`}
   return s+poly(ring(.14,.014),"#5c6070")+poly(ring(.55,.011).slice(1,6),"none",'stroke="rgba(255,255,255,.45)" stroke-width=".8"')}
 const lerpP=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];
 /* izometriskais auto: virsbūve ar ēnojumu, slīps salons, tonēti stikli, lukturi (naktī spīd), arkas, riteņi */
 function isoCar(c,x,y,o={}){
-  const sh=shapeOf(c),span=sh.x2-sh.x1,suv=sh.t==="suv",rv=!!o.rev;
+  const sh=shapeOf(c),span=sh.x2-sh.x1,suv=sh.t==="suv"||sh.t==="van",rv=!!o.rev,TU=c.tune||[],tu=k=>TU.includes(k);
   // modeļa raksturs: restes stils, riteņu izmērs, kantainība
-  const GR={"BMW 3. sērija":"kidney","Audi A4":"frame","Audi Q7":"frame","Mercedes E klase":"merc","Lada 2107":"lada","Volvo V70":"volvo","Volvo XC90":"volvo","VW Golf":"slim","VW Passat":"slim","Škoda Octavia":"slim","Toyota RAV4":"slim","Toyota Corolla":"slim","Honda Civic":"slim"}[c.make+" "+c.model]||"";
+  const GR=MODEL_G[c.make+" "+c.model]||MAKE_GR[c.make]||"";
   const wr=clamp(sh.wr/15*.3,.27,.37),boxy=!!sh.boxy;
-  const col=c.color,L=clamp(span/240*3.75,2.9,3.75),D=suv?1.65:1.55,zb=sh.wr>=17?.36:.28,hb=clamp((sh.wy-sh.belt)/30*.52,.45,.6)+(suv?.07:0);
+  const col=c.color,L=clamp(span/240*3.75,2.9,3.75),D=suv?1.65:1.55,zb=(sh.wr>=17?.36:.28)-(tu("low")?.09:0),hb=clamp((sh.wy-sh.belt)/30*.52,.45,.6)+(suv?.07:0);
   let cab=[((Math.max(sh.rw,sh.x1)+sh.rx1)/2-sh.x1)/span*L,((sh.rx2+sh.ws)/2-sh.x1)/span*L,clamp((sh.belt-sh.roof)/24*.48,.42,.6)];
   if(rv)cab=[L-cab[1],L-cab[0],cab[2]];
   const known=k=>c.faults.some(f=>f.key===k&&f.known&&!f.fix),nf=nightF(now());
@@ -3214,6 +3513,8 @@ function isoCar(c,x,y,o={}){
   // mīksta ēna
   let s=poly([P(x-.25,y-.12,0),P(x+L+.3,y-.12,0),P(x+L+.3,y+D+.3,0),P(x-.25,y+D+.3,0)],"rgba(0,0,0,.42)",'filter="url(#cshB)"');
   s+=qZ(x+.1,y+.08,x+L-.1,y+D-.05,.004,"rgba(0,0,0,.35)");
+  const NEON=["#2ef2ff","#ff3df0","#7cff4f","#5b6bff"][(c.id?c.id.charCodeAt(c.id.length-1):0)%4];
+  if(tu("neon"))s+=poly([P(x-.15,y-.1,0),P(x+L+.15,y-.1,0),P(x+L+.15,y+D+.12,0),P(x-.15,y+D+.12,0)],NEON,`opacity="${(.35+nightF(now())*.4).toFixed(2)}" filter="url(#cshB)"`);
   // apakša un virsbūve
   s+=box(x+.08,y+.06,zb-.1,L-.16,D-.12,.12,"#15141b");
   s+=box(x,y,zb,L,D,hb,col,{left:md,right:dk,top:lt});
@@ -3223,6 +3524,7 @@ function isoCar(c,x,y,o={}){
   // bamperi
   const bc=GR==="lada"||(sh.chrome&&boxy)?"#d6dae2":"#1c1b23";
   s+=qX(x+L+.004,y+.04,y+D-.04,zb,zb+.11,bc)+qY(x,x+.32,yD+.001,zb,zb+.16,bc)+qY(x+L-.32,x+L,yD+.001,zb,zb+.16,bc);
+  if(tu("kit"))s+=qY(x+.5,x+L-.5,yD+.0016,zb-.04,zb+.1,"#17161d")+qX(x+L+.006,y+.02,y+D-.02,zb-.05,zb+.04,"#17161d")+qX(x+L+.007,y+.3,y+D-.3,zb+.04,zb+.12,"#0e0d12");
   if(suv)s+=qY(x+.05,x+L-.05,yD+.0015,zb,zb+.2,"#2a2a31")+qX(x+L+.0045,y+.05,y+D-.05,zb,zb+.13,"#2a2a31");
   // kapots/bagāžnieks gaišāks, ar atspīdumu
   const hx0=rv?x:x+cab[1],hx1=rv?x+cab[0]:x+L;
@@ -3252,10 +3554,11 @@ function isoCar(c,x,y,o={}){
     else if(GR==="lada"){s+=qX(gx,y+.44,y+D-.44,zb+.2,zb+.38,"#cfd3da");for(let i=0;i<7;i++)s+=qX(gx+.001,y+.48+i*(D-.96)/7,y+.5+i*(D-.96)/7,zb+.21,zb+.37,"#2a2a33")}
     else if(GR==="volvo"){s+=qX(gx,y+.5,y+D-.5,zb+.18,zb+.42,"#16151c",CH)+`<polyline points="${pt([P(gx+.002,y+.52,zb+.2),P(gx+.002,y+D-.52,zb+.4)])}" stroke="#d9dde5" stroke-width="1"/>`}
     else if(GR==="slim")s+=qX(gx,y+.45,y+D-.45,zb+.3,zb+.4,"#18171f",CH)+qX(gx,y+.55,y+D-.55,zb+.12,zb+.22,"#18171f");
+    else if(GRS[GR])s+=grillSvg(GRS[GR],gx,mY,zb,D);
     else{s+=qX(gx,y+.5,y+D-.5,zb+.2,zb+.36,sh.chrome||sh.grille?"#c9ced8":"#1d1c24");for(let i=1;i<4;i++)s+=qX(gx+.001,y+.5,y+D-.5,zb+.2+i*.04,zb+.215+i*.04,"rgba(0,0,0,.35)")}}
   if(nf>.35){const g=(nf*.95).toFixed(2);for(const yy of [y+.1+lw/2,y+D-.1-lw/2]){const[a,b]=P(x+L+.02,yy,lzz+lz/2);s+=`<circle cx="${a.toFixed(1)}" cy="${b.toFixed(1)}" r="${rv?6:9}" fill="url(#${rv?"tlG":"hlG"})" opacity="${g}"/>`}}
   // salons: slīps vējstikls un aizmugurējais logs
-  const fs=suv?.24:boxy?.2:sh.round?.42:.33,rs=sh.t==="wagon"||suv?.05:sh.t==="hatch"?.13:.24;
+  const fs=suv?.24:boxy?.2:sh.round?.42:.33,rs=sh.t==="wagon"||suv?.05:sh.t==="coupe"?.32:sh.t==="hatch"?.13:.24;
   const s1=rv?rs:fs,s0=rv?fs:rs,si=boxy?.06:sh.round?.17:.11,zt=z0+cab[2],x0=x+cab[0],x1=x+cab[1],yA=y+.07,yB=y+D-.07;
   const sb=[P(x0,yB,z0),P(x1,yB,z0),P(x1-s1,yB-si,zt),P(x0+s0,yB-si,zt)];
   const eb=[P(x1,yA,z0),P(x1,yB,z0),P(x1-s1,yB-si,zt),P(x1-s1,yA+si,zt)];
@@ -3264,7 +3567,7 @@ function isoCar(c,x,y,o={}){
   const ins=(q,k)=>{const cx=(q[0][0]+q[1][0]+q[2][0]+q[3][0])/4,cy=(q[0][1]+q[1][1]+q[2][1]+q[3][1])/4;return q.map(p=>lerpP(p,[cx,cy],k))};
   // sānu logi ar B statni
   const w=ins(sb,.12),wm0=lerpP(w[0],w[1],.5),wm1=lerpP(w[3],w[2],.5),bp=.035;
-  const glass=known("glass")?"url(#glassC)":"url(#glassG)";
+  const glass=known("glass")?"url(#glassC)":tu("tint")?"#0a0c12":"url(#glassG)";
   s+=poly([w[0],lerpP(w[0],w[1],.5-bp),lerpP(w[3],w[2],.5-bp),w[3]],glass)+poly([lerpP(w[0],w[1],.5+bp),w[1],w[2],lerpP(w[3],w[2],.5+bp)],glass);
   s+=poly([lerpP(w[0],w[1],.08),lerpP(w[0],w[1],.2),lerpP(w[3],w[2],.12),lerpP(w[3],w[2],.04)],"rgba(255,255,255,.22)");
   // priekšējais/aizmugurējais stikls
@@ -3278,7 +3581,10 @@ function isoCar(c,x,y,o={}){
   if(SNOWY&&!o.noSnow){s+=poly(ins(rf,.04).map(p=>[p[0],p[1]-1.5]),"#f4f7fb")+qZ(hx0+.05,y+.1,hx1-.05,y+D-.1,z0+.004,"rgba(244,247,251,.85)")}
   if(o.police)s+=qY(x+.3,x+L-.3,yD+.005,zb+.12,zb+.3,"#2a55c9")+faceText(x+L/2,yD+.006,zb+.24,"POLICIJA",7,"#fff");
   if(o.light){const[a,b]=P(x+(cab[0]+cab[1])/2,y+D/2,zt);s+=`<rect x="${a-8}" y="${b-6}" width="16" height="5" rx="2"><animate attributeName="fill" values="#2f6bff;#ff3048;#2f6bff" dur=".7s" repeatCount="indefinite"/></rect>`}
-  s+=isoWheel(x+.72,yD+.01,wz,wr)+isoWheel(x+L-.72,yD+.01,wz,wr);
+  const rimC=tu("rims")?["#d9b54a","#1b1b22","#e8e8ee","#c0392b"][(c.year||0)%4]:null;
+  s+=isoWheel(x+.72,yD+.01,wz,wr,rimC)+isoWheel(x+L-.72,yD+.01,wz,wr,rimC);
+  if(tu("wing")&&(sh.t==="hatch"||sh.t==="van")){const sx=rv?x1-s1-.14:x0+s0-.2;s+=box(sx,yA+.08,zt-.02,.3,D-.3,.07,"#111",{top:"#262530"})}else if(tu("wing")){const wx0=rv?x+L-.42:x+.06,wh=z0+.16;for(const yy of [yA+.25,yB-.3])s+=box(wx0+.12,yy,z0,.05,.05,.16,"#111");s+=box(wx0,yA+.05,wh,.36,D-.24,.05,tu("kit")?"#111":dk,{top:tu("kit")?"#222":md})}
+  if(tu("pipe")){const[ea,eb]=P(rv?x+L+.02:x-.02,y+D-.45,zb+.05);s+=`<ellipse cx="${ea.toFixed(1)}" cy="${eb.toFixed(1)}" rx="3.2" ry="2.4" fill="#2a2a2f" stroke="#cfd3da" stroke-width="1.1"/>`}
   if(sh.spoiler){const sx=rv?x1-s1-.1:x0+s0-.12;s+=box(sx,yA+.14,zt-.03,.2,D-.42,.06,dk,{top:md})}
   // kontūra
   s+=poly([P(x,yD,zb),P(x+L,yD,zb),P(x+L,y,zb),P(x+L,y,z0),P(x1,yA,z0),P(x1-s1,yA+si,zt),P(x0+s0,yA+si,zt),P(x0+s0,yB-si,zt),P(x0,yB,z0),P(x,yD,z0)],"none",'stroke="rgba(10,8,20,.45)" stroke-width=".7" stroke-linejoin="round"');
@@ -3614,27 +3920,10 @@ function sceneSvg(){
 let gid=0;
 /* Katram modelim savs siluets (bez emblēmām). x1/x2 aizmugure/priekša, roof jumts, belt logu apakša,
    rw/dk aizmugurējā stikla pamats, rx1/rx2 jumta gali, ws/hood vējstikla pamats, wb riteņi, wr rādiuss */
-const SHAPES={
-  "Lada 2107":     {t:"sedan",x1:20,x2:222,roof:27,belt:52,rw:66,dk:52,rx1:84,rx2:146,ws:162,hood:52,wr:13,wb:[60,180],chrome:1,boxy:1,grille:1},
-  "Toyota Corolla":{t:"sedan",x1:16,x2:226,roof:26,belt:50,rw:68,dk:49,rx1:98,rx2:148,ws:178,hood:51,wr:15,wb:[60,182]},
-  "Audi A4":       {t:"sedan",x1:14,x2:228,roof:27,belt:49,rw:66,dk:48,rx1:98,rx2:150,ws:182,hood:51,wr:16,wb:[58,186]},
-  "BMW 3. sērija": {t:"sedan",x1:14,x2:228,roof:28,belt:50,rw:64,dk:49,rx1:94,rx2:140,ws:170,hood:51,wr:16,wb:[56,190],kink:1},
-  "Mercedes E klase":{t:"sedan",x1:10,x2:232,roof:26,belt:49,rw:64,dk:48,rx1:96,rx2:148,ws:180,hood:50,wr:16,wb:[56,190],chrome:1},
-  "Opel Astra":    {t:"hatch",x1:38,x2:222,roof:26,belt:50,rw:40,dk:40,rx1:62,rx2:138,ws:170,hood:52,wr:15,wb:[76,180]},
-  "Renault Clio":  {t:"hatch",x1:46,x2:214,roof:27,belt:51,rw:48,dk:42,rx1:70,rx2:128,ws:164,hood:55,wr:14,wb:[80,174],round:1},
-  "Peugeot 307":   {t:"hatch",x1:40,x2:220,roof:22,belt:50,rw:42,dk:38,rx1:66,rx2:118,ws:172,hood:55,wr:15,wb:[76,180]},
-  "VW Golf":       {t:"hatch",x1:40,x2:220,roof:25,belt:50,rw:41,dk:33,rx1:56,rx2:136,ws:166,hood:52,wr:15,wb:[76,178],cpil:13},
-  "Honda Civic":   {t:"hatch",x1:36,x2:222,roof:27,belt:49,rw:37,dk:46,rx1:82,rx2:130,ws:168,hood:54,wr:15,wb:[74,180],spoiler:1},
-  "Ford Focus":    {t:"wagon",x1:14,x2:226,roof:26,belt:50,rw:15,dk:30,rx1:22,rx2:146,ws:176,hood:52,wr:15,wb:[58,182],rails:1},
-  "Škoda Octavia": {t:"wagon",x1:12,x2:228,roof:26,belt:50,rw:13,dk:30,rx1:22,rx2:148,ws:178,hood:51,wr:15,wb:[58,184],rails:1},
-  "Volvo V70":     {t:"wagon",x1:10,x2:228,roof:25,belt:50,rw:10,dk:27,rx1:14,rx2:148,ws:178,hood:50,wr:15,wb:[56,184],rails:1,tall:1,boxy:1},
-  "VW Passat":     {t:"wagon",x1:12,x2:228,roof:26,belt:49,rw:13,dk:31,rx1:24,rx2:148,ws:180,hood:50,wr:16,wb:[56,186],rails:1},
-  "Toyota RAV4":   {t:"suv",x1:34,x2:220,roof:18,belt:44,rw:35,dk:22,rx1:38,rx2:146,ws:170,hood:44,wr:17,wb:[72,180],spare:1},
-  "Volvo XC90":    {t:"suv",x1:10,x2:230,roof:16,belt:43,rw:11,dk:20,rx1:16,rx2:150,ws:178,hood:44,wr:18,wb:[54,188],rails:1,tall:1,boxy:1},
-  "Audi Q7":       {t:"suv",x1:8,x2:232,roof:18,belt:44,rw:10,dk:28,rx1:32,rx2:148,ws:180,hood:44,wr:18,wb:[54,190],rails:1},
-};
-const SHAPE_DEF={sedan:"Toyota Corolla",hatch:"Opel Astra",wagon:"Ford Focus",suv:"Toyota RAV4"};
-function shapeOf(c){const s=SHAPES[c.make+" "+c.model]||SHAPES[SHAPE_DEF[c.body]||"Opel Astra"];return {wy:s.t==="suv"?76:80,...s}}
+const SHAPES={};for(const m of MODELS)SHAPES[m.make+" "+m.model]={...SHAPE_TPL[m.tpl],...(m.o||{})};
+const SHAPE_DEF={sedan:"Toyota Corolla E12",hatch:"Opel Astra G",wagon:"Ford Focus I",suv:"Toyota RAV4 III",van:"VW Caddy III",coupe:"Audi TT 8N"};
+function shapeOf(c){const s=SHAPES[c.make+" "+c.model]||SHAPES[SHAPE_DEF[c.body]||"Opel Astra G"];return {wy:s.t==="suv"||s.t==="van"?76:80,...s}}
+const MODEL_G={};for(const m of MODELS)if(m.g)MODEL_G[m.make+" "+m.model]=m.g;
 function sideGeom(s){
   const {x1,x2,roof,belt,rx1,rx2,ws,hood,wr,wb,wy}=s,dk=s.dk,R=wr+3,bx=s.boxy;
   const rw=Math.max(s.rw,x1+5);
@@ -3666,7 +3955,7 @@ function isoDefs(nf){
   <radialGradient id="padG" cx=".5" cy=".5" r=".6"><stop offset="0" stop-color="#5a5f72"/><stop offset=".7" stop-color="#3a3d4d"/><stop offset="1" stop-color="#2a2c38"/></radialGradient>`;
 }
 function carSvg(c,w=220){
-  const sh=shapeOf(c),L=clamp((sh.x2-sh.x1)/240*3.75,2.9,3.75),D=sh.t==="suv"?1.65:1.55;
+  const sh=shapeOf(c),L=clamp((sh.x2-sh.x1)/240*3.75,2.9,3.75),D=sh.t==="suv"||sh.t==="van"?1.65:1.55;
   const x=(3.75-L)/2,a=-.3,b=4.05,ya=-.28,yb=2,th=.14;
   const pts=[P(a,ya,0),P(b,ya,0),P(b,yb,-th),P(a,yb,-th),P(0,0,2.1),P(3.75,0,2.1),P(b,yb,0)];
   const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]),m=4;
@@ -3844,10 +4133,11 @@ function carCard(c,mine){
   else if(c.arrive)top=`<div class="timer" style="background:var(--sky);color:#08263f">🚚 ${cd(c.arrive)}</div>`;
   else if(c.job)top=`<div class="timer" style="background:var(--acc2);color:#2a1200">🔧 ${cd(c.job.end)}</div>`;
   else if(c.listed)top=`<div class="timer" style="background:var(--acc);color:#2a1200">📰 tirgū</div>`;
-  return `<div class="car" onclick="openCar('${c.id}')">${top}
+  if(c.rar&&!mine&&!c.pl)top=`<div class="ribbon rar r${c.rar}">${RARITY[c.rar].n.toUpperCase()}</div>`+top.replace(/<div class="ribbon[^"]*">[^<]*<\/div>/g,'');
+  return `<div class="car${c.rar?" rar r"+c.rar:""}" onclick="openCar('${c.id}')">${top}
     <div class="stage">${carSvg(c,205)}</div>
-    <div class="body"><h4>${c.make} ${c.model}</h4>
-      <div class="spec">${c.year} · ${c.km.toLocaleString("lv-LV")} km · 🧽 ${c.clean}%</div>
+    <div class="body"><h4${c.rar?` style="color:${RARITY[c.rar].col}"`:""}>${c.make} ${c.model}</h4>
+      <div class="spec">${c.eng?c.eng+" · ":""}${c.year} · ${c.km.toLocaleString("lv-LV")} km · 🧽 ${c.clean}%</div>${carBadges(c)}
       ${mine?`<div class="row between" style="margin-top:6px"><div><div class="spec">iekšā</div><b>${eur(c.paid+c.inv)}</b></div><div style="text-align:right"><div class="spec">vērtība</div><b class="pos">${eur(value(c,"known"))}</b></div></div>
         ${c.job?`<div class="jobbar"><i data-s="${c.job.start}" data-e="${c.job.end}"></i></div>`:""}`
         :c.auction?`<div class="price" style="color:var(--sky)">${eur(c.bid)}</div><div class="quote">${c.lastBy==="tu"?"🙋 Tu esi vadībā":"Vada: "+esc(c.lastBy)}</div>`
@@ -4041,10 +4331,10 @@ function openCar(cid,keep){
         :fixOptsHtml(c,fa,f)}
     </div>`}).join(""):`<div class="sub2">${rk[2]>0?"Vainas vēl nav atrastas. Pārbaudi auto!":"Neko neatradi. Varbūt tiešām labs auto?"}</div>`;
   let h=`<div class="sheet-bg" onclick="if(event.target===this){closeSheet();render()}"><div class="sheet ${keep?"noanim":""}">
-    <div class="sheet-head"><div class="grab"></div><div style="flex:1;min-width:0"><h2>${c.make} ${c.model}</h2><div class="sub2">${c.year} · ${c.km.toLocaleString("lv-LV")} km · 🧽 ${c.clean}%${mine?"":` · ${c.seller}`}</div>${c.loc&&(!mine||c.arrive)?`<div class="sub2">📍 ${locName(c.loc)} · ${locKm(c.loc)} km${c.eu?" · piegāde cenā":""} <button class="linkbtn" onclick="showOnMap('${c.id}')">🗺️ Rādīt kartē</button></div>`:""}</div>
+    <div class="sheet-head"><div class="grab"></div><div style="flex:1;min-width:0"><h2${c.rar?` style="color:${RARITY[c.rar].col}"`:""}>${c.make} ${c.model}</h2><div class="sub2">${c.eng?c.eng+" · ":""}${c.year} · ${c.km.toLocaleString("lv-LV")} km · 🧽 ${c.clean}%${mine?"":` · ${c.seller}`}</div>${c.loc&&(!mine||c.arrive)?`<div class="sub2">📍 ${locName(c.loc)} · ${locKm(c.loc)} km${c.eu?" · piegāde cenā":""} <button class="linkbtn" onclick="showOnMap('${c.id}')">🗺️ Rādīt kartē</button></div>`:""}</div>
       <button class="iconbtn" onclick="closeSheet();render()">✕</button></div>
     <div class="hero">${carSvg(c,330)}</div>
-    <div class="tags">${c.orig&&c.orig!=="lv"?`<span class="tag ${c.reg?"good":"blue"}">${oInfo(c).ic} ${c.reg?"reģistrēts LV":oInfo(c).n}</span>`:`<span class="tag">🇱🇻 LV</span>`}${c.ta?`<span class="tag good">✅ svaiga TA</span>`:""}${kn[1]?`<span class="tag ${kn[1]}">${kn[0]}</span>`:""}<span class="tag">${{sedan:"sedans",hatch:"hečbeks",wagon:"universālis",suv:"apvidus"}[c.body]}</span>
+    <div class="tags">${c.orig&&c.orig!=="lv"?`<span class="tag ${c.reg?"good":"blue"}">${oInfo(c).ic} ${c.reg?"reģistrēts LV":oInfo(c).n}</span>`:`<span class="tag">🇱🇻 LV</span>`}${c.ta?`<span class="tag good">✅ svaiga TA</span>`:""}${kn[1]?`<span class="tag ${kn[1]}">${kn[0]}</span>`:""}<span class="tag">${BODY1[c.body]||c.body}</span>${carBadges(c,1)}
       ${S.pulse.body===c.body?`<span class="tag blue">📈 šodien pieprasīts</span>`:""}
       ${!mine?`<span class="tag">⏳ ${cd(c.exp)}</span>`:c.arrive?`<span class="tag blue">🚚 atbrauks pēc ${cd(c.arrive)}</span>${skipBtn("arr",c.id)}`:""}</div>
     ${!mine&&!c.auction?`<div class="quote" style="font-size:14px;margin-top:8px">💬 „${c.claim}” · ${c.seller}</div>`:""}${c.story?`<div class="sub2" style="margin-top:6px">📜 ${c.story}</div>`:""}
@@ -4055,7 +4345,7 @@ function openCar(cid,keep){
     <div class="step"><h4><span class="n">1</span>Atrodi vainas <span class="sub2" style="margin-left:auto">⚡ ${S.energy}/${maxE()}</span></h4>
       <div class="risk">Nezināmais risks: <span style="color:${rk[1]}">${rk[0]}</span><div class="bar"><i style="width:${rk[2]*100}%;background:${rk[1]}"></i></div></div>
       <div class="tiles">${tiles}</div>${!c.arrive&&TL("insp").all&&Object.keys(METHOD).some(m=>!c.insp[m]&&methodOk(m,c))?`<button class="btn block pri" style="margin-top:8px" onclick="inspAll('${c.id}')">🔎 Pārbaudīt visu · ⚡${TL("insp").all}</button>`:""}${c.arrive?"":`<button class="opt wide" style="margin-top:8px" ${mechLeft()?"":"disabled"} onclick="askMech('${c.id}')"><div class="a">📞 Pajautāt mehāniķim Jurim · ⚡1</div><div class="b">${!mechLeft()?"Šodien zvani beigušies. Rīt atkal.":`Šodien vēl ${mechLeft()}× · nosauks dārgāko vainu, ko palaidi garām, un pateiks, vai nobraukums īsts.`}</div></button>`}<div class="sub2" style="margin-top:6px">Ko neatradīsi tu, to atradīs pircējs. Katra atrastā vaina ir arguments kaulējoties.</div></div>
-    <div class="step"><h4><span class="n">2</span>${mine?"Ko darīt ar katru vainu":"Atrastās vainas"} ${mine?`<span class="sub2" style="margin-left:auto">🔧 ${busy()}/${stations()} darba vietas</span>`:""}</h4>${faults}
+    <div class="step"><h4><span class="n">2</span>${mine?"Ko darīt ar katru vainu":"Atrastās vainas"} ${mine?`<span class="sub2" style="margin-left:auto">🔧 ${busy()}/${stations()} darba vietas</span>`:""}</h4>${faults}${c.tune?tuneHtml(c,mine):""}
       ${mine&&c.job?`<div class="row" style="gap:6px;margin-top:8px"><button class="btn sm" onclick="rushJob('${c.id}')">⚡3 Pabeigt tūlīt</button>${skipBtn("job",c.id,"big")}</div>`:""}
       ${mine&&!freeSt&&!c.job?`<div class="sub2" style="margin-top:6px">Visas darba vietas aizņemtas. Bizness → 🔨 Būves.</div>`:""}</div>`;
   if(!mine&&c.oa!==undefined&&oaOn()){h+=oaHtml(c)}
@@ -4270,7 +4560,7 @@ const PM_TTL=48*3600e3,PM_MAX=3;
 const PMK={list:[],inc:[],sellers:{},at:0,seenInc:{},seenR:{},busy:false};
 const pmOn=()=>oaOn();
 const pmKey=(b,l)=>b+"_"+l;
-function pmSnap(c){return{make:c.make,model:c.model,body:c.body,year:c.year,km:c.km,color:c.color,clean:c.clean,orig:c.orig||"lv",reg:!!c.reg,ta:!!c.ta,base:c.base,
+function pmSnap(c){return{make:c.make,model:c.model,eng:c.eng||"",rar:c.rar||0,tune:c.tune||null,body:c.body,year:c.year,km:c.km,color:c.color,clean:c.clean,orig:c.orig||"lv",reg:!!c.reg,ta:!!c.ta,base:c.base,
   faults:c.faults.map(f=>({key:f.key,fix:f.fix||null,d:!!(f.known&&!f.fix&&c.honest)}))}}
 function pmPub(){const t=Date.now();if(!S.pm)return{};
   S.pm=S.pm.filter(l=>t-l.at<PM_TTL&&S.owned.some(c=>c.id===l.cid));
@@ -4406,7 +4696,7 @@ const srng=s=>{s=(Math.abs(Math.round(s))%233280)||7;return()=>{s=(s*9301+49297)
 const plCol=s=>{let h=0;for(const ch of String(s||"x"))h=(h*31+ch.charCodeAt(0))%360;return`hsl(${h},60%,55%)`};
 const todayKey=()=>new Date().toDateString();
 const PCACHE={};
-function visSnap(c){return{make:c.make,model:c.model,body:c.body,year:c.year,color:c.color,clean:Math.round(c.clean||80)}}
+function visSnap(c){return{make:c.make,model:c.model,tune:c.tune||null,body:c.body,year:c.year,color:c.color,clean:Math.round(c.clean||80)}}
 function visPub(){const t=Date.now();S.visOut=S.visOut||{};for(const k of Object.keys(S.visOut))if(t-S.visOut[k].at>3*864e5)delete S.visOut[k];return S.visOut}
 function socialPub(){return{best:Math.round(S.stats.best||0),rp:S.stats.repairs||0,hon:S.stats.honest||0,tr:S.stats.trash||0,auc:S.stats.auctions||0,
   ach:(S.ach||[]).slice(0,30),builds:(S.builds||[]).slice(0,24),coll:(S.coll||[]).slice(0,12).map(x=>visSnap(x.car)),

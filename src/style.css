@@ -895,3 +895,16 @@ body.xmas:before{content:"";position:fixed;inset:-300px 0 0 0;pointer-events:non
 .xmas .toast.good{border-color:#4ee08f}
 .xmas .btn.pri{background:linear-gradient(180deg,#ff6b6b,#d42a35);color:#fff;box-shadow:0 4px 0 #8e1424,0 8px 20px -6px rgba(212,42,53,.6)}
 @media(max-width:560px){.xc-s{display:none}.xc-m b{font-size:14px;white-space:nowrap}.xc-m .sub2{font-size:12px}}
+/* Retumi un tūnings */
+.tag.rarb.r1{background:rgba(111,195,255,.18);color:#a9dcff}
+.tag.rarb.r2{background:rgba(192,139,255,.2);color:#dcc2ff}
+.tag.rarb.r3{background:rgba(255,211,77,.2);color:#ffe08a}
+.tag.tun{background:rgba(255,61,240,.14);color:#ffa8f5}
+.car.rar.r1{border-color:rgba(111,195,255,.55);box-shadow:0 0 0 1px rgba(111,195,255,.25),0 0 18px rgba(111,195,255,.18)}
+.car.rar.r2{border-color:rgba(192,139,255,.7);box-shadow:0 0 0 1px rgba(192,139,255,.35),0 0 22px rgba(192,139,255,.28)}
+.car.rar.r3{border-color:rgba(255,211,77,.8);box-shadow:0 0 0 1px rgba(255,211,77,.4),0 0 26px rgba(255,211,77,.35);animation:legGlow 2.4s ease-in-out infinite}
+@keyframes legGlow{50%{box-shadow:0 0 0 1px rgba(255,211,77,.6),0 0 34px rgba(255,211,77,.55)}}
+.ribbon.rar.r1{background:#6fc3ff;color:#08263f}
+.ribbon.rar.r2{background:#c08bff;color:#250a45}
+.ribbon.rar.r3{background:#ffd34d;color:#3a2800}
+.tunebox{margin-top:8px;padding:8px 10px;border-radius:12px;background:rgba(255,61,240,.07);border:1px solid rgba(255,61,240,.22)}

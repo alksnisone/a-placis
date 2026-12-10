@@ -4,26 +4,8 @@
    ========================================================= */
 
 /* ---------------- DATI ---------------- */
-const MODELS=[
-  {make:"Lada",model:"2107",body:"sedan",base:[600,1100],yr:[1995,2008],lvl:1},
-  {make:"Opel",model:"Astra",body:"hatch",base:[700,2200],yr:[1999,2009],lvl:1},
-  {make:"Renault",model:"Clio",body:"hatch",base:[700,2000],yr:[2001,2010],lvl:1},
-  {make:"Peugeot",model:"307",body:"hatch",base:[800,2100],yr:[2002,2008],lvl:1},
-  {make:"VW",model:"Golf",body:"hatch",base:[900,3200],yr:[1998,2010],lvl:1},
-  {make:"Ford",model:"Focus",body:"wagon",base:[900,2800],yr:[2000,2010],lvl:1},
-  {make:"Toyota",model:"Corolla",body:"sedan",base:[1200,3500],yr:[2000,2011],lvl:2},
-  {make:"Škoda",model:"Octavia",body:"wagon",base:[1300,4500],yr:[2002,2013],lvl:2},
-  {make:"Honda",model:"Civic",body:"hatch",base:[1500,4200],yr:[2003,2012],lvl:2},
-  {make:"Volvo",model:"V70",body:"wagon",base:[1600,5000],yr:[2001,2012],lvl:3},
-  {make:"VW",model:"Passat",body:"wagon",base:[1800,5500],yr:[2003,2014],lvl:3},
-  {make:"Audi",model:"A4",body:"sedan",base:[2200,7000],yr:[2003,2014],lvl:4},
-  {make:"BMW",model:"3. sērija",body:"sedan",base:[2500,8000],yr:[2003,2014],lvl:4},
-  {make:"Toyota",model:"RAV4",body:"suv",base:[3500,9500],yr:[2005,2015],lvl:5},
-  {make:"Mercedes",model:"E klase",body:"sedan",base:[4000,12000],yr:[2005,2016],lvl:6},
-  {make:"Volvo",model:"XC90",body:"suv",base:[5000,14000],yr:[2006,2016],lvl:7},
-  {make:"Audi",model:"Q7",body:"suv",base:[7000,18000],yr:[2007,2016],lvl:9},
-];
-const BODYNAME={sedan:"Sedani",hatch:"Hečbeki",wagon:"Universāļi",suv:"Apvidus auto"};
+const BODYNAME={sedan:"Sedani",hatch:"Hečbeki",wagon:"Universāļi",suv:"Apvidus auto",van:"Minivens un furgoni",coupe:"Kupejas"};
+const BODY1={sedan:"sedans",hatch:"hečbeks",wagon:"universālis",suv:"apvidus",van:"minivens",coupe:"kupeja"};
 const COLORS=["#c7392f","#2f6db5","#2f8a55","#c9c4b8","#2b2b33","#eeeae0","#8a5a2e","#5f7b8f","#d9a520","#7a3f8f","#a83e6a"];
 // found: look/drive/scan/lift · hit = vērtības kritums (daļa no bāzes) · cheap/good = remonta cena (daļa no bāzes)
 const FAULTS=[
@@ -198,10 +180,11 @@ function fixState(){if(!S.sideV2){S.sideV2=1;S.sideHide=false}if(S.my===undefine
   for(const k of ["fines","raids","refunds","ignored"])if(S.stats[k]===undefined)S.stats[k]=0;
   S.reviews.forEach(r=>{if(!r.id)r.id=id();if(r.rep===undefined)r.rep=null});
   if(S.lotName&&!S.player)S.player="Tirgotājs";if(S.player&&!S.city)S.city="Rīga";
+  if(!S.carV2){S.carV2=1;[...S.market,...S.owned,...(S.shed||[]).map(b=>b.car),...(S.coll||[]).map(x=>x.car),S.my].forEach(migrateCar)}
   if(!S.mapL)S.mapL={cars:1,lots:1,road:1};if(S.zoomV!==2){S.zoomV=2;if(!S.zoom||S.zoom<=1)S.zoom=1.3}for(const c of S.market)if(!c.loc)c.loc=c.eu?{eu:c.eu}:rollLoc()}
 function log(t,c=""){S.log.unshift({d:S.day,t,c});S.log=S.log.slice(0,120)}
 function rollDaily(){S.daily={day:S.day,bonus:false,tasks:[...TASKS].sort(()=>Math.random()-.5).slice(0,3).map(t=>({key:t.key,have:0,done:false}))}}
-function rollPulse(){const b=pick(Object.keys(BODYNAME)),m=pick([1.08,1.12,1.15,.88,.92]);S.pulse={body:b,mult:m}}
+function rollPulse(){const b=pick(["sedan","hatch","wagon","suv","van","sedan","wagon"]),m=pick([1.08,1.12,1.15,.88,.92]);S.pulse={body:b,mult:m}}
 function rollRivals(){S.rivals=RIVALS.map(([n,a,c],i)=>({n,a,c,lvl:ri(2,6)+i%4,rate:rnd(900,4200)*(1+i*.15),seed:ri(1,9999),fun:ri(0,FUN.length-1),fun2:ri(0,FUN.length-1)}))}
 
 /* ---------------- NOTIKUMI / UZDEVUMI ---------------- */
@@ -222,24 +205,32 @@ function gain(n){S.money+=n;if(!SILENT){floatAt("hMoney",(n>=0?"+":"")+eur(n),n>
 function spend(n){S.money-=n;if(!SILENT)floatAt("hMoney","−"+eur(n),"var(--bad)")}
 
 /* ---------------- AUTO ---------------- */
+function pickModel(L){const pool=MODELS.filter(m=>m.lvl<=L+1&&(!m.r||L>=Math.min(m.lvl,3)));
+  const w=pool.map(m=>m.r?RARITY[m.r].w:1/(1+Math.max(0,L-m.lvl)/5));let tot=w.reduce((a,b)=>a+b,0),r=Math.random()*tot;
+  for(let i=0;i<pool.length;i++){r-=w[i];if(r<=0)return pool[i]}return pool[0]}
 function genCar(t,easy){
-  const pool=MODELS.filter(m=>m.lvl<=S.level+1),m=pick(pool);
+  const m=pickModel(S.level);
   const year=ri(m.yr[0],m.yr[1]),age=Math.max(1,2026-year);
-  const km=Math.round(clamp(age*(Math.random()<.15?rnd(4000,8000):rnd(10000,19000)),40000,420000)/1000)*1000;
-  const fr=clamp(1-(year-m.yr[0])/(m.yr[1]-m.yr[0]+1),0,1);
-  const base=r10((m.base[1]-(m.base[1]-m.base[0])*fr)*clamp(1.15-km/600000,.7,1.1));
+  const km=Math.round((m.r?clamp(age*rnd(2500,9000),25000,280000):clamp(age*(Math.random()<.15?rnd(4000,8000):rnd(10000,19000)),40000,420000))/1000)*1000;
+  const fr=clamp(1-(year-m.yr[0])/(m.yr[1]-m.yr[0]+1),0,1)*(m.r>=2?.3:1);
+  const en=pick(m.eng).split("|"),em=+(en[1]||1);
+  const base=r10((m.base[1]-(m.base[1]-m.base[0])*fr)*clamp(1.15-km/600000,.7,1.1)*em*(m.r>=2?clamp(1.2-km/900000,.85,1.2):1));
+  const tune=easy?null:rollTune(m);
   const pool2=FAULTS.filter(f=>!f.rare&&(f.found!=="lift"||S.level>=3));
   const keys=[...pool2].sort(()=>Math.random()-.5).slice(0,easy?1:ri(0,4)).map(f=>f.key);
   if(km/age<9000&&!keys.includes("odo")&&Math.random()<.65) keys.push("odo");
   const orig=origRoll();if(orig==="de"&&!keys.includes("odo")&&Math.random()<.3)keys.push("odo");
   const auction=S.level>=3&&Math.random()<.22;
-  const c={id:id(),make:m.make,model:m.model,body:m.body,year,km,color:pick(COLORS),base,
+  const c={id:id(),make:m.make,model:m.model,body:m.body,eng:en[0],year,km,color:carColor(m,year),base,rar:m.r||0,tune,
     faults:keys.map(k=>({key:k,known:false,fix:null,disclosed:false,scrap:Math.random()<.6})),clean:ri(25,78),seller:pick(SELLERS),claim:pick(CLAIMS),
     orig,insp:{},exp:t+rnd(5,13)*60000,paid:0,inv:0,listed:false,price:0,honest:true,haggles:0,hot:false,auto:0,arrive:0,job:null,auction};
   const tv=value(c,"true"),r=Math.random();
   let f=easy?.72:r<.25?rnd(.55,.75):r<.75?rnd(.75,.95):rnd(.95,1.15);
   if(!easy&&keys.length>=2&&Math.random()<.5) f=value(c,"none")/tv*rnd(.8,.95);
+  if(tune){f*=1+tuneHit(c)*rnd(1.2,2.2);c.claim=pick(TUNE_CLAIMS).replace("{s}",(ri(15,40)*100).toLocaleString("lv-LV"))}
+  if(m.r){f*=rnd(.95,1.15)}
   c.ask=Math.max(150,r10(tv*f*CFG.price));c.min=r10(c.ask*rnd(.8,.94));c.hot=f<.78;
+  if(m.r){c.exp=t+rnd(3,6)*60000/(m.r>=2?1.4:1)}
   c.loc=rollLoc();
   if(!auction&&!easy&&S.level>=5&&Math.random()<.2){const k=pick(Object.keys(EUC));c.eu=k;c.loc={eu:k};c.orig="de";c.seller=`${EUC[k].g} dīleris`;c.claim=pick(EUCL);
     c.ask=Math.max(150,r10(c.ask*.84));c.min=r10(c.ask*rnd(.86,.95));c.clean=Math.max(c.clean,55);c.exp=t+rnd(8,15)*60000}
@@ -250,6 +241,7 @@ function genCar(t,easy){
 function value(c,mode){
   let v=c.base*(.88+.12*c.clean/100)*(S.pulse&&S.pulse.body===c.body?S.pulse.mult:1)*origMult(c)*(1+.03*(+c.ta||0))*(c.detail?1.05:1)*(c.war?1.06:1)*(1+.02*c.faults.filter(f=>f.fix==="orig").length);
   if(mode!=="true"&&c.boost)v+=c.base*c.boost;
+  if(c.tune)v-=c.base*tuneHit(c);
   for(const fa of c.faults){if(fa.fix)continue;const f=F(fa.key);if(mode==="known"&&fa.masked)continue;
     if(mode==="true"||(mode==="known"&&fa.known)||(mode==="buyer"&&fa.disclosed)) v-=c.base*f.hit}
   return Math.max(80,v);
@@ -1302,7 +1294,12 @@ const MYTRAIT={
   Toyota:{n:"Nenogalināms",d:"Uzticamība +12.",rel:12},Honda:{n:"Japāņu precizitāte",d:"Uzticamība +10.",rel:10},
   VW:{n:"Darba zirgs",d:"Praktiskums +10.",pra:10},Volvo:{n:"Zviedru tanks",d:"Uzticamība +6, praktiskums +6.",rel:6,pra:6},
   Mercedes:{n:"Zvaigzne uz pārsega",d:"Statuss +10.",sts:10},Audi:{n:"Četri apļi",d:"Statuss +8.",sts:8},
-  Lada:{n:"Labo ar āmuru",d:"Apkope par pusi lētāka.",svc:.5}};
+  Lada:{n:"Labo ar āmuru",d:"Apkope par pusi lētāka.",svc:.5},
+  "Škoda":{n:"Gudrā izvēle",d:"Praktiskums +8, apkope lētāka.",pra:8,svc:.85},Opel:{n:"Detaļas visur",d:"Apkope par 20% lētāka.",svc:.8},
+  Ford:{n:"Šrotā vienmēr ir",d:"Apkope par 15% lētāka, praktiskums +4.",svc:.85,pra:4},Subaru:{n:"Pilnpiedziņa",d:"Uzticamība +8.",rel:8},
+  Mazda:{n:"Prieks braukt",d:"Statuss +4, uzticamība +4.",sts:4,rel:4},Lexus:{n:"Klusā greznība",d:"Uzticamība +14, statuss +6.",rel:14,sts:6},
+  Porsche:{n:"Visi skatās",d:"Statuss +18, apkope dārga.",sts:18,svc:1.6},"Land Rover":{n:"Kungs uz ceļa",d:"Statuss +10, bet uzticamība −8.",sts:10,rel:-8},
+  Mitsubishi:{n:"Nenoslāpējams",d:"Uzticamība +6.",rel:6},Peugeot:{n:"Mīksta balstiekārta",d:"Praktiskums +5.",pra:5},Renault:{n:"Lēti uzturēt",d:"Apkope par 15% lētāka.",svc:.85}};
 const MYP=[
   {k:"hitch",n:"Sakabe",lvl:1,cost:70,eff:{pra:12},plus:"Praktiskums +12: auto atvest aiz troses vieglāk.",minus:"Nekā. Lētākais uzlabojums."},
   {k:"box",n:"Jumta kaste",lvl:1,cost:90,eff:{pra:9,sts:-4},plus:"Praktiskums +9: detaļas un riepas līdzi.",minus:"Statuss −4: izskaties pēc atvaļinājuma tūrista."},
@@ -1316,9 +1313,9 @@ const MYP=[
   {k:"chip",n:"Dzinēja čipošana",lvl:11,cost:780,eff:{rel:-8,cost:1},fast:.15,plus:"Darbi par 15% ātrāki: pa šoseju lido.",minus:"Uzticamība −8, izmaksas +€1 dienā."}];
 const hasP=k=>!!(S.my&&(S.my.parts||[]).includes(k));
 function carStats(c,parts){const age=Math.max(1,2026-(c.year||2000)),T=MYTRAIT[c.make]||{};
-  let sts=clamp(8+c.base/70+(["BMW","Mercedes","Audi"].includes(c.make)?14:0)+(c.body==="suv"?6:0),3,90);
+  let sts=clamp(8+c.base/70+(["BMW","Mercedes","Audi","Lexus","Porsche","Land Rover","Bentley","Tesla"].includes(c.make)?14:0)+(c.body==="suv"?6:0)+(c.body==="coupe"?10:0)+(c.rar||0)*6+(c.tune?6:0),3,90);
   let rel=clamp(88-age*1.1-(c.km||200000)/9000,8,95);
-  let pra={wagon:62,suv:58,hatch:44,sedan:38}[c.body]||40;
+  let pra={wagon:62,suv:58,hatch:44,sedan:38,van:72,coupe:20}[c.body]||40;
   let cost=Math.round(2+c.base*.0015);
   sts+=T.sts||0;rel+=T.rel||0;pra+=T.pra||0;
   for(const k of parts||[]){const p=MYP.find(x=>x.k===k);if(!p)continue;sts+=p.eff.sts||0;rel+=p.eff.rel||0;pra+=p.eff.pra||0;cost+=p.eff.cost||0}
@@ -1398,7 +1395,7 @@ function mySell(){const m=S.my;if(!m)return;if(m.driveUntil>now()){toast("Auto i
 const COLL_LVL=8;
 function collCap(){return 2+(S.tier>=4?1:0)+(S.tier>=6?1:0)+(S.tier>=8?2:0)}
 function collOk(){if(S.level<COLL_LVL){toast(`Kolekcija atveras ${COLL_LVL}. līmenī.`,"bad");return false}if(S.coll.length>=collCap()){toast("Kolekcija pilna.","bad");return false}return true}
-function collVal(x){const days=Math.max(0,S.day-x.since),cl=x.car.year<2000;return r10(x.car.base*Math.min(cl?1.8:1.35,1+(cl?.012:.005)*days))}
+function collVal(x){const days=Math.max(0,S.day-x.since),cl=x.car.year<2000,R=RARITY[x.car.rar||0],k=R?R.coll:1;return r10(x.car.base*Math.min((cl?1.8:1.35)*k,1+(cl?.012:.005)*k*k*days))}
 function collWorth(){return (S.coll||[]).reduce((s,x)=>s+collVal(x),0)}
 function toColl(cid){const c=find(cid);if(!c||c.listed||c.job||c.arrive||!collOk())return;S.owned=S.owned.filter(x=>x.id!==cid);S.coll.push({id:id(),car:c,since:S.day});snd("done");toast(`🏛️ ${c.make} ${c.model} nolikts kolekcijā. Reti auto stāvot kļūst dārgāki.`,"good");closeSheet();render()}
 function fromColl(xid){const x=S.coll.find(y=>y.id===xid);if(!x)return;if(S.owned.length>=slotsMax()){toast("Plačā nav vietas.","bad");return}
@@ -1749,13 +1746,13 @@ function vMap(){const t=now(),riga=mapMode()==="riga",L=S.mapL||{cars:1,lots:1,r
 /* ---------------- REĢISTRĀCIJA ---------------- */
 const CITIES=["Rīga","Jūrmala","Ogre","Jelgava","Sigulda","Cēsis","Valmiera","Liepāja","Ventspils","Daugavpils","Rēzekne","Tukums"];
 const STARTERS=[
-  {make:"Lada",model:"2107",body:"sedan",year:1996,km:288000,color:"#6b7f5a",base:650,clean:55,cost:0,tag:"Bez maksas",d:"Padomju klasika. Lēti uzturēt, bet ziemas rītos mēdz nesaiet."},
-  {make:"VW",model:"Passat universālis",body:"wagon",year:2001,km:315000,color:"#8a94a3",base:1100,clean:65,cost:250,tag:"Praktiskais",d:"Liels bagāžnieks: nopirktie auto atbrauc ātrāk, haltūras maksā vairāk."},
-  {make:"BMW",model:"318i E36",body:"sedan",year:1995,km:286000,color:"#3b3b44",base:1380,clean:70,cost:450,tag:"Statuss",d:"Pircēji redz, ka tev iet labi. BMW pircēji maksā par 5% vairāk."},
-  {make:"Toyota",model:"Corolla",body:"hatch",year:2002,km:240000,color:"#c9c2b3",base:1250,clean:75,cost:350,tag:"Uzticamais",d:"Saiet jebkurā salā. Garlaicīgi, bet bez pārsteigumiem."}];
+  {make:"Lada",model:"2107",eng:"1.5",body:"sedan",year:1996,km:288000,color:"#6b7f5a",base:650,clean:55,cost:0,tag:"Bez maksas",d:"Padomju klasika. Lēti uzturēt, bet ziemas rītos mēdz nesaiet."},
+  {make:"VW",model:"Passat B5",eng:"1.9 TDI",body:"wagon",year:2001,km:315000,color:"#8a94a3",base:1100,clean:65,cost:250,tag:"Praktiskais",d:"Liels bagāžnieks: nopirktie auto atbrauc ātrāk, haltūras maksā vairāk."},
+  {make:"BMW",model:"3. sērija E36",eng:"318i",body:"sedan",year:1995,km:286000,color:"#3b3b44",base:1380,clean:70,cost:450,tag:"Statuss",d:"Pircēji redz, ka tev iet labi. BMW pircēji maksā par 5% vairāk."},
+  {make:"Toyota",model:"Corolla E12",eng:"1.4",body:"sedan",year:2002,km:240000,color:"#c9c2b3",base:1250,clean:75,cost:350,tag:"Uzticamais",d:"Saiet jebkurā salā. Garlaicīgi, bet bez pārsteigumiem."}];
 let ONB={step:1,nick:"",lot:"",city:"Rīga",cars:null,my:0,err:""};
 const ONB_N=4;
-function obStarter(i){const s=STARTERS[i];return {...myStarter(),make:s.make,model:s.model,body:s.body,year:s.year,km:s.km,color:s.color,base:s.base,clean:s.clean,cond:80}}
+function obStarter(i){const s=STARTERS[i];return {...myStarter(),make:s.make,model:s.model,eng:s.eng,body:s.body,year:s.year,km:s.km,color:s.color,base:s.base,clean:s.clean,cond:80}}
 function renderOnboard(){
   let el=document.getElementById("onb");
   if(el&&+el.dataset.step===ONB.step&&!ONB.dirty)return;
@@ -1787,7 +1784,7 @@ function renderOnboard(){
   if(ONB.step===4){if(!ONB.cars){ONB.cars=[];for(let k=0;k<80&&ONB.cars.length<3;k++){const c=genCar(now(),true);if(!c.auction&&c.ask<=1500-STARTERS[ONB.my].cost-150&&!ONB.cars.some(x=>x.model===c.model))ONB.cars.push(c)}}
     const money=S.money-STARTERS[ONB.my].cost;
     body=`<h2>Pirmais auto pārdošanai</h2><p class="sub2">Tev paliek ${eur(money)}. Izvēlies pirmo auto, ko nopirkt, sakopt un pārdot dārgāk. To atvedīs uz <b>${esc(ONB.lot)}</b>.</p>
-    <div class="obcars">${ONB.cars.map((c,i)=>`<button class="obcar" onclick="obFinish(${i})">${carSvg(c,150)}<b>${c.make} ${c.model}</b><span class="sub2">${c.year} · ${c.km.toLocaleString("lv-LV")} km</span><span class="pr">${eur(c.ask)}</span></button>`).join("")}</div>
+    <div class="obcars">${ONB.cars.map((c,i)=>`<button class="obcar" onclick="obFinish(${i})">${carSvg(c,150)}<b>${c.make} ${c.model}</b><span class="sub2">${c.eng?c.eng+" · ":""}${c.year} · ${c.km.toLocaleString("lv-LV")} km</span><span class="pr">${eur(c.ask)}</span></button>`).join("")}</div>
     <div class="row" style="margin-top:12px">${back(3)}</div>`}
   el.innerHTML=`<div class="onb-in"><div class="onb-logo"><svg class="mk" aria-hidden="true"><use href="#apMark"/></svg><span>A-<b>PLACIS</b></span></div><div class="onb-tag">lietotu auto tirgotāja spēle</div>
     <div class="onb-card"><div class="obdots">${dots}<span>${ONB.step}/${ONB_N}</span></div>${body}</div></div>`;
@@ -1999,7 +1996,7 @@ function tick(t){
   for(const c of S.market)if(c.auction&&c.lastBy==="tu"&&c.npcAt&&t>=c.npcAt){
     if(c.npcMax>=c.bid+c.step){c.bid+=c.step;c.lastBy=pick(SELLERS);c.npcAt=0;if(c.exp-t<15000)c.exp=t+15000;if(!SILENT)snd("bad");ch=true}else c.npcAt=0}
   if(t>=S.nextSpawn){S.nextSpawn=t+rnd(30,70)*1000;
-    if(S.market.length<6+S.tier*2){const c=genCar(t);S.market.push(c);ch=true;if(!SILENT&&c.hot)toast(`🔥 Tirgū izdevīgs ${c.make} ${c.model} par ${eur(c.ask)}!`)}}
+    if(S.market.length<6+S.tier*2){const c=genCar(t);S.market.push(c);ch=true;if(!SILENT&&c.rar){snd("coin");toast(`${RARITY[c.rar].ic} ${RARITY[c.rar].n} retums tirgū: ${c.make} ${c.model}! Pazudīs ātri.`,"good")}else if(!SILENT&&c.hot)toast(`🔥 Tirgū izdevīgs ${c.make} ${c.model} par ${eur(c.ask)}!`)}}
   // atkritumi
   if(t>=S.nextTrash){S.nextTrash=t+rnd(50,110)*1000;if(S.trash.length<7){S.trash.push(mkTrash());ch=true}if(TL("lot").auto&&S.trash.length>=3){const sv=SILENT;SILENT=true;[...S.trash].forEach(x=>collectTrash(x.id));SILENT=sv}}
   // piegādes un darbi
@@ -2223,7 +2220,7 @@ function picket(x0,x1,y,alongY,col){let f="";
   if(!alongY){for(let x=x0;x<x1;x+=.36)f+=box(x,y,0,.09,.06,.72,col);f+=box(x0,y-.01,.48,x1-x0,.04,.07,col)+box(x0,y-.01,.2,x1-x0,.04,.07,col)}
   else{for(let yy=x0;yy<x1;yy+=.36)f+=box(y,yy,0,.06,.09,.72,col);f+=box(y-.01,x0,.48,.04,x1-x0,.07,col)+box(y-.01,x0,.2,.04,x1-x0,.07,col)}
   return f}
-const TRAFFIC=[{color:"#c7392f",make:"VW",model:"Golf",faults:[],clean:90},{color:"#eeeae0",make:"Volvo",model:"V70",faults:[],clean:90},{color:"#2f6db5",make:"Toyota",model:"RAV4",faults:[],clean:90},{color:"#2b2b33",make:"Audi",model:"A4",faults:[],clean:90}];
+const TRAFFIC=[{color:"#c7392f",make:"VW",model:"Golf IV",faults:[],clean:90},{color:"#eeeae0",make:"Volvo",model:"V70 II",faults:[],clean:90},{color:"#2f6db5",make:"Toyota",model:"RAV4 III",faults:[],clean:90},{color:"#2b2b33",make:"Audi",model:"A4 B6",faults:[],clean:90}];
 function towTruck(c,x,y){const sh=shapeOf(c),Lc=clamp((sh.x2-sh.x1)/240*3.75,2.9,3.75),bl=Math.max(3.9,Lc+.4);
   let s=qZ(x-.1,y-.05,x+bl+1.7,y+1.85,.005,"rgba(0,0,0,.3)");
   s+=box(x,y+.15,.32,bl+1.5,1.4,.22,"#34323e");
@@ -2246,20 +2243,20 @@ function deliverySvg(c,t,stopX,yy){
   return `<g pointer-events="none"><animateTransform attributeName="transform" type="translate" values="0 0;${dx} ${dy};${dx} ${dy}" keyTimes="0;.75;1" calcMode="spline" keySplines=".3 0 .4 1;0 0 1 1" dur="${tot}s" begin="-${el.toFixed(1)}s" fill="freeze"/>${body}${blink}${tag}</g>`}
 const L0=c=>{const sh=shapeOf(c);return clamp((sh.x2-sh.x1)/240*3.75,2.9,3.75)};
 const bl0=c=>Math.max(3.9,L0(c)+.4);
-const POLICE_CAR={color:"#f2f4f8",make:"Škoda",model:"Octavia",faults:[],clean:100};
+const POLICE_CAR={color:"#f2f4f8",make:"Škoda",model:"Octavia II",faults:[],clean:100};
 /* izometriskais ritenis: riepa, sāns, disks ar 5 spieķiem, rumba */
-function isoWheel(cx,Y,cz,r){const ring=(k,dy)=>{const a=[];for(let i=0;i<16;i++){const t=i/16*Math.PI*2;a.push(P(cx+r*k*Math.cos(t),Y+dy,cz+r*k*Math.sin(t)))}return a};
-  let s=poly(ring(1,0),"#121118")+poly(ring(.86,.004),"#24232b")+poly(ring(.62,.008),"#b8bcc8")+poly(ring(.5,.01),"#8a8e9c");
+function isoWheel(cx,Y,cz,r,rc){const ring=(k,dy)=>{const a=[];for(let i=0;i<16;i++){const t=i/16*Math.PI*2;a.push(P(cx+r*k*Math.cos(t),Y+dy,cz+r*k*Math.sin(t)))}return a};
+  let s=poly(ring(1,0),"#121118")+poly(ring(.86,.004),"#24232b")+poly(ring(rc?.7:.62,.008),rc||"#b8bcc8")+poly(ring(.5,.01),rc?shade(rc,-.25):"#8a8e9c");
   for(let i=0;i<5;i++){const t=i/5*Math.PI*2+.3;s+=`<polyline points="${pt([P(cx+r*.12*Math.cos(t),Y+.012,cz+r*.12*Math.sin(t)),P(cx+r*.5*Math.cos(t),Y+.012,cz+r*.5*Math.sin(t))])}" stroke="#d6d9e2" stroke-width="1.3"/>`}
   return s+poly(ring(.14,.014),"#5c6070")+poly(ring(.55,.011).slice(1,6),"none",'stroke="rgba(255,255,255,.45)" stroke-width=".8"')}
 const lerpP=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];
 /* izometriskais auto: virsbūve ar ēnojumu, slīps salons, tonēti stikli, lukturi (naktī spīd), arkas, riteņi */
 function isoCar(c,x,y,o={}){
-  const sh=shapeOf(c),span=sh.x2-sh.x1,suv=sh.t==="suv",rv=!!o.rev;
+  const sh=shapeOf(c),span=sh.x2-sh.x1,suv=sh.t==="suv"||sh.t==="van",rv=!!o.rev,TU=c.tune||[],tu=k=>TU.includes(k);
   // modeļa raksturs: restes stils, riteņu izmērs, kantainība
-  const GR={"BMW 3. sērija":"kidney","Audi A4":"frame","Audi Q7":"frame","Mercedes E klase":"merc","Lada 2107":"lada","Volvo V70":"volvo","Volvo XC90":"volvo","VW Golf":"slim","VW Passat":"slim","Škoda Octavia":"slim","Toyota RAV4":"slim","Toyota Corolla":"slim","Honda Civic":"slim"}[c.make+" "+c.model]||"";
+  const GR=MODEL_G[c.make+" "+c.model]||MAKE_GR[c.make]||"";
   const wr=clamp(sh.wr/15*.3,.27,.37),boxy=!!sh.boxy;
-  const col=c.color,L=clamp(span/240*3.75,2.9,3.75),D=suv?1.65:1.55,zb=sh.wr>=17?.36:.28,hb=clamp((sh.wy-sh.belt)/30*.52,.45,.6)+(suv?.07:0);
+  const col=c.color,L=clamp(span/240*3.75,2.9,3.75),D=suv?1.65:1.55,zb=(sh.wr>=17?.36:.28)-(tu("low")?.09:0),hb=clamp((sh.wy-sh.belt)/30*.52,.45,.6)+(suv?.07:0);
   let cab=[((Math.max(sh.rw,sh.x1)+sh.rx1)/2-sh.x1)/span*L,((sh.rx2+sh.ws)/2-sh.x1)/span*L,clamp((sh.belt-sh.roof)/24*.48,.42,.6)];
   if(rv)cab=[L-cab[1],L-cab[0],cab[2]];
   const known=k=>c.faults.some(f=>f.key===k&&f.known&&!f.fix),nf=nightF(now());
@@ -2267,6 +2264,8 @@ function isoCar(c,x,y,o={}){
   // mīksta ēna
   let s=poly([P(x-.25,y-.12,0),P(x+L+.3,y-.12,0),P(x+L+.3,y+D+.3,0),P(x-.25,y+D+.3,0)],"rgba(0,0,0,.42)",'filter="url(#cshB)"');
   s+=qZ(x+.1,y+.08,x+L-.1,y+D-.05,.004,"rgba(0,0,0,.35)");
+  const NEON=["#2ef2ff","#ff3df0","#7cff4f","#5b6bff"][(c.id?c.id.charCodeAt(c.id.length-1):0)%4];
+  if(tu("neon"))s+=poly([P(x-.15,y-.1,0),P(x+L+.15,y-.1,0),P(x+L+.15,y+D+.12,0),P(x-.15,y+D+.12,0)],NEON,`opacity="${(.35+nightF(now())*.4).toFixed(2)}" filter="url(#cshB)"`);
   // apakša un virsbūve
   s+=box(x+.08,y+.06,zb-.1,L-.16,D-.12,.12,"#15141b");
   s+=box(x,y,zb,L,D,hb,col,{left:md,right:dk,top:lt});
@@ -2276,6 +2275,7 @@ function isoCar(c,x,y,o={}){
   // bamperi
   const bc=GR==="lada"||(sh.chrome&&boxy)?"#d6dae2":"#1c1b23";
   s+=qX(x+L+.004,y+.04,y+D-.04,zb,zb+.11,bc)+qY(x,x+.32,yD+.001,zb,zb+.16,bc)+qY(x+L-.32,x+L,yD+.001,zb,zb+.16,bc);
+  if(tu("kit"))s+=qY(x+.5,x+L-.5,yD+.0016,zb-.04,zb+.1,"#17161d")+qX(x+L+.006,y+.02,y+D-.02,zb-.05,zb+.04,"#17161d")+qX(x+L+.007,y+.3,y+D-.3,zb+.04,zb+.12,"#0e0d12");
   if(suv)s+=qY(x+.05,x+L-.05,yD+.0015,zb,zb+.2,"#2a2a31")+qX(x+L+.0045,y+.05,y+D-.05,zb,zb+.13,"#2a2a31");
   // kapots/bagāžnieks gaišāks, ar atspīdumu
   const hx0=rv?x:x+cab[1],hx1=rv?x+cab[0]:x+L;
@@ -2305,10 +2305,11 @@ function isoCar(c,x,y,o={}){
     else if(GR==="lada"){s+=qX(gx,y+.44,y+D-.44,zb+.2,zb+.38,"#cfd3da");for(let i=0;i<7;i++)s+=qX(gx+.001,y+.48+i*(D-.96)/7,y+.5+i*(D-.96)/7,zb+.21,zb+.37,"#2a2a33")}
     else if(GR==="volvo"){s+=qX(gx,y+.5,y+D-.5,zb+.18,zb+.42,"#16151c",CH)+`<polyline points="${pt([P(gx+.002,y+.52,zb+.2),P(gx+.002,y+D-.52,zb+.4)])}" stroke="#d9dde5" stroke-width="1"/>`}
     else if(GR==="slim")s+=qX(gx,y+.45,y+D-.45,zb+.3,zb+.4,"#18171f",CH)+qX(gx,y+.55,y+D-.55,zb+.12,zb+.22,"#18171f");
+    else if(GRS[GR])s+=grillSvg(GRS[GR],gx,mY,zb,D);
     else{s+=qX(gx,y+.5,y+D-.5,zb+.2,zb+.36,sh.chrome||sh.grille?"#c9ced8":"#1d1c24");for(let i=1;i<4;i++)s+=qX(gx+.001,y+.5,y+D-.5,zb+.2+i*.04,zb+.215+i*.04,"rgba(0,0,0,.35)")}}
   if(nf>.35){const g=(nf*.95).toFixed(2);for(const yy of [y+.1+lw/2,y+D-.1-lw/2]){const[a,b]=P(x+L+.02,yy,lzz+lz/2);s+=`<circle cx="${a.toFixed(1)}" cy="${b.toFixed(1)}" r="${rv?6:9}" fill="url(#${rv?"tlG":"hlG"})" opacity="${g}"/>`}}
   // salons: slīps vējstikls un aizmugurējais logs
-  const fs=suv?.24:boxy?.2:sh.round?.42:.33,rs=sh.t==="wagon"||suv?.05:sh.t==="hatch"?.13:.24;
+  const fs=suv?.24:boxy?.2:sh.round?.42:.33,rs=sh.t==="wagon"||suv?.05:sh.t==="coupe"?.32:sh.t==="hatch"?.13:.24;
   const s1=rv?rs:fs,s0=rv?fs:rs,si=boxy?.06:sh.round?.17:.11,zt=z0+cab[2],x0=x+cab[0],x1=x+cab[1],yA=y+.07,yB=y+D-.07;
   const sb=[P(x0,yB,z0),P(x1,yB,z0),P(x1-s1,yB-si,zt),P(x0+s0,yB-si,zt)];
   const eb=[P(x1,yA,z0),P(x1,yB,z0),P(x1-s1,yB-si,zt),P(x1-s1,yA+si,zt)];
@@ -2317,7 +2318,7 @@ function isoCar(c,x,y,o={}){
   const ins=(q,k)=>{const cx=(q[0][0]+q[1][0]+q[2][0]+q[3][0])/4,cy=(q[0][1]+q[1][1]+q[2][1]+q[3][1])/4;return q.map(p=>lerpP(p,[cx,cy],k))};
   // sānu logi ar B statni
   const w=ins(sb,.12),wm0=lerpP(w[0],w[1],.5),wm1=lerpP(w[3],w[2],.5),bp=.035;
-  const glass=known("glass")?"url(#glassC)":"url(#glassG)";
+  const glass=known("glass")?"url(#glassC)":tu("tint")?"#0a0c12":"url(#glassG)";
   s+=poly([w[0],lerpP(w[0],w[1],.5-bp),lerpP(w[3],w[2],.5-bp),w[3]],glass)+poly([lerpP(w[0],w[1],.5+bp),w[1],w[2],lerpP(w[3],w[2],.5+bp)],glass);
   s+=poly([lerpP(w[0],w[1],.08),lerpP(w[0],w[1],.2),lerpP(w[3],w[2],.12),lerpP(w[3],w[2],.04)],"rgba(255,255,255,.22)");
   // priekšējais/aizmugurējais stikls
@@ -2331,7 +2332,10 @@ function isoCar(c,x,y,o={}){
   if(SNOWY&&!o.noSnow){s+=poly(ins(rf,.04).map(p=>[p[0],p[1]-1.5]),"#f4f7fb")+qZ(hx0+.05,y+.1,hx1-.05,y+D-.1,z0+.004,"rgba(244,247,251,.85)")}
   if(o.police)s+=qY(x+.3,x+L-.3,yD+.005,zb+.12,zb+.3,"#2a55c9")+faceText(x+L/2,yD+.006,zb+.24,"POLICIJA",7,"#fff");
   if(o.light){const[a,b]=P(x+(cab[0]+cab[1])/2,y+D/2,zt);s+=`<rect x="${a-8}" y="${b-6}" width="16" height="5" rx="2"><animate attributeName="fill" values="#2f6bff;#ff3048;#2f6bff" dur=".7s" repeatCount="indefinite"/></rect>`}
-  s+=isoWheel(x+.72,yD+.01,wz,wr)+isoWheel(x+L-.72,yD+.01,wz,wr);
+  const rimC=tu("rims")?["#d9b54a","#1b1b22","#e8e8ee","#c0392b"][(c.year||0)%4]:null;
+  s+=isoWheel(x+.72,yD+.01,wz,wr,rimC)+isoWheel(x+L-.72,yD+.01,wz,wr,rimC);
+  if(tu("wing")&&(sh.t==="hatch"||sh.t==="van")){const sx=rv?x1-s1-.14:x0+s0-.2;s+=box(sx,yA+.08,zt-.02,.3,D-.3,.07,"#111",{top:"#262530"})}else if(tu("wing")){const wx0=rv?x+L-.42:x+.06,wh=z0+.16;for(const yy of [yA+.25,yB-.3])s+=box(wx0+.12,yy,z0,.05,.05,.16,"#111");s+=box(wx0,yA+.05,wh,.36,D-.24,.05,tu("kit")?"#111":dk,{top:tu("kit")?"#222":md})}
+  if(tu("pipe")){const[ea,eb]=P(rv?x+L+.02:x-.02,y+D-.45,zb+.05);s+=`<ellipse cx="${ea.toFixed(1)}" cy="${eb.toFixed(1)}" rx="3.2" ry="2.4" fill="#2a2a2f" stroke="#cfd3da" stroke-width="1.1"/>`}
   if(sh.spoiler){const sx=rv?x1-s1-.1:x0+s0-.12;s+=box(sx,yA+.14,zt-.03,.2,D-.42,.06,dk,{top:md})}
   // kontūra
   s+=poly([P(x,yD,zb),P(x+L,yD,zb),P(x+L,y,zb),P(x+L,y,z0),P(x1,yA,z0),P(x1-s1,yA+si,zt),P(x0+s0,yA+si,zt),P(x0+s0,yB-si,zt),P(x0,yB,z0),P(x,yD,z0)],"none",'stroke="rgba(10,8,20,.45)" stroke-width=".7" stroke-linejoin="round"');
@@ -2667,27 +2671,10 @@ function sceneSvg(){
 let gid=0;
 /* Katram modelim savs siluets (bez emblēmām). x1/x2 aizmugure/priekša, roof jumts, belt logu apakša,
    rw/dk aizmugurējā stikla pamats, rx1/rx2 jumta gali, ws/hood vējstikla pamats, wb riteņi, wr rādiuss */
-const SHAPES={
-  "Lada 2107":     {t:"sedan",x1:20,x2:222,roof:27,belt:52,rw:66,dk:52,rx1:84,rx2:146,ws:162,hood:52,wr:13,wb:[60,180],chrome:1,boxy:1,grille:1},
-  "Toyota Corolla":{t:"sedan",x1:16,x2:226,roof:26,belt:50,rw:68,dk:49,rx1:98,rx2:148,ws:178,hood:51,wr:15,wb:[60,182]},
-  "Audi A4":       {t:"sedan",x1:14,x2:228,roof:27,belt:49,rw:66,dk:48,rx1:98,rx2:150,ws:182,hood:51,wr:16,wb:[58,186]},
-  "BMW 3. sērija": {t:"sedan",x1:14,x2:228,roof:28,belt:50,rw:64,dk:49,rx1:94,rx2:140,ws:170,hood:51,wr:16,wb:[56,190],kink:1},
-  "Mercedes E klase":{t:"sedan",x1:10,x2:232,roof:26,belt:49,rw:64,dk:48,rx1:96,rx2:148,ws:180,hood:50,wr:16,wb:[56,190],chrome:1},
-  "Opel Astra":    {t:"hatch",x1:38,x2:222,roof:26,belt:50,rw:40,dk:40,rx1:62,rx2:138,ws:170,hood:52,wr:15,wb:[76,180]},
-  "Renault Clio":  {t:"hatch",x1:46,x2:214,roof:27,belt:51,rw:48,dk:42,rx1:70,rx2:128,ws:164,hood:55,wr:14,wb:[80,174],round:1},
-  "Peugeot 307":   {t:"hatch",x1:40,x2:220,roof:22,belt:50,rw:42,dk:38,rx1:66,rx2:118,ws:172,hood:55,wr:15,wb:[76,180]},
-  "VW Golf":       {t:"hatch",x1:40,x2:220,roof:25,belt:50,rw:41,dk:33,rx1:56,rx2:136,ws:166,hood:52,wr:15,wb:[76,178],cpil:13},
-  "Honda Civic":   {t:"hatch",x1:36,x2:222,roof:27,belt:49,rw:37,dk:46,rx1:82,rx2:130,ws:168,hood:54,wr:15,wb:[74,180],spoiler:1},
-  "Ford Focus":    {t:"wagon",x1:14,x2:226,roof:26,belt:50,rw:15,dk:30,rx1:22,rx2:146,ws:176,hood:52,wr:15,wb:[58,182],rails:1},
-  "Škoda Octavia": {t:"wagon",x1:12,x2:228,roof:26,belt:50,rw:13,dk:30,rx1:22,rx2:148,ws:178,hood:51,wr:15,wb:[58,184],rails:1},
-  "Volvo V70":     {t:"wagon",x1:10,x2:228,roof:25,belt:50,rw:10,dk:27,rx1:14,rx2:148,ws:178,hood:50,wr:15,wb:[56,184],rails:1,tall:1,boxy:1},
-  "VW Passat":     {t:"wagon",x1:12,x2:228,roof:26,belt:49,rw:13,dk:31,rx1:24,rx2:148,ws:180,hood:50,wr:16,wb:[56,186],rails:1},
-  "Toyota RAV4":   {t:"suv",x1:34,x2:220,roof:18,belt:44,rw:35,dk:22,rx1:38,rx2:146,ws:170,hood:44,wr:17,wb:[72,180],spare:1},
-  "Volvo XC90":    {t:"suv",x1:10,x2:230,roof:16,belt:43,rw:11,dk:20,rx1:16,rx2:150,ws:178,hood:44,wr:18,wb:[54,188],rails:1,tall:1,boxy:1},
-  "Audi Q7":       {t:"suv",x1:8,x2:232,roof:18,belt:44,rw:10,dk:28,rx1:32,rx2:148,ws:180,hood:44,wr:18,wb:[54,190],rails:1},
-};
-const SHAPE_DEF={sedan:"Toyota Corolla",hatch:"Opel Astra",wagon:"Ford Focus",suv:"Toyota RAV4"};
-function shapeOf(c){const s=SHAPES[c.make+" "+c.model]||SHAPES[SHAPE_DEF[c.body]||"Opel Astra"];return {wy:s.t==="suv"?76:80,...s}}
+const SHAPES={};for(const m of MODELS)SHAPES[m.make+" "+m.model]={...SHAPE_TPL[m.tpl],...(m.o||{})};
+const SHAPE_DEF={sedan:"Toyota Corolla E12",hatch:"Opel Astra G",wagon:"Ford Focus I",suv:"Toyota RAV4 III",van:"VW Caddy III",coupe:"Audi TT 8N"};
+function shapeOf(c){const s=SHAPES[c.make+" "+c.model]||SHAPES[SHAPE_DEF[c.body]||"Opel Astra G"];return {wy:s.t==="suv"||s.t==="van"?76:80,...s}}
+const MODEL_G={};for(const m of MODELS)if(m.g)MODEL_G[m.make+" "+m.model]=m.g;
 function sideGeom(s){
   const {x1,x2,roof,belt,rx1,rx2,ws,hood,wr,wb,wy}=s,dk=s.dk,R=wr+3,bx=s.boxy;
   const rw=Math.max(s.rw,x1+5);
@@ -2719,7 +2706,7 @@ function isoDefs(nf){
   <radialGradient id="padG" cx=".5" cy=".5" r=".6"><stop offset="0" stop-color="#5a5f72"/><stop offset=".7" stop-color="#3a3d4d"/><stop offset="1" stop-color="#2a2c38"/></radialGradient>`;
 }
 function carSvg(c,w=220){
-  const sh=shapeOf(c),L=clamp((sh.x2-sh.x1)/240*3.75,2.9,3.75),D=sh.t==="suv"?1.65:1.55;
+  const sh=shapeOf(c),L=clamp((sh.x2-sh.x1)/240*3.75,2.9,3.75),D=sh.t==="suv"||sh.t==="van"?1.65:1.55;
   const x=(3.75-L)/2,a=-.3,b=4.05,ya=-.28,yb=2,th=.14;
   const pts=[P(a,ya,0),P(b,ya,0),P(b,yb,-th),P(a,yb,-th),P(0,0,2.1),P(3.75,0,2.1),P(b,yb,0)];
   const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]),m=4;
@@ -2897,10 +2884,11 @@ function carCard(c,mine){
   else if(c.arrive)top=`<div class="timer" style="background:var(--sky);color:#08263f">🚚 ${cd(c.arrive)}</div>`;
   else if(c.job)top=`<div class="timer" style="background:var(--acc2);color:#2a1200">🔧 ${cd(c.job.end)}</div>`;
   else if(c.listed)top=`<div class="timer" style="background:var(--acc);color:#2a1200">📰 tirgū</div>`;
-  return `<div class="car" onclick="openCar('${c.id}')">${top}
+  if(c.rar&&!mine&&!c.pl)top=`<div class="ribbon rar r${c.rar}">${RARITY[c.rar].n.toUpperCase()}</div>`+top.replace(/<div class="ribbon[^"]*">[^<]*<\/div>/g,'');
+  return `<div class="car${c.rar?" rar r"+c.rar:""}" onclick="openCar('${c.id}')">${top}
     <div class="stage">${carSvg(c,205)}</div>
-    <div class="body"><h4>${c.make} ${c.model}</h4>
-      <div class="spec">${c.year} · ${c.km.toLocaleString("lv-LV")} km · 🧽 ${c.clean}%</div>
+    <div class="body"><h4${c.rar?` style="color:${RARITY[c.rar].col}"`:""}>${c.make} ${c.model}</h4>
+      <div class="spec">${c.eng?c.eng+" · ":""}${c.year} · ${c.km.toLocaleString("lv-LV")} km · 🧽 ${c.clean}%</div>${carBadges(c)}
       ${mine?`<div class="row between" style="margin-top:6px"><div><div class="spec">iekšā</div><b>${eur(c.paid+c.inv)}</b></div><div style="text-align:right"><div class="spec">vērtība</div><b class="pos">${eur(value(c,"known"))}</b></div></div>
         ${c.job?`<div class="jobbar"><i data-s="${c.job.start}" data-e="${c.job.end}"></i></div>`:""}`
         :c.auction?`<div class="price" style="color:var(--sky)">${eur(c.bid)}</div><div class="quote">${c.lastBy==="tu"?"🙋 Tu esi vadībā":"Vada: "+esc(c.lastBy)}</div>`
@@ -3094,10 +3082,10 @@ function openCar(cid,keep){
         :fixOptsHtml(c,fa,f)}
     </div>`}).join(""):`<div class="sub2">${rk[2]>0?"Vainas vēl nav atrastas. Pārbaudi auto!":"Neko neatradi. Varbūt tiešām labs auto?"}</div>`;
   let h=`<div class="sheet-bg" onclick="if(event.target===this){closeSheet();render()}"><div class="sheet ${keep?"noanim":""}">
-    <div class="sheet-head"><div class="grab"></div><div style="flex:1;min-width:0"><h2>${c.make} ${c.model}</h2><div class="sub2">${c.year} · ${c.km.toLocaleString("lv-LV")} km · 🧽 ${c.clean}%${mine?"":` · ${c.seller}`}</div>${c.loc&&(!mine||c.arrive)?`<div class="sub2">📍 ${locName(c.loc)} · ${locKm(c.loc)} km${c.eu?" · piegāde cenā":""} <button class="linkbtn" onclick="showOnMap('${c.id}')">🗺️ Rādīt kartē</button></div>`:""}</div>
+    <div class="sheet-head"><div class="grab"></div><div style="flex:1;min-width:0"><h2${c.rar?` style="color:${RARITY[c.rar].col}"`:""}>${c.make} ${c.model}</h2><div class="sub2">${c.eng?c.eng+" · ":""}${c.year} · ${c.km.toLocaleString("lv-LV")} km · 🧽 ${c.clean}%${mine?"":` · ${c.seller}`}</div>${c.loc&&(!mine||c.arrive)?`<div class="sub2">📍 ${locName(c.loc)} · ${locKm(c.loc)} km${c.eu?" · piegāde cenā":""} <button class="linkbtn" onclick="showOnMap('${c.id}')">🗺️ Rādīt kartē</button></div>`:""}</div>
       <button class="iconbtn" onclick="closeSheet();render()">✕</button></div>
     <div class="hero">${carSvg(c,330)}</div>
-    <div class="tags">${c.orig&&c.orig!=="lv"?`<span class="tag ${c.reg?"good":"blue"}">${oInfo(c).ic} ${c.reg?"reģistrēts LV":oInfo(c).n}</span>`:`<span class="tag">🇱🇻 LV</span>`}${c.ta?`<span class="tag good">✅ svaiga TA</span>`:""}${kn[1]?`<span class="tag ${kn[1]}">${kn[0]}</span>`:""}<span class="tag">${{sedan:"sedans",hatch:"hečbeks",wagon:"universālis",suv:"apvidus"}[c.body]}</span>
+    <div class="tags">${c.orig&&c.orig!=="lv"?`<span class="tag ${c.reg?"good":"blue"}">${oInfo(c).ic} ${c.reg?"reģistrēts LV":oInfo(c).n}</span>`:`<span class="tag">🇱🇻 LV</span>`}${c.ta?`<span class="tag good">✅ svaiga TA</span>`:""}${kn[1]?`<span class="tag ${kn[1]}">${kn[0]}</span>`:""}<span class="tag">${BODY1[c.body]||c.body}</span>${carBadges(c,1)}
       ${S.pulse.body===c.body?`<span class="tag blue">📈 šodien pieprasīts</span>`:""}
       ${!mine?`<span class="tag">⏳ ${cd(c.exp)}</span>`:c.arrive?`<span class="tag blue">🚚 atbrauks pēc ${cd(c.arrive)}</span>${skipBtn("arr",c.id)}`:""}</div>
     ${!mine&&!c.auction?`<div class="quote" style="font-size:14px;margin-top:8px">💬 „${c.claim}” · ${c.seller}</div>`:""}${c.story?`<div class="sub2" style="margin-top:6px">📜 ${c.story}</div>`:""}
@@ -3108,7 +3096,7 @@ function openCar(cid,keep){
     <div class="step"><h4><span class="n">1</span>Atrodi vainas <span class="sub2" style="margin-left:auto">⚡ ${S.energy}/${maxE()}</span></h4>
       <div class="risk">Nezināmais risks: <span style="color:${rk[1]}">${rk[0]}</span><div class="bar"><i style="width:${rk[2]*100}%;background:${rk[1]}"></i></div></div>
       <div class="tiles">${tiles}</div>${!c.arrive&&TL("insp").all&&Object.keys(METHOD).some(m=>!c.insp[m]&&methodOk(m,c))?`<button class="btn block pri" style="margin-top:8px" onclick="inspAll('${c.id}')">🔎 Pārbaudīt visu · ⚡${TL("insp").all}</button>`:""}${c.arrive?"":`<button class="opt wide" style="margin-top:8px" ${mechLeft()?"":"disabled"} onclick="askMech('${c.id}')"><div class="a">📞 Pajautāt mehāniķim Jurim · ⚡1</div><div class="b">${!mechLeft()?"Šodien zvani beigušies. Rīt atkal.":`Šodien vēl ${mechLeft()}× · nosauks dārgāko vainu, ko palaidi garām, un pateiks, vai nobraukums īsts.`}</div></button>`}<div class="sub2" style="margin-top:6px">Ko neatradīsi tu, to atradīs pircējs. Katra atrastā vaina ir arguments kaulējoties.</div></div>
-    <div class="step"><h4><span class="n">2</span>${mine?"Ko darīt ar katru vainu":"Atrastās vainas"} ${mine?`<span class="sub2" style="margin-left:auto">🔧 ${busy()}/${stations()} darba vietas</span>`:""}</h4>${faults}
+    <div class="step"><h4><span class="n">2</span>${mine?"Ko darīt ar katru vainu":"Atrastās vainas"} ${mine?`<span class="sub2" style="margin-left:auto">🔧 ${busy()}/${stations()} darba vietas</span>`:""}</h4>${faults}${c.tune?tuneHtml(c,mine):""}
       ${mine&&c.job?`<div class="row" style="gap:6px;margin-top:8px"><button class="btn sm" onclick="rushJob('${c.id}')">⚡3 Pabeigt tūlīt</button>${skipBtn("job",c.id,"big")}</div>`:""}
       ${mine&&!freeSt&&!c.job?`<div class="sub2" style="margin-top:6px">Visas darba vietas aizņemtas. Bizness → 🔨 Būves.</div>`:""}</div>`;
   if(!mine&&c.oa!==undefined&&oaOn()){h+=oaHtml(c)}
@@ -3323,7 +3311,7 @@ const PM_TTL=48*3600e3,PM_MAX=3;
 const PMK={list:[],inc:[],sellers:{},at:0,seenInc:{},seenR:{},busy:false};
 const pmOn=()=>oaOn();
 const pmKey=(b,l)=>b+"_"+l;
-function pmSnap(c){return{make:c.make,model:c.model,body:c.body,year:c.year,km:c.km,color:c.color,clean:c.clean,orig:c.orig||"lv",reg:!!c.reg,ta:!!c.ta,base:c.base,
+function pmSnap(c){return{make:c.make,model:c.model,eng:c.eng||"",rar:c.rar||0,tune:c.tune||null,body:c.body,year:c.year,km:c.km,color:c.color,clean:c.clean,orig:c.orig||"lv",reg:!!c.reg,ta:!!c.ta,base:c.base,
   faults:c.faults.map(f=>({key:f.key,fix:f.fix||null,d:!!(f.known&&!f.fix&&c.honest)}))}}
 function pmPub(){const t=Date.now();if(!S.pm)return{};
   S.pm=S.pm.filter(l=>t-l.at<PM_TTL&&S.owned.some(c=>c.id===l.cid));
@@ -3459,7 +3447,7 @@ const srng=s=>{s=(Math.abs(Math.round(s))%233280)||7;return()=>{s=(s*9301+49297)
 const plCol=s=>{let h=0;for(const ch of String(s||"x"))h=(h*31+ch.charCodeAt(0))%360;return`hsl(${h},60%,55%)`};
 const todayKey=()=>new Date().toDateString();
 const PCACHE={};
-function visSnap(c){return{make:c.make,model:c.model,body:c.body,year:c.year,color:c.color,clean:Math.round(c.clean||80)}}
+function visSnap(c){return{make:c.make,model:c.model,tune:c.tune||null,body:c.body,year:c.year,color:c.color,clean:Math.round(c.clean||80)}}
 function visPub(){const t=Date.now();S.visOut=S.visOut||{};for(const k of Object.keys(S.visOut))if(t-S.visOut[k].at>3*864e5)delete S.visOut[k];return S.visOut}
 function socialPub(){return{best:Math.round(S.stats.best||0),rp:S.stats.repairs||0,hon:S.stats.honest||0,tr:S.stats.trash||0,auc:S.stats.auctions||0,
   ach:(S.ach||[]).slice(0,30),builds:(S.builds||[]).slice(0,24),coll:(S.coll||[]).slice(0,12).map(x=>visSnap(x.car)),
