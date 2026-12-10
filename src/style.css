@@ -765,3 +765,9 @@ button.vcar{cursor:pointer}@media(hover:hover){button.vcar:hover{background:rgba
 .lvi.lock{opacity:.6;border:1px dashed rgba(255,255,255,.2)}
 .lvk{font-size:17px;width:22px;text-align:center}
 @keyframes lvin{from{transform:translateY(6px);opacity:0}to{transform:none;opacity:1}}
+.tlr{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.06)}
+.tlr:last-of-type{border-bottom:0}
+.tli{font-size:22px;width:30px;text-align:center}
+.tlx{flex:1;min-width:0}
+.tlst{margin-top:5px;display:grid;gap:3px;font-size:13px}
+.tlst>div{opacity:.6}.tlst>div.on{opacity:1}

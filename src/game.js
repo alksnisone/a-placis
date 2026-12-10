@@ -265,8 +265,8 @@ const has=k=>S.builds.includes(k);
 const cnt=k=>S.builds.filter(b=>b===k).length;
 const stations=()=>1+cnt("jack")+(has("lift")?1:0);
 const busy=()=>S.owned.filter(c=>c.job&&c.job.kind!=="svc"&&!(c.job.kind==="wash"&&has("wash"))).length;
-const maxE=()=>30+S.tier*5+Math.floor(S.level/3)*2+refPerk().e;
-const eMs=()=>E_MS*(has("coffee")?.65:1)*CFG.eReg;
+const maxE=()=>30+S.tier*5+(S.level-1)*3+(S.level>1?TL("cafe").max:0)+refPerk().e;
+const eMs=()=>E_MS*(has("coffee")?.65:1)*TL("cafe").reg*CFG.eReg;
 const xpNeed=l=>60+l*55;
 function useE(n){if(S.energy<n){toast(`😴 Par maz enerģijas. Nākamā ⚡ pēc ${fmt(S.eNext-now())}`,"bad");snd("bad");return false}
   if(S.energy>=maxE())S.eNext=now()+eMs();S.energy-=n;S.stats.energy+=n;return true}
@@ -281,7 +281,7 @@ function lvlGains(L){const g=[];
   MODELS.filter(m=>m.lvl===L+1).forEach(m=>g.push(["car",`🚗 Tirgū parādīsies ${m.make} ${m.model} (${BODYNAME[m.body].toLowerCase()})`]));
   if(L===5)g.push(["new","🇪🇺 Auto no Eiropas: lētāki, pērc pēc bildēm"]);
   if(L===3)g.push(["new","🚛 Uzpircēji ar autovedēju zvana tev"]);
-  if(Math.floor(L/3)>Math.floor((L-1)/3))g.push(["up","⚡ Maksimālā enerģija +2"]);
+  g.push(["up","⚡ Maksimālā enerģija +3"]);
   TIERS.forEach((T,i)=>{if(i===S.tier+1&&T.lvl===L)g.push(["up",`🏗️ Var pārcelties: ${T.name} (vajag ${eur(T.cost)} un ${T.sold} pārdotus auto)`])});
   return g}
 function lvlDialog(from,to){snd("lvl");confetti();
@@ -302,16 +302,16 @@ function callsPerMin(c,price,honest){
   const per=value(c,"buyer");c.faults.forEach((fa,i)=>fa.disclosed=saved[i]);
   const r=price/per,rt=rating();
   const t=now(),buzz=(S.viral>t?1.6:1)*(S.scandal>t?.45:1)*(S.police&&S.police.until>t?.5:1);
-  return buzz*adsCalls(adsOf(c))*clamp(1.7-(r-1)*4,.08,3.2)*TIERS[S.tier].mult*myCallMult()*wxMult()*buffMult()*refPerk().calls*listBoost(c)*repMult()*(.6+.4*lotClean()/100)*(.7+.3*c.clean/100)*attract()*(c.serious?.75:1)*.22;
+  return buzz*adsCalls(adsOf(c))*clamp(1.7-(r-1)*4,.08,3.2)*TIERS[S.tier].mult*myCallMult()*wxMult()*buffMult()*refPerk().calls*listBoost(c)*repMult()*(.6+.4*lotClean()/100)*(.7+.3*c.clean/100)*attract()*(c.serious?.75:1)*TL("ad").calls*.22;
 }
 function worth(){return S.money+S.owned.reduce((s,c)=>s+value(c,"known"),0)+myVal()+collWorth()-(S.loan?S.loan.owe:0)}
 function weekProfit(){return S.week.profit}
 
 /* ---------------- DARBĪBAS ---------------- */
-function inspect(cid,m){
+function inspect(cid,m,free){
   const c=find(cid),M=METHOD[m];
   if(!methodOk(m,c)){toast(M.build&&!has(M.build)?`🔒 Vajag uzbūvēt: ${BUILDS[M.build].name}`:`🔒 ${M.name} atveras ${M.lvl}. līmenī`);return}
-  if(c.insp[m]||!useE(M.energy))return;
+  if(c.insp[m]||!(free||useE(inspE(m))))return;
   c.insp[m]=true;S.stats.inspects++;
   const found=c.faults.filter(fa=>F(fa.key).found===m&&!fa.known);found.forEach(fa=>fa.known=true);
   addXp(2);emit("inspect");
@@ -387,7 +387,7 @@ function buy(cid,price,silentAuction){
   if(S.money<price){if(!silentAuction){toast("💸 Nepietiek naudas.","bad");snd("bad")}return false}
   spend(price);snd("buy");
   const bad=c.faults.some(f=>["smoke","clutch","gearbox","susp","brakes"].includes(f.key));
-  c.tow=!c.eu&&Math.random()<(bad?.75:.2);c.arriveFrom=now();c.arrive=now()+DELIVER_MS*(c.tow?1.3:1)*myDeliv()*locMult(c);
+  c.tow=!c.eu&&Math.random()<(bad?.75:.2);c.arriveFrom=now();c.arrive=now()+DELIVER_MS*(c.tow&&!TL("haul").tow?1.3:1)*TL("haul").m*myDeliv()*locMult(c);
   c.paid=price;S.market=S.market.filter(x=>x.id!==cid);S.owned.push(c);S.stats.bought++;addXp(10);if(S.mapFocus===cid)S.mapFocus=null;
   log(`Nopirkts ${c.make} ${c.model} par ${eur(price)}${c.loc?` (${locName(c.loc)})`:""}.`);emit("buy");
   if(!silentAuction){toast(c.eu?`🚛 Nopirkts! ${c.make} ${c.model} brauc ar autovedēju no ${EUC[c.eu].g} (${fmt(c.arrive-now())}). Piegāde ir cenā.`:c.tow?`🛻 Nopirkts! ${c.make} ${c.model} nebrauc droši, to atvedīs evakuators (${fmt(c.arrive-now())}).`:`🚗 Nopirkts! ${c.seller||"Pārdevējs"} pats atdzīs ${c.make} ${c.model} (${fmt(c.arrive-now())}).`,"good");S.tab="home";closeSheet();render()}
@@ -433,6 +433,7 @@ function needLift(f){return f.found==="lift"||["clutch","susp","gearbox"].includ
 function jobTime(c,kind,f){
   let ms=kind==="detail"?150000:kind==="wash"?30000:kind==="hot"?15000+f.hit*90000:kind==="cheap"?25000+f.hit*160000:kind==="svc"?(60000+f.hit*390000):kind==="orig"?40000+f.hit*300000:35000+f.hit*260000;
   if(kind!=="wash"&&has("lift"))ms*=.7; if(kind==="wash"&&has("wash"))ms*=.5;
+  if(kind==="wash")ms*=TL("wash").tm;else if(kind!=="svc")ms*=TL("fix").tm;
   return ms;
 }
 function startJob(cid,kind,key){
@@ -441,9 +442,9 @@ function startJob(cid,kind,key){
   if((kind==="detail"&&S.level<6)||(kind==="orig"&&S.level<8)||(kind==="hot"&&S.level<9)){toast(`🔒 Atveras ${kind==="orig"?8:9}. līmenī.`,"bad");return}
   if(f&&kind!=="svc"&&needLift(f)&&!has("lift")){toast(`🏗️ Šim remontam vajag pacēlāju (Bizness → Būves, no ${BUILDS.lift.lvl}. līm.). Vai aizved uz servisu.`,"bad");snd("bad");return}
   if(!(kind==="wash"&&has("wash"))&&kind!=="svc"&&busy()>=stations()){toast(`🔧 Visas darba vietas aizņemtas (${stations()}). Uzbūvē vēl vienu vai pagaidi.`,"bad");snd("bad");return}
-  const cost=kind==="detail"?detailCost(c):kind==="wash"?10:kind==="hot"?Math.round(fixCost(c,f,"cheap")*.6):fixCost(c,f,kind);if(kind==="svc")toast("🚚 Auto aizved uz servisu. Atvedīs salabotu.");
+  const cost=kind==="detail"?detailCost(c):kind==="wash"?TL("wash").eur:kind==="hot"?Math.round(fixCost(c,f,"cheap")*.6):fixCost(c,f,kind);if(kind==="svc")toast("🚚 Auto aizved uz servisu. Atvedīs salabotu.");
   if(S.money<cost){toast("💸 Nepietiek naudas.","bad");snd("bad");return}
-  if(!useE(2))return;
+  {const en=kind==="wash"?TL("wash").e:kind==="svc"?2:TL("fix").e;if(en&&!useE(en))return}
   let pay=cost;if(kind!=="wash"&&S.repDisc>now()){pay=Math.round(cost*.7);S.repDisc=0;toast(`🔧 Andra atlaide −30%: ${eur(pay)} ${eur(cost)} vietā`,"good")}
   spend(pay);c.inv+=pay;
   const t=now();let wait=0;
@@ -483,7 +484,7 @@ function list(cid){
   const c=find(cid),p=r10(+document.getElementById("priceIn").value),honest=document.getElementById("honIn").checked;
   const au=document.getElementById("autoIn").checked;
   const ads=[...adsOf(c)],newAds=ads.filter(k=>!(c.paidAds||[]).includes(k)),cost=newAds.reduce((s,k)=>s+ADS[k].cost,0);
-  if(!c.listed&&!useE(1))return;
+  if(!c.listed&&TL("ad").e&&!useE(TL("ad").e))return;
   if(S.money<cost){toast(`Sludinājumi maksā ${eur(cost)}`,"bad");return}
   if(cost){spend(cost);c.inv+=cost}
   if(!c.listed)emit("list");
@@ -582,7 +583,7 @@ function findChance(o,c){const B=BUYERS.find(b=>b.type===o.type)||{eye:.5};const
 const WALK_S=12;
 function say(o,who,tx){(o.chat=o.chat||[]).push([who,tx]);if(o.chat.length>8)o.chat.shift()}
 function dropOffer(oid,why){const o=S.offers.find(x=>x.id===oid);S.offers=S.offers.filter(x=>x.id!==oid);if(o&&why&&!SILENT)toast(`${o.av} ${o.name}: ${why}`,"bad");if(!SILENT)render()}
-function invite(oid,auto,free){if(!auto&&!free&&!SILENT&&!useE(1))return;
+function invite(oid,auto,free){if(!auto&&!free&&!SILENT&&TL("phone").e&&!useE(TL("phone").e))return;
   const o=S.offers.find(x=>x.id===oid);if(!o)return;const c=find(o.cid);if(!c)return;
   const busy=S.offers.filter(x=>x.cid===o.cid&&(x.st==="coming"||x.st==="look")).length;
   const t=now();o.st="coming";o.auto=!!auto;o.inv=t;if(o.tw)o.twNo=Math.random()<.55;o.at=t+(rnd(22,45)+busy*25)*1000;o.until=o.at+600000;
@@ -789,15 +790,70 @@ function unlocksAt(L){const u=[];
   Object.values(CAMP).forEach(C=>{if(C.lvl===L&&L>1)u.push(C.ic+" "+C.n)});
   Object.values(ADS).forEach(A=>{if(A.lvl===L&&L>1)u.push(A.ic+" "+A.name)});
   if(L===6)u.push("✨ Pilnā sakopšana");if(L===8)u.push("🔩 Oriģinālās detaļas");if(L===9)u.push("🕶️ Pazīstams vīrs");if(L===3)u.push("🔨 Izsoles");
+  Object.values(TOOLS).forEach(T=>T.st.forEach(s=>{if(s.lvl===L)u.push((s.inv?"💶 ":T.ic+" ")+T.n+": "+s.n)}));
   TIERS.forEach((T,i)=>{if(i&&T.lvl===L)u.push("🏗️ posms: "+T.name)});
   return u}
 function popLevel(el){const nx=unlocksAt(S.level+1);popAt(el,`<b>${S.level}. līmenis</b> <span class="mono">· pieredze ${S.xp}/${xpNeed(S.level)}</span>
-  <p>Pieredzi dod pārbaudes, remonti, mazgāšana, pārdoti auto un uzdevumi. Katrs līmenis piepilda enerģiju un dod +1 🔑.</p>
+  <p>Pieredzi dod pārbaudes, remonti, mazgāšana, pārdoti auto un uzdevumi. Katrs līmenis dod +3 ⚡ maksimālajai enerģijai, piepilda to, dod +1 🔑 un bieži labāku rīku.</p>
   <p>${S.level+1}. līmenī: <b>${nx.length?nx.slice(0,3).join(", ")+(nx.length>3?` un vēl ${nx.length-3}`:""):"lielāka enerģija un pircēju uzticība"}</b></p>
   <button class="btn block" onclick="closePop();setTab('goals')">🏁 Visi mērķi un posmi →</button>
   <button class="btn block ghost" style="margin-top:6px" onclick="closePop();toolsDialog()">🧰 Rīki: ko dod nākamie līmeņi →</button>`)}
-function toolsDialog(){let h="";for(let L=S.level+1;L<=S.level+12;L++){const u=unlocksAt(L);if(u.length)h+=`<div class="srow" style="grid-template-columns:70px 1fr"><b>${L}. līm.</b><span>${u.join(", ")}</span></div>`}
-  dialog("🧰 Ko dod nākamie līmeņi",h||"Tu jau esi atbloķējis visu!",[{l:"Skaidrs",c:"pri"}])}
+// ===== Rīku kāpnes: katrs darbs uzlabojas ar līmeņiem (dažas pakāpes par investīciju) =====
+const TOOLS={
+  wash:{ic:"🧽",n:"Mazgāšana",d:"Tīrs auto ir vairāk vērts un labāk izskatās sludinājumā.",st:[
+    {n:"Spainis un lupata",e:2,eur:10,tm:1,t:"Auksts ūdens un pacietība."},
+    {n:"Spiediena mazgātājs",lvl:4,e:1,eur:8,tm:1,t:"Uz pusi mazāk enerģijas."},
+    {n:"Mazgāšanas boksis",lvl:12,inv:1500,e:1,eur:6,tm:.5,t:"Divreiz ātrāk un lētāk."},
+    {n:"Mazgāšanas līnija",lvl:23,inv:5000,e:0,eur:4,tm:.35,t:"Bez enerģijas, ātri un lēti."}]},
+  insp:{ic:"🔍",n:"Pārbaudes",d:"Ko atrodi pirms pirkuma, to izmanto kaulējoties.",st:[
+    {n:"Acis un ausis",t:"Katra pārbaude maksā savu enerģiju."},
+    {n:"Diagnostikas čemodāns",lvl:7,one:1,t:"Jebkura pārbaude tikai ⚡1."},
+    {n:"Diagnostikas stacija",lvl:18,inv:4500,one:1,all:1,t:"Poga „Pārbaudīt visu” par ⚡3."}]},
+  fix:{ic:"🔧",n:"Remonts",d:"Cik enerģijas un laika prasa remonts tavā darba vietā.",st:[
+    {n:"Atslēgas un domkrats",e:2,tm:1,t:"Viss ar rokām."},
+    {n:"Pneimatiskās atslēgas",lvl:8,e:1,tm:.85,t:"⚡1 un 15% ātrāk."},
+    {n:"Motoru stends",lvl:11,inv:3500,e:1,tm:.75,t:"Vēl ātrāk."},
+    {n:"Pilna darbnīca",lvl:30,inv:15000,e:1,tm:.5,t:"Remonti divreiz ātrāk nekā ar rokām."}]},
+  ad:{ic:"📸",n:"Sludinājums",d:"Labākas bildes nozīmē vairāk zvanu.",st:[
+    {n:"Telefona bildes",e:1,calls:1,t:"Tīrs auto, labs leņķis."},
+    {n:"Statīvs un lampa",lvl:7,e:1,calls:1.08,t:"+8% zvanu."},
+    {n:"Foto stūris placī",lvl:15,inv:2000,e:0,calls:1.12,t:"Sludinājums bez enerģijas, +12% zvanu."},
+    {n:"Video apskats",lvl:21,inv:2500,e:0,calls:1.24,t:"Katram auto video: +24% zvanu."}]},
+  phone:{ic:"💬",n:"Pircēji",d:"Pircēji gaida ierobežotu laiku.",st:[
+    {n:"Viens telefons",e:1,wait:1,t:"Tu un tavs telefons."},
+    {n:"Otrs telefons",lvl:10,e:1,wait:1.3,t:"Pircēji gaida 30% ilgāk."},
+    {n:"Zvanu sekretāre",lvl:20,inv:6000,e:0,wait:2,t:"Aicināt bez enerģijas, pircēji gaida 2× ilgāk."}]},
+  haul:{ic:"🚚",n:"Atvešana",d:"Kā nopirktais auto nokļūst placī.",st:[
+    {n:"Trose aiz sava auto",m:1,t:"Lēnām un uzmanīgi."},
+    {n:"Kaimiņš palīdz",lvl:3,m:.85,t:"15% ātrāk."},
+    {n:"Savs evakuators",lvl:9,m:.72,tow:1,t:"Ātrāk, un nebraucošs auto vairs nekavē."},
+    {n:"Autovedējs",lvl:23,inv:8000,m:.5,tow:1,t:"Divreiz ātrāk nekā ar trosi."}]},
+  cafe:{ic:"⚡",n:"Enerģija",d:"Cik ātri enerģija atjaunojas un cik tās var būt.",st:[
+    {n:"Termoss no mājām",reg:1,max:0,t:"Kā pirmajā dienā."},
+    {n:"Kafijas automāts",b:"coffee",reg:1,max:0,t:"Uzbūvē Bizness → Būves: atjaunojas ātrāk."},
+    {n:"Kafijas stūris",lvl:14,inv:20000,reg:.85,max:10,t:"Vēl ātrāk un +10 ⚡."},
+    {n:"Savs barista",lvl:31,inv:120000,reg:.7,max:25,t:"Gandrīz divreiz ātrāk, +25 ⚡."}]},
+};
+function tk(k){const T=TOOLS[k],inv=(S.toolInv||{})[k]||0;let i=0;
+  for(let j=1;j<T.st.length;j++){const s=T.st[j];if((s.lvl||0)>S.level)break;if(s.inv&&inv<j)break;if(s.b&&!has(s.b))break;i=j}return i}
+function TL(k){return TOOLS[k].st[tk(k)]}
+function toolNext(k){const T=TOOLS[k],i=tk(k);return i+1<T.st.length?T.st[i+1]:null}
+function buyTool(k){const T=TOOLS[k],i=tk(k)+1,s=T.st[i];if(!s||!s.inv)return;
+  if(S.level<s.lvl){toast(`🔒 No ${s.lvl}. līmeņa`,"bad");return}if(S.money<s.inv){toast("💸 Nepietiek naudas.","bad");return}
+  spend(s.inv);S.toolInv=S.toolInv||{};S.toolInv[k]=i;snd("buy");confetti();toast(`${T.ic} ${T.n}: ${s.n}!`,"good");log(`Investīcija: ${s.n} (${eur(s.inv)}).`,"neg");render()}
+function toolHow(s){return s.inv?`💶 ${eur(s.inv)} · no ${s.lvl}. līm.`:s.b?`🔨 uzbūvē: ${BUILDS[s.b].name}`:`🔓 ${s.lvl}. līmenī`}
+function toolRow(k,open){const T=TOOLS[k],i=tk(k),cur=T.st[i],nx=toolNext(k);
+  const can=nx&&nx.inv&&S.level>=nx.lvl;
+  return `<div class="tlr"><div class="tli">${T.ic}</div><div class="tlx"><div class="nm">${T.n} <span class="sub2">· ${i+1}. pakāpe no ${T.st.length}</span></div><div class="sub2"><b>${cur.n}</b>: ${cur.t}</div>
+    ${open?`<div class="tlst">${T.st.map((s,j)=>`<div class="${j<=i?"on":""}">${j<i?"✓":j===i?"▶":"🔒"} <b>${s.n}</b> <span class="sub2">${s.t}${j>i?" · "+toolHow(s):""}</span></div>`).join("")}</div>`
+      :nx?`<div class="sub2">Nākamais: ${nx.n} · ${toolHow(nx)}</div>`:`<div class="sub2 pos">Labākais jau ir tev!</div>`}</div>
+    ${can?`<button class="btn sm ${S.money>=nx.inv?"pri":""}" ${S.money>=nx.inv?"":"disabled"} onclick="buyTool('${k}')">${eur(nx.inv)}</button>`:""}</div>`}
+function toolsPanel(){return `<div class="panel"><h3>🧰 Tavi rīki</h3><div class="sub2" style="margin-bottom:6px">Katrs darbs kļūst labāks: ar līmeņiem, būvēm un investīcijām (💶).</div>${Object.keys(TOOLS).map(k=>toolRow(k)).join("")}<button class="btn block ghost" style="margin-top:6px" onclick="toolsDialog()">Visas pakāpes un nākamie līmeņi →</button></div>`}
+function inspAll(cid){const c=find(cid);if(!c||!TL("insp").all)return;const ks=Object.keys(METHOD).filter(m=>!c.insp[m]&&methodOk(m,c));if(!ks.length)return;
+  if(!useE(3))return;ks.forEach(m=>inspect(cid,m,1));refresh(cid)}
+function inspE(m){return TL("insp").one?1:METHOD[m].energy}
+function toolsDialog(){let h=Object.keys(TOOLS).map(k=>toolRow(k,1)).join("")+`<div class="lvsec">🔜 Nākamie līmeņi</div>`;for(let L=S.level+1;L<=S.level+12;L++){const u=unlocksAt(L);if(u.length)h+=`<div class="srow" style="grid-template-columns:70px 1fr"><b>${L}. līm.</b><span>${u.join(", ")}</span></div>`}
+  dialog("🧰 Rīki un līmeņi",`<div style="max-height:62vh;overflow:auto">${h}</div>`,[{l:"Skaidrs",c:"pri"}])}
 function popMoney(el){const T=TIERS[S.tier],daily=Math.round(T.rent+myDaily());popAt(el,`<b>Nauda: ${eur(S.money)}</b>
   <p>Brīvā nauda: ar to pērc auto, detaļas un darbus. Nāk no pārdotiem auto, uzdevumiem un notikumiem.</p>
   <p>Biznesa vērtība: <b style="color:var(--acc2)">${eur(worth())}</b> = nauda + tavu auto vērtība${S.loan?" − kredīts":""}.</p>
@@ -1883,7 +1939,7 @@ function tick(t){
       const B=pickBuyer(),r=c.price/value(c,"buyer");
       const rtv=rating(),rm=rtv===null?1:.93+(rtv-1)/4*.14;
       const amt=r10(c.price*rnd(B.pay[0],B.pay[1])*(nightF(t)>.5?.96:1)*rm*Math.min(1.04,adsPay(adsOf(c)))*(r>1?rnd(.85,.97):1)*myPay(c)*CFG.pay);
-      const o={id:id(),cid:c.id,av:B.av,type:B.type,name:pick(BUYER_NAMES),amount:Math.min(amt,c.price),max:Math.min(c.price,amt*rnd(1,1.1)),until:t+rnd(4,8)*60000,countered:false};
+      const o={id:id(),cid:c.id,av:B.av,type:B.type,name:pick(BUYER_NAMES),amount:Math.min(amt,c.price),max:Math.min(c.price,amt*rnd(1,1.1)),until:t+rnd(4,8)*60000*TL("phone").wait,countered:false};
       twRoll(o,c);S.offers.push(o);S.stats.calls++;ch=true;
       if(c.auto&&o.amount>=c.auto){invite(o.id,true)}
       else if(!SILENT){snd("phone");toast(`📱 ${o.av} ${o.name}: piedāvā ${eur(o.amount)} par ${c.make}`)}
@@ -2318,11 +2374,18 @@ function sceneSvg(){
   }
   yardDecor(add,nf,glow);
   // izkārtne pie iebrauktuves (tikai pirmajās vietās)
-  add(H+8.5,box(4.35,H-.5,0,.12,.12,1.9,"#4a3a2a")+box(6.05,H-.5,0,.12,.12,1.9,"#4a3a2a")+box(4.2,H-.52,1.05,2.1,.1,.85,"#ffd36b",{left:"#ffd36b",top:"#e8b730"})+
-    qY(4.26,6.24,H-.419,1.09,1.86,"none",'stroke="#3a2400" stroke-width="1.2"')+faceText(5.25,H-.418,1.43,esc(lotName().toUpperCase()),Math.min(12,96/Math.max(6,lotName().length)),"#3a2400")+faceText(5.25,H-.418,1.16,"lietoti auto · pērk · pārdod",5.5,"#6b4a10"));
+  const SGN=(()=>{const ln=lotName().toUpperCase().trim();let L=[ln];
+    if(ln.length>13&&ln.includes(" ")){let best=null;ln.split("").forEach((ch,i)=>{if(ch===" "&&(best===null||Math.abs(i-ln.length/2)<Math.abs(best-ln.length/2)))best=i});L=[ln.slice(0,best),ln.slice(best+1)]}
+    const mx=Math.max(...L.map(s=>s.length)),w=clamp(1.2+mx*.21,2.1,4.4),x0=4.2,x1=x0+w,cx=x0+w/2,two=L.length>1,
+      fs=Math.min(two?11:13,(w*U-8)/(mx*.72)),sub="auto · pērk · pārdod",sf=Math.min(5.5,(w*U-8)/(sub.length*.58)),hh=two?1.2:.85,top=1.05+hh,ph=top+.05;
+    return {x1,svg:box(x0+.15,H-.5,0,.12,.12,ph,"#4a3a2a")+box(x1-.27,H-.5,0,.12,.12,ph,"#4a3a2a")+box(x0,H-.52,1.05,w,.1,hh,"#ffd36b",{left:"#ffd36b",top:"#e8b730"})+
+    qY(x0+.06,x1-.06,H-.419,1.09,top-.04,"none",'stroke="#3a2400" stroke-width="1.2"')+
+    (two?faceText(cx,H-.418,1.78,esc(L[0]),fs.toFixed(1),"#3a2400")+faceText(cx,H-.418,1.47,esc(L[1]),fs.toFixed(1),"#3a2400"):faceText(cx,H-.418,1.43,esc(ln),fs.toFixed(1),"#3a2400"))+
+    faceText(cx,H-.418,1.16,sub,sf.toFixed(1),"#6b4a10")}})();
+  add(H+8.5,SGN.svg);
   // karodziņu virtene: īsa pie izkārtnes vienmēr, gar priekšu un sānu tikai ar būvi „Karodziņu virtene”
   if(S.tier<9){const BC=["#ff7a45","#ffc83d","#3ddc97","#6fc3ff","#ff5470","#fff"],ph=2.6,sw=S.wx?.cur==="rain"||S.wx?.cur==="snow"?2.2:4.5;
-    const fl=S.builds.includes("flags");add(W+H+3.2,flagPole(9.6,H-.45,ph)+bunting([6.3,H-.5,1.95],[9.65,H-.4,ph],7,BC,sw)+(fl?flagPole(W-.5,H-.45,ph)+bunting([9.65,H-.4,ph],[W-.45,H-.4,ph],14,BC,sw+.7):""));
+    const fl=S.builds.includes("flags");add(W+H+3.2,flagPole(9.6,H-.45,ph)+bunting([SGN.x1+.1,H-.5,1.95],[9.65,H-.4,ph],7,BC,sw)+(fl?flagPole(W-.5,H-.45,ph)+bunting([9.65,H-.4,ph],[W-.45,H-.4,ph],14,BC,sw+.7):""));
     if(fl)add(W+3.5,flagPole(W-.45,3.4,ph)+bunting([W-.4,3.45,ph],[W-.4,H-.45,ph],13,BC,sw+1.3))}
   // koki
   const backStart=S.tier>=5||S.tier===1?13.6:S.tier>=3?12.4:10.9;
@@ -2830,7 +2893,7 @@ function vBiz(){
     <div class="stat"><span>😡 Sūdzības: atmaksātas / ignorētas</span><b>${S.stats.refunds} / ${S.stats.ignored}</b></div>
     <div class="stat"><span>🚓 Policijas pārbaudes / sodi</span><b>${S.stats.raids} / ${S.stats.fines}</b></div>
     ${S.claims.length?`<div style="margin-top:8px">${claimsHtml()}</div>`:""}</div>`;
-  return `<h2 class="t">Bizness</h2><div class="quick"><button class="btn sm" onclick="document.getElementById('sndBtn').click();render()">${S.sound?'🔊':'🔇'} Skaņa</button><button class="btn sm" onclick="instGuide()">📲 Uz telefona</button><button class="btn sm" onclick="newsDialog(true)">📰 Jaunumi${newsUnread()?` <b class="pos">•${newsUnread()}</b>`:""}</button><button class="btn sm" onclick="bugDialog()">🐞 Kļūda</button><button class="btn sm" onclick="setTab('shed')">🏚️ Šķūnis</button><button class="btn sm" onclick="setTab('shop')">🛒 Veikals · 🔑 ${S.keys||0}</button><button class="btn sm" onclick="openMy()">🚗 Mans auto</button><button class="btn sm" onclick="openGuide()">🧭 Ceļvedis</button><button class="btn sm" onclick="musicToggle()">${S.music?"🎵 Mūzika ieslēgta":"🎶 Mūzika"}</button></div>${rep}
+  return `<h2 class="t">Bizness</h2><div class="quick"><button class="btn sm" onclick="document.getElementById('sndBtn').click();render()">${S.sound?'🔊':'🔇'} Skaņa</button><button class="btn sm" onclick="instGuide()">📲 Uz telefona</button><button class="btn sm" onclick="newsDialog(true)">📰 Jaunumi${newsUnread()?` <b class="pos">•${newsUnread()}</b>`:""}</button><button class="btn sm" onclick="bugDialog()">🐞 Kļūda</button><button class="btn sm" onclick="setTab('shed')">🏚️ Šķūnis</button><button class="btn sm" onclick="setTab('shop')">🛒 Veikals · 🔑 ${S.keys||0}</button><button class="btn sm" onclick="openMy()">🚗 Mans auto</button><button class="btn sm" onclick="openGuide()">🧭 Ceļvedis</button><button class="btn sm" onclick="musicToggle()">${S.music?"🎵 Mūzika ieslēgta":"🎶 Mūzika"}</button></div>${rep}${toolsPanel()}
   <div class="panel"><div class="row between"><h3>🔨 Būves</h3><span class="sub2">vietas ${S.builds.length}/${T.builds} · darba vietas ${stations()}</span></div>${bl}</div>
   ${reviewsPanel()}
   <div class="two">
@@ -2863,7 +2926,7 @@ function openCar(cid,keep){
   S.open=cid;
   const kv=value(c,"known"),kn=kmNote(c),rk=riskLevel(c);
   const tiles=Object.entries(METHOD).map(([k,M])=>{const done=c.insp[k],ok=methodOk(k,c);const why=!ok?((c.auction||c.eu)&&!mine&&k!=="look"?(c.eu?"tikai bildes":"izsolē nevar"):M.build&&!has(M.build)&&S.level>=M.lvl?"vajag būvi":M.lvl+". līmenī"):"";
-    return `<button class="tile ${done?"done":""}" ${done||!ok||c.arrive?"disabled":""} onclick="inspect('${c.id}','${k}')"><div class="e">${!ok?"🔒":done?"✅":M.e}</div><div class="a">${M.name}</div><div class="b">${!ok?why:done?"pārbaudīts":"⚡"+M.energy+" · "+M.desc}</div></button>`}).join("");
+    return `<button class="tile ${done?"done":""}" ${done||!ok||c.arrive?"disabled":""} onclick="inspect('${c.id}','${k}')"><div class="e">${!ok?"🔒":done?"✅":M.e}</div><div class="a">${M.name}</div><div class="b">${!ok?why:done?"pārbaudīts":"⚡"+inspE(k)+" · "+M.desc}</div></button>`}).join("");
   const known=c.faults.filter(f=>f.known);
   const freeSt=busy()<stations();
   const faults=known.length?known.map(fa=>{const f=F(fa.key),[sc,sl]=sev(f),working=c.job&&c.job.key===fa.key;
@@ -2889,7 +2952,7 @@ function openCar(cid,keep){
       <div class="val"><div class="l">Vērtība pēc zināmā</div><div class="v ${kv>=(c.auction?c.bid:c.ask)?"pos":"neg"}">${eur(kv)}</div><div class="sub2">${kv>=(c.auction?c.bid:c.ask)?"izskatās pēc peļņas":"dārgi"}</div></div>`}</div>
     <div class="step"><h4><span class="n">1</span>Atrodi vainas <span class="sub2" style="margin-left:auto">⚡ ${S.energy}/${maxE()}</span></h4>
       <div class="risk">Nezināmais risks: <span style="color:${rk[1]}">${rk[0]}</span><div class="bar"><i style="width:${rk[2]*100}%;background:${rk[1]}"></i></div></div>
-      <div class="tiles">${tiles}</div>${c.arrive?"":`<button class="opt wide" style="margin-top:8px" ${S.mechDay===S.day?"disabled":""} onclick="askMech('${c.id}')"><div class="a">📞 Pajautāt mehāniķim Jurim · ⚡1</div><div class="b">${S.mechDay===S.day?"Šodien jau zvanīji. Rīt atkal.":"Reizi dienā: nosauks dārgāko vainu, ko palaidi garām, un pateiks, vai nobraukums īsts."}</div></button>`}<div class="sub2" style="margin-top:6px">Ko neatradīsi tu, to atradīs pircējs. Katra atrastā vaina ir arguments kaulējoties.</div></div>
+      <div class="tiles">${tiles}</div>${!c.arrive&&TL("insp").all&&Object.keys(METHOD).some(m=>!c.insp[m]&&methodOk(m,c))?`<button class="btn block pri" style="margin-top:8px" onclick="inspAll('${c.id}')">🔎 Pārbaudīt visu · ⚡3</button>`:""}${c.arrive?"":`<button class="opt wide" style="margin-top:8px" ${S.mechDay===S.day?"disabled":""} onclick="askMech('${c.id}')"><div class="a">📞 Pajautāt mehāniķim Jurim · ⚡1</div><div class="b">${S.mechDay===S.day?"Šodien jau zvanīji. Rīt atkal.":"Reizi dienā: nosauks dārgāko vainu, ko palaidi garām, un pateiks, vai nobraukums īsts."}</div></button>`}<div class="sub2" style="margin-top:6px">Ko neatradīsi tu, to atradīs pircējs. Katra atrastā vaina ir arguments kaulējoties.</div></div>
     <div class="step"><h4><span class="n">2</span>${mine?"Ko darīt ar katru vainu":"Atrastās vainas"} ${mine?`<span class="sub2" style="margin-left:auto">🔧 ${busy()}/${stations()} darba vietas</span>`:""}</h4>${faults}
       ${mine&&c.job?`<div class="row" style="gap:6px;margin-top:8px"><button class="btn sm" onclick="rushJob('${c.id}')">⚡3 Pabeigt tūlīt</button>${skipBtn("job",c.id,"big")}</div>`:""}
       ${mine&&!freeSt&&!c.job?`<div class="sub2" style="margin-top:6px">Visas darba vietas aizņemtas. Bizness → 🔨 Būves.</div>`:""}</div>`;
