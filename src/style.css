@@ -753,3 +753,15 @@ button.vcar{cursor:pointer}@media(hover:hover){button.vcar:hover{background:rgba
 .mapzoom{position:absolute;right:8px;top:8px;display:flex;flex-direction:column;gap:5px}
 .mapzoom button{width:34px;height:34px;border-radius:10px;background:rgba(19,13,38,.82);color:#fff;font-weight:900;font-size:18px;border:1px solid rgba(255,255,255,.25);display:grid;place-items:center}
 @media(max-width:560px){.mapbar{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.mapbar::-webkit-scrollbar{display:none}.mapbar .tfilt{flex:none;overflow:visible}.mapbar>button{flex:none}}
+.lvhead{display:flex;gap:14px;align-items:center;margin-bottom:10px}
+.lvnum{width:58px;height:58px;border-radius:16px;display:grid;place-items:center;font-size:28px;font-weight:900;color:#2a1200;background:linear-gradient(135deg,#ffd36b,#ff7a45);box-shadow:0 6px 18px rgba(255,122,69,.45);animation:lvpop .6s cubic-bezier(.2,1.6,.4,1)}
+@keyframes lvpop{from{transform:scale(.3) rotate(-20deg);opacity:0}to{transform:none;opacity:1}}
+.lvsec{font-size:12px;font-weight:900;text-transform:uppercase;letter-spacing:.06em;color:#b9a9e6;margin:12px 0 6px}
+.lvi{display:flex;gap:10px;align-items:center;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.05);margin-bottom:5px;font-size:14px;animation:lvin .4s both}
+.lvi:nth-child(n){animation-delay:.05s}
+.lvi.new{background:rgba(61,220,151,.12);border:1px solid rgba(61,220,151,.35)}
+.lvi.car{background:rgba(111,195,255,.12);border:1px solid rgba(111,195,255,.35)}
+.lvi.up{background:rgba(255,211,107,.1);border:1px solid rgba(255,211,107,.3)}
+.lvi.lock{opacity:.6;border:1px dashed rgba(255,255,255,.2)}
+.lvk{font-size:17px;width:22px;text-align:center}
+@keyframes lvin{from{transform:translateY(6px);opacity:0}to{transform:none;opacity:1}}

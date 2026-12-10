@@ -270,9 +270,30 @@ const eMs=()=>E_MS*(has("coffee")?.65:1)*CFG.eReg;
 const xpNeed=l=>60+l*55;
 function useE(n){if(S.energy<n){toast(`😴 Par maz enerģijas. Nākamā ⚡ pēc ${fmt(S.eNext-now())}`,"bad");snd("bad");return false}
   if(S.energy>=maxE())S.eNext=now()+eMs();S.energy-=n;S.stats.energy+=n;return true}
-function addXp(n){if(n>0)n=Math.max(1,Math.round(n*CFG.xp));S.xp+=n;while(S.xp>=xpNeed(S.level)){S.xp-=xpNeed(S.level);S.level++;S.energy=maxE();S.keys=(S.keys||0)+1;snd("lvl");if(!SILENT)confetti();
-  const un=[];if(S.level===2)un.push("biezuma mērs 📏, mazgātava, kafija, karodziņi");if(S.level===3)un.push("vēsture 📜, izsoles 🔨, prožektors, sargsuns");if(S.level===5)un.push("OBD skeneris 💻");if(S.level===8)un.push("pacēlājs 🏗️ (būve)");
-  toast(`🎉 ${S.level}. līmenis! Enerģija pilna, +1 🔑.${un.length?" Atvērts: "+un.join(", "):""}`,"good");log(`Sasniegts ${S.level}. līmenis.`,"pos")}}
+function addXp(n){if(n>0)n=Math.max(1,Math.round(n*CFG.xp));S.xp+=n;while(S.xp>=xpNeed(S.level)){S.xp-=xpNeed(S.level);S.level++;S.energy=maxE();S.keys=(S.keys||0)+1;if(SILENT)snd("lvl");
+  log(`Sasniegts ${S.level}. līmenis.`,"pos");if(!SILENT){LVLQ.push(S.level);setTimeout(lvlTry,700)}}}
+// ===== Jauns līmenis: logs ar to, kas atbloķējies =====
+let LVLQ=[];
+function lvlTry(){if(!LVLQ.length||!S||!S.player)return;if(document.querySelector(".sheet-bg")||document.getElementById("onb")){clearTimeout(lvlTry.t);lvlTry.t=setTimeout(lvlTry,1500);return}
+  const from=LVLQ[0],to=LVLQ[LVLQ.length-1];LVLQ=[];lvlDialog(from,to)}
+function lvlGains(L){const g=[];
+  for(const u of unlocksAt(L))if(!u.startsWith("🏗️ posms"))g.push(["new",u]);
+  MODELS.filter(m=>m.lvl===L+1).forEach(m=>g.push(["car",`🚗 Tirgū parādīsies ${m.make} ${m.model} (${BODYNAME[m.body].toLowerCase()})`]));
+  if(L===5)g.push(["new","🇪🇺 Auto no Eiropas: lētāki, pērc pēc bildēm"]);
+  if(L===3)g.push(["new","🚛 Uzpircēji ar autovedēju zvana tev"]);
+  if(Math.floor(L/3)>Math.floor((L-1)/3))g.push(["up","⚡ Maksimālā enerģija +2"]);
+  TIERS.forEach((T,i)=>{if(i===S.tier+1&&T.lvl===L)g.push(["up",`🏗️ Var pārcelties: ${T.name} (vajag ${eur(T.cost)} un ${T.sold} pārdotus auto)`])});
+  return g}
+function lvlDialog(from,to){snd("lvl");confetti();
+  const gains=[];for(let L=from;L<=to;L++)gains.push(...lvlGains(L));
+  const nx=unlocksAt(to+1).concat(MODELS.filter(m=>m.lvl===to+2).map(m=>"🚗 "+m.make+" "+m.model));
+  const ico={new:"🔓",car:"🆕",up:"⬆️"};
+  const row=([k,t])=>`<div class="lvi ${k}"><span class="lvk">${ico[k]}</span><span>${t}</span></div>`;
+  dialog(`🎉 ${to}. līmenis!`,`<div class="lvhead"><div class="lvnum">${to}</div><div><b>Apsveicam!</b><div class="sub2">${from<to?`Pacēlies par ${to-from+1} līmeņiem.`:"Tavs bizness aug."}</div></div></div>
+    <div class="lvsec">🎁 Balvas</div><div class="lvi up"><span class="lvk">⚡</span><span>Enerģija pilna (${maxE()})</span></div><div class="lvi up"><span class="lvk">🔑</span><span>+${to-from+1} atslēga${to>from?"s":""}</span></div>
+    ${gains.length?`<div class="lvsec">✨ Kas jauns</div>${gains.map(row).join("")}`:`<div class="lvsec">✨ Kas jauns</div><div class="lvi"><span class="lvk">🤝</span><span>Pircēji tev uzticas vairāk</span></div>`}
+    ${nx.length?`<div class="lvsec">🔒 ${to+1}. līmenī</div>${nx.slice(0,4).map(t=>`<div class="lvi lock"><span class="lvk">🔒</span><span>${t}</span></div>`).join("")}${nx.length>4?`<div class="sub2" style="margin-top:4px">un vēl ${nx.length-4}…</div>`:""}`:""}`,
+    [{l:"🧰 Visi līmeņi",c:"ghost",f:()=>setTimeout(toolsDialog,50)},{l:"Lieliski!",c:"pri"}])}
 function rating(){if(!S.reviews.length)return null;const r=S.reviews.slice(0,25);return r.reduce((s,x)=>s+x.s,0)/r.length}
 function lotClean(){return clamp(100-S.trash.length*9,20,100)}
 function attract(){const w=wint(),t=now(),xm=xmasOn();return 1+(has("flags")?.15:0)+(has("neon")?.2:0)+(has("dog")?.05:0)+myAttract()+(w.snowman>t?.04:0)+(xm&&w.tree===xmasYear()?.06:0)+(xm&&w.lights===xmasYear()?.03:0)}
