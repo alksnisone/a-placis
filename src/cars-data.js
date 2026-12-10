@@ -261,7 +261,7 @@ const GRS={
   niva:{pts:[[-.46,.38],[.46,.38],[.46,.2],[-.46,.2]],f:"#1d1c24",rim:"#cfd3da",hb:3},
   gkl:{pts:[[-.4,.44],[.4,.44],[.4,.18],[-.4,.18]],f:"#141319",rim:"#d9dde5",hb:3,b:"#eef0f4",bz:.31},
   lan:{pts:[[-.18,.4],[.18,.4],[.12,.2],[-.12,.2]],f:"#141319",rim:"#d9dde5",pts2:[[-.5,.34],[-.22,.34],[-.22,.24],[-.5,.24]],pts3:[[.22,.34],[.5,.34],[.5,.24],[.22,.24]]}};
-function grillSvg(g,gx,mY,zb,D){const k=D/1.55,Q=(pts,f,a)=>poly(pts.map(([u,v])=>P(gx,mY+u*k,zb+v)),f,a||"");
+function grillSvg(g,gx,mY,zb,D,prj){const k=D/1.55,PJ=prj||((u,v)=>P(gx,mY+u,zb+v)),Q=(pts,f,a)=>poly(pts.map(([u,v])=>PJ(u*k,v)),f,a||"");
   const rimA=g.rim?`stroke="${g.rim}" stroke-width=".9" stroke-linejoin="round"`:"";let s="";
   if(g.low)for(const[a,b]of g.low)s+=Q([[a,.16],[b,.16],[b,.06],[a,.06]],"#111016");
   if(g.pts){s+=Q(g.pts,g.f,rimA);const us=g.pts.map(p=>p[0]),vs=g.pts.map(p=>p[1]),u0=Math.min(...us),u1=Math.max(...us),v0=Math.min(...vs),v1=Math.max(...vs);
@@ -269,8 +269,8 @@ function grillSvg(g,gx,mY,zb,D){const k=D/1.55,Q=(pts,f,a)=>poly(pts.map(([u,v])
     if(g.vb)for(let i=1;i<g.vb;i++){const u=u0+(u1-u0)*i/g.vb;s+=Q([[u-.008,v1-.01],[u+.008,v1-.01],[u+.008,v0+.01],[u-.008,v0+.01]],g.vbc||"rgba(255,255,255,.3)")}}
   if(g.pts2)s+=Q(g.pts2,g.f,rimA);if(g.pts3)s+=Q(g.pts3,g.f,rimA);
   if(g.bar)s+=Q([[-.45,g.bar[1]],[.45,g.bar[1]],[.45,g.bar[0]],[-.45,g.bar[0]]],"#d9dde5");
-  if(g.chev)for(const v of [.27,.33])s+=`<polyline points="${pt([P(gx,mY-.38*k,zb+v-.03),P(gx,mY,zb+v+.03),P(gx,mY+.38*k,zb+v-.03)])}" stroke="#e3e6ec" stroke-width="1.6" fill="none"/>`;
-  if(g.u)s+=`<polyline points="${pt([P(gx,mY-.26*k,zb+.4),P(gx,mY-.2*k,zb+.2),P(gx,mY+.2*k,zb+.2),P(gx,mY+.26*k,zb+.4)])}" stroke="#e3e6ec" stroke-width="1.3" fill="none"/>`;
+  if(g.chev)for(const v of [.27,.33])s+=`<polyline points="${pt([PJ(-.38*k,v-.03),PJ(0,v+.03),PJ(.38*k,v-.03)])}" stroke="#e3e6ec" stroke-width="1.6" fill="none"/>`;
+  if(g.u)s+=`<polyline points="${pt([PJ(-.26*k,.4),PJ(-.2*k,.2),PJ(.2*k,.2),PJ(.26*k,.4)])}" stroke="#e3e6ec" stroke-width="1.3" fill="none"/>`;
   if(g.dia)s+=Q([[0,.37],[.06,.3],[0,.23],[-.06,.3]],g.dia);
   if(g.b){const z=g.bz||.3;s+=Q([[-.05,z+.035],[.05,z+.035],[.05,z-.035],[-.05,z-.035]],g.b,'stroke="rgba(0,0,0,.35)" stroke-width=".5"')}
   return s}

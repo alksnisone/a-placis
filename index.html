@@ -1221,7 +1221,7 @@ const GRS={
   niva:{pts:[[-.46,.38],[.46,.38],[.46,.2],[-.46,.2]],f:"#1d1c24",rim:"#cfd3da",hb:3},
   gkl:{pts:[[-.4,.44],[.4,.44],[.4,.18],[-.4,.18]],f:"#141319",rim:"#d9dde5",hb:3,b:"#eef0f4",bz:.31},
   lan:{pts:[[-.18,.4],[.18,.4],[.12,.2],[-.12,.2]],f:"#141319",rim:"#d9dde5",pts2:[[-.5,.34],[-.22,.34],[-.22,.24],[-.5,.24]],pts3:[[.22,.34],[.5,.34],[.5,.24],[.22,.24]]}};
-function grillSvg(g,gx,mY,zb,D){const k=D/1.55,Q=(pts,f,a)=>poly(pts.map(([u,v])=>P(gx,mY+u*k,zb+v)),f,a||"");
+function grillSvg(g,gx,mY,zb,D,prj){const k=D/1.55,PJ=prj||((u,v)=>P(gx,mY+u,zb+v)),Q=(pts,f,a)=>poly(pts.map(([u,v])=>PJ(u*k,v)),f,a||"");
   const rimA=g.rim?`stroke="${g.rim}" stroke-width=".9" stroke-linejoin="round"`:"";let s="";
   if(g.low)for(const[a,b]of g.low)s+=Q([[a,.16],[b,.16],[b,.06],[a,.06]],"#111016");
   if(g.pts){s+=Q(g.pts,g.f,rimA);const us=g.pts.map(p=>p[0]),vs=g.pts.map(p=>p[1]),u0=Math.min(...us),u1=Math.max(...us),v0=Math.min(...vs),v1=Math.max(...vs);
@@ -1229,8 +1229,8 @@ function grillSvg(g,gx,mY,zb,D){const k=D/1.55,Q=(pts,f,a)=>poly(pts.map(([u,v])
     if(g.vb)for(let i=1;i<g.vb;i++){const u=u0+(u1-u0)*i/g.vb;s+=Q([[u-.008,v1-.01],[u+.008,v1-.01],[u+.008,v0+.01],[u-.008,v0+.01]],g.vbc||"rgba(255,255,255,.3)")}}
   if(g.pts2)s+=Q(g.pts2,g.f,rimA);if(g.pts3)s+=Q(g.pts3,g.f,rimA);
   if(g.bar)s+=Q([[-.45,g.bar[1]],[.45,g.bar[1]],[.45,g.bar[0]],[-.45,g.bar[0]]],"#d9dde5");
-  if(g.chev)for(const v of [.27,.33])s+=`<polyline points="${pt([P(gx,mY-.38*k,zb+v-.03),P(gx,mY,zb+v+.03),P(gx,mY+.38*k,zb+v-.03)])}" stroke="#e3e6ec" stroke-width="1.6" fill="none"/>`;
-  if(g.u)s+=`<polyline points="${pt([P(gx,mY-.26*k,zb+.4),P(gx,mY-.2*k,zb+.2),P(gx,mY+.2*k,zb+.2),P(gx,mY+.26*k,zb+.4)])}" stroke="#e3e6ec" stroke-width="1.3" fill="none"/>`;
+  if(g.chev)for(const v of [.27,.33])s+=`<polyline points="${pt([PJ(-.38*k,v-.03),PJ(0,v+.03),PJ(.38*k,v-.03)])}" stroke="#e3e6ec" stroke-width="1.6" fill="none"/>`;
+  if(g.u)s+=`<polyline points="${pt([PJ(-.26*k,.4),PJ(-.2*k,.2),PJ(.2*k,.2),PJ(.26*k,.4)])}" stroke="#e3e6ec" stroke-width="1.3" fill="none"/>`;
   if(g.dia)s+=Q([[0,.37],[.06,.3],[0,.23],[-.06,.3]],g.dia);
   if(g.b){const z=g.bz||.3;s+=Q([[-.05,z+.035],[.05,z+.035],[.05,z-.035],[-.05,z-.035]],g.b,'stroke="rgba(0,0,0,.35)" stroke-width=".5"')}
   return s}
@@ -3493,102 +3493,257 @@ function deliverySvg(c,t,stopX,yy){
 const L0=c=>{const sh=shapeOf(c);return clamp((sh.x2-sh.x1)/240*3.75,2.9,3.75)};
 const bl0=c=>Math.max(3.9,L0(c)+.4);
 const POLICE_CAR={color:"#f2f4f8",make:"Škoda",model:"Octavia II",faults:[],clean:100};
-/* izometriskais ritenis: riepa, sāns, disks ar 5 spieķiem, rumba */
-function isoWheel(cx,Y,cz,r,rc){const ring=(k,dy)=>{const a=[];for(let i=0;i<16;i++){const t=i/16*Math.PI*2;a.push(P(cx+r*k*Math.cos(t),Y+dy,cz+r*k*Math.sin(t)))}return a};
-  let s=poly(ring(1,0),"#121118")+poly(ring(.86,.004),"#24232b")+poly(ring(rc?.7:.62,.008),rc||"#b8bcc8")+poly(ring(.5,.01),rc?shade(rc,-.25):"#8a8e9c");
-  for(let i=0;i<5;i++){const t=i/5*Math.PI*2+.3;s+=`<polyline points="${pt([P(cx+r*.12*Math.cos(t),Y+.012,cz+r*.12*Math.sin(t)),P(cx+r*.5*Math.cos(t),Y+.012,cz+r*.5*Math.sin(t))])}" stroke="#d6d9e2" stroke-width="1.3"/>`}
-  return s+poly(ring(.14,.014),"#5c6070")+poly(ring(.55,.011).slice(1,6),"none",'stroke="rgba(255,255,255,.45)" stroke-width=".8"')}
 const lerpP=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];
-/* izometriskais auto: virsbūve ar ēnojumu, slīps salons, tonēti stikli, lukturi (naktī spīd), arkas, riteņi */
+/* ---------------- REĀLISTISKS AUTO ----------------
+   Katra modeļa sānu siluets (no SHAPES) ar noapaļotiem stūriem tiek izspiests 3D: virsbūve pilnā platumā,
+   salons šaurāks (sašaurinās uz augšu). Seja (lukturi, reste, bamperis), diski un sānu detaļas pēc LOOK. */
+const PRF={};
+function rndChain(pts){const out=[],n=pts.length;
+  for(let i=0;i<n;i++){const[u,z,r]=pts[i];if(!r||i===0||i===n-1){out.push([u,z]);continue}
+    const a=pts[i-1],c=pts[i+1],la=Math.hypot(a[0]-u,a[1]-z),lc=Math.hypot(c[0]-u,c[1]-z);if(la<1e-6||lc<1e-6){out.push([u,z]);continue}
+    const d1=Math.min(r,la*.48),d2=Math.min(r,lc*.48),p1=[u+(a[0]-u)/la*d1,z+(a[1]-z)/la*d1],p2=[u+(c[0]-u)/lc*d2,z+(c[1]-z)/lc*d2],N=r>.12?7:4;
+    for(let j=0;j<=N;j++){const t=j/N,m=1-t;out.push([m*m*p1[0]+2*m*t*u+t*t*p2[0],m*m*p1[1]+2*m*t*z+t*t*p2[1]])}}
+  return out}
+function dedupP(p){const o=[];for(const q of p){const l=o[o.length-1];if(!l||Math.hypot(l[0]-q[0],l[1]-q[1])>.004)o.push(q)}
+  while(o.length>2&&Math.hypot(o[0][0]-o[o.length-1][0],o[0][1]-o[o.length-1][1])<=.004)o.pop();return o}
+function clipP(p,f){const o=[];for(let i=0;i<p.length;i++){const a=p[i],b=p[(i+1)%p.length],fa=f(a),fb=f(b);
+  if(fa>=0)o.push(a);if((fa>=0)!==(fb>=0)){const t=fa/(fa-fb);o.push([a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t])}}return dedupP(o)}
+const areaP=p=>{let A=0;for(let i=0;i<p.length;i++){const a=p[i],b=p[(i+1)%p.length];A+=a[0]*b[1]-b[0]*a[1]}return A/2};
+function insetP(p,d){p=dedupP(p);const n=p.length;if(n<3)return p;const sg=areaP(p)>0?1:-1,en=[];
+  for(let i=0;i<n;i++){const a=p[i],b=p[(i+1)%n],dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz)||1;en.push([-dz/l*sg,dx/l*sg])}
+  return p.map((q,i)=>{const e1=en[(i-1+n)%n],e2=en[i];let vx=e1[0]+e2[0],vz=e1[1]+e2[1];const l=Math.hypot(vx,vz)||1;vx/=l;vz/=l;
+    const c=Math.max(.5,vx*e2[0]+vz*e2[1]);return[q[0]+vx*d/c,q[1]+vz*d/c]})}
+/* virsmas u pie augstuma z (priekšā = lielākais, aizmugurē = mazākais) */
+function edgeU(p,z,front){let best=null;for(let i=0;i<p.length;i++){const a=p[i],b=p[(i+1)%p.length];
+  if((a[1]-z)*(b[1]-z)<=0&&a[1]!==b[1]){const u=a[0]+(b[0]-a[0])*(z-a[1])/(b[1]-a[1]);if(best===null||(front?u>best:u<best))best=u}}return best}
+const carDim=c=>{const s=shapeOf(c),suv=s.t==="suv"||s.t==="van";return{L:clamp((s.x2-s.x1)/240*3.75,2.9,3.75),D0:suv?1.65:1.55,D:suv?1.5:1.4}};
+function carProf(c){const low=(c.tune||[]).includes("low"),key=c.make+" "+c.model+(low?"~":"");if(PRF[key])return PRF[key];
+  const s=shapeOf(c),t=s.t,span=s.x2-s.x1,{L}=carDim(c),k=L/span,kz=.0168,B=s.wy+s.wr,U=v=>(v-s.x1)*k,Z=v=>(B-v)*kz;
+  const bx=!!s.boxy,rd=!!s.round,sed=t==="sedan"||t==="coupe";
+  let dk=s.dk;if(sed&&Math.abs(s.belt-dk)<5)dk=Math.max(dk,s.belt+.6);
+  const wr=s.wr*kz,rA=wr+.075,uw=[U(s.wb[0]),U(s.wb[1])],zD=Z(dk),zR=Z(s.roof),zH=Z(s.hood),zBel=Z(s.belt),lo=low?.06:0;
+  const rr=bx?.05:rd?.2:.12,rRr=bx?.1:rd?.4:.24,rRf=bx?.1:rd?.34:.2,rN=bx?.06:rd?.22:.14,hd=bx?.012:rd?.07:.035,zs=.21;
+  const top=[[.06,.15,0],[0,.25,.05],[0,zD-(sed?.025:0),rr]];
+  if(s.rw>s.x1+5)top.push([U(s.rw),zD,.06]);
+  top.push([U(s.rx1),zR,rRr]);
+  if(!bx)top.push([(U(s.rx1)+U(s.rx2))/2,zR+(rd?.045:.022),.5]);
+  top.push([U(s.rx2),zR,rRf],[U(s.ws),zH,.06],[L,zH-hd,rN],[L,.25,.05],[L-.06,.15,0]);
+  const arch=(uc)=>{const a=[[uc+rA,zs],[uc+rA,wr+lo]];for(let i=1;i<12;i++){const th=i/12*Math.PI;a.push([uc+rA*Math.cos(th),wr+lo+rA*Math.sin(th)])}a.push([uc-rA,wr+lo],[uc-rA,zs]);return a};
+  const bot=[[uw[1]+rA+.12,.15],...arch(uw[1]),...arch(uw[0]),[uw[0]-rA-.12,.15]];
+  let out=dedupP([...rndChain(top),...bot]);if(lo)out=out.map(([u,z])=>[u,z-lo]);
+  if(areaP(out)<0)out.reverse();
+  const zb=zBel-lo,gh=clipP(out,p=>p[1]-zb),body=clipP(out,p=>zb-p[1]);
+  return PRF[key]={L,uw,wr,rA,zs:zs-lo,zBel:zb,zR:zR-lo,zH:zH-lo,zD:zD-lo,zFT:zH-hd-lo,out,gh,body,uR1:U(s.rx1),uR2:U(s.rx2),uWs:U(s.ws),uRw:U(s.rw),s,lo}}
+/* izskats: lukturi, aizmugures lukturi, diski, bamperi, moldingi */
+const MODEL_BY={};for(const m of MODELS)MODEL_BY[m.make+" "+m.model]=m;
+const LOOK={
+  "Lada 2106":{hl:"round4",bump:"chrome",rim:"steel"},"Lada 2107":{hl:"rect",bump:"chrome",rim:"steel"},"Lada Niva 4x4":{hl:"round2",bump:"chrome",rim:"steel"},
+  "GAZ 24 Volga":{hl:"round4",bump:"chrome",rim:"steel"},
+  "BMW 325i E30":{hl:"round4",bump:"chrome",rim:"bmw"},"BMW M3 E30":{hl:"round4",rim:"bbs"},
+  "BMW 3. sērija E36":{hl:"g4",mold:"strip",rim:"bmw"},
+  "BMW 3. sērija E46":{hl:"e46",tl:"L",mold:"strip",rim:"bmw"},"BMW 330Ci E46 M Sport":{hl:"e46",tl:"L",rim:"bmw",kit:1},"BMW M3 E46":{hl:"e46",tl:"L",rim:"bmw",kit:1},
+  "BMW 5. sērija E39":{hl:"g4a",tl:"L",mold:"strip",rim:"bmw"},"BMW M5 E39":{hl:"g4a",tl:"L",rim:"bmw",kit:1},"BMW 750iL E38":{hl:"g4",mold:"strip",rim:"bmw"},
+  "BMW X5 E53":{hl:"g4a",rim:"bmw"},"BMW 5. sērija E60":{hl:"bmw60",tl:"L",rim:"bmw"},
+  "BMW 3. sērija E90":{hl:"bmwmod",tl:"L",rim:"bmw"},"BMW 5. sērija F10":{hl:"bmwmod",tl:"L",rim:"bmw"},"BMW 7. sērija F01":{hl:"bmwmod",tl:"L",rim:"bmw"},
+  "BMW 5. sērija G30":{hl:"bmwmod",tl:"L",rim:"bmw"},"BMW X5 E70":{hl:"bmwmod",rim:"bmw"},"BMW X5 F15":{hl:"bmwmod",rim:"bmw"},"BMW X3 F25":{hl:"bmwmod",rim:"bmw"},
+  "Mercedes W123":{hl:"rectV",bump:"chrome",mold:"chrome",rim:"merc"},"Mercedes 500 E W124":{hl:"rect",mold:"clad",rim:"merc"},"Mercedes 190E 2.5-16 Evo II":{hl:"rect",mold:"clad",rim:"multi",kit:1},
+  "Mercedes C klase W202":{hl:"rect",mold:"clad",rim:"merc"},"Mercedes E klase W210":{hl:"oval4",mold:"clad",rim:"merc"},"Mercedes CLK W208":{hl:"oval4",mold:"strip",rim:"merc"},
+  "Mercedes E klase W211":{hl:"oval4m",rim:"merc"},"Mercedes C klase W203":{hl:"tear",rim:"merc"},"Mercedes G klase W463":{hl:"round2",bump:"black",rim:"5",tl:"box"},
+  "Mercedes G 63 AMG W463":{hl:"round2",rim:"multi",tl:"box"},
+  "Audi 80 B4":{hl:"rect",mold:"strip"},"Audi 100 C4":{hl:"rect",mold:"strip"},"Audi RS4 B5":{hl:"tear",rim:"5",kit:1},"Audi TT 8N":{hl:"tear",rim:"5"},
+  "Porsche 911 964":{hl:"por",rim:"5"},"Porsche 911 997":{hl:"poro",rim:"5"},"Porsche 911 991":{hl:"poro",rim:"multi"},
+  "VW Golf II GTI":{hl:"round4",bump:"black",rim:"bbs"},"VW Golf III":{hl:"rect",bump:"black"},"VW Polo 6N":{hl:"round2"},
+  "Toyota Land Cruiser 80":{hl:"rect"},"Toyota Supra A80":{hl:"tear",rim:"5"},"Nissan Skyline GT-R R34":{hl:"wedge",rim:"multi",kit:1},
+  "Lancia Delta HF Integrale":{hl:"round4",bump:"black",rim:"5"},"Ford Sierra RS Cosworth":{hl:"rect",bump:"body",rim:"multi"},"Volvo 940":{hl:"rect",mold:"strip"},
+  "Mitsubishi Lancer Evolution VI":{hl:"wedge",rim:"multi",kit:1},"Subaru Impreza WRX GD":{hl:"round2",rim:"multi"},"Subaru Impreza STI GD":{hl:"round2",rim:"bbs"},
+  "Bentley Continental GT":{hl:"round4",rim:"multi"},"Tesla Model S":{hl:"slim",rim:"multi"},"Mazda MX-5 NB":{hl:"tear",rim:"5"},
+  "Land Rover Discovery 3":{hl:"rect"},"Land Rover Range Rover L322":{hl:"rect"},"Opel Vectra B":{hl:"rect"},"Renault Kangoo I":{hl:"tear",bump:"black",rim:"steel"},
+  "Citroën Berlingo I":{hl:"tear",bump:"black",rim:"steel"},"Ford Transit Mk6":{hl:"tear",bump:"black",rim:"steel"}};
+function lookOf(c){const key=c.make+" "+c.model,m=MODEL_BY[key]||{},s=shapeOf(c),y0=m.yr?m.yr[0]:(c.year||2004),lv=m.lvl||1,era=y0<1990?0:y0<2000?1:y0<2011?2:3;
+  const L0=LOOK[key]||{},suv=s.t==="suv"||s.t==="van",H=[...key].reduce((a,ch)=>a+ch.charCodeAt(0),0);
+  const d={era,y0,
+    hl:era===0?"rect":era===1?(s.boxy?"rect":"tear"):era===2?"wedge":"slim",
+    tl:s.t==="wagon"||suv?"tall":era>=3?"wide":"h",
+    bump:era===0?"chrome":era===1&&lv<=1&&s.boxy?"black":"body",
+    mold:era===0?(s.chrome?"chrome":""):era===1?"strip":"",
+    bp:era>=2||(["BMW","Audi"].includes(c.make)&&era>=1),
+    rim:s.t==="van"&&s.tall?"steel":lv<=1&&era<=1?"steel":c.make==="BMW"?"bmw":c.make==="Mercedes"?"merc":suv?"6":m.r?"multi":["5","multi","6"][H%3]};
+  return{...d,...L0}}
+/* ritenis ar dažādiem diskiem */
+function isoWheel(cx,Y,cz,r,rc,st="5"){const ring=(k,dy,n=18)=>{const a=[];for(let i=0;i<n;i++){const t=i/n*Math.PI*2;a.push(P(cx+r*k*Math.cos(t),Y+dy,cz+r*k*Math.sin(t)))}return a};
+  const pp=(k,t,dy)=>P(cx+r*k*Math.cos(t),Y+dy,cz+r*k*Math.sin(t));
+  let s=poly(ring(1,0),"#121118")+poly(ring(.9,.004),"#23222a");
+  if(st==="steel"){s+=poly(ring(.68,.008),rc||"#9ea3ad")+poly(ring(.6,.01),rc?shade(rc,-.2):"#c3c7cf");
+    for(let i=0;i<10;i++){const t=i/10*Math.PI*2;s+=poly([pp(.36,t-.1,.012),pp(.54,t-.07,.012),pp(.54,t+.07,.012),pp(.36,t+.1,.012)],"#5d616c")}
+    return s+poly(ring(.2,.014,10),"#8d929c")+poly(ring(.6,.011).slice(2,7),"none",'stroke="rgba(255,255,255,.5)" stroke-width=".8"')}
+  const rim=rc||(st==="bbs"?"#b9bcc4":"#c3c7d1"),hub=shade(rim,-.45);
+  s+=poly(ring(.7,.008),shade(rim,-.15))+poly(ring(.64,.009),"#2b2c33");
+  const N={5:5,6:6,multi:10,bmw:10,bbs:14,merc:8}[st]||5,w={5:.2,6:.17,multi:.07,bmw:.06,bbs:.05,merc:.15}[st]||.2;
+  if(st==="merc"){s+=poly(ring(.62,.01),rim);for(let i=0;i<N;i++){const t=i/N*Math.PI*2+.2;s+=poly([pp(.38,t-.15,.012),pp(.55,t-.11,.012),pp(.55,t+.11,.012),pp(.38,t+.15,.012)],"#2e2f36")}}
+  else for(let i=0;i<N;i++){const t=i/N*Math.PI*2+.3;s+=poly([pp(.13,t-w*1.4,.012),pp(.63,t-w*.55,.012),pp(.63,t+w*.55,.012),pp(.13,t+w*1.4,.012)],rim)}
+  if(st==="bmw")for(let i=0;i<5;i++){const t=i/5*Math.PI*2+.3+Math.PI/5;s+=poly([pp(.13,t-.12,.013),pp(.63,t-.05,.013),pp(.63,t+.05,.013),pp(.13,t+.12,.013)],shade(rim,-.08))}
+  return s+poly(ring(.17,.014,10),hub)+poly(ring(.09,.016,8),rim)+poly(ring(.66,.011).slice(1,7),"none",'stroke="rgba(255,255,255,.4)" stroke-width=".8"')}
+/* lukturu formas: t = attālums no sāna malas, z = augstums (z1 = lukturu augšmala) */
+const circP=(t,z,r,rz=r,n=14)=>{const a=[];for(let i=0;i<n;i++){const q=i/n*Math.PI*2;a.push([t+r*Math.cos(q),z+rz*Math.sin(q)])}return a};
+function hlParts(st,z1){const R=(t0,t1,z0,zz)=>[[t0,z0],[t1,z0],[t1,zz],[t0,zz]];
+  switch(st){
+    case"rect":return[{p:R(.05,.36,z1-.12,z1),f:"H"},{p:R(.07,.24,z1-.105,z1-.015),f:"L"},{p:R(.26,.34,z1-.105,z1-.015),f:"L"},{p:R(.0,.05,z1-.1,z1-.02),f:"A"}];
+    case"rectV":return[{p:R(.04,.26,z1-.21,z1),f:"C"},{p:R(.06,.24,z1-.19,z1-.06),f:"L"},{p:R(.06,.24,z1-.05,z1-.015),f:"A"}];
+    case"round2":return[{p:circP(.17,z1-.075,.08),f:"C"},{p:circP(.17,z1-.075,.064),f:"L"},{p:circP(.17,z1-.075,.03),f:"I"}];
+    case"por":return[{p:circP(.17,z1-.04,.085,.07),f:"C"},{p:circP(.17,z1-.04,.07,.057),f:"L"},{p:circP(.17,z1-.04,.03),f:"I"}];
+    case"poro":return[{p:circP(.17,z1-.045,.09,.06),f:"H"},{p:circP(.15,z1-.045,.035),f:"I"},{p:circP(.22,z1-.045,.025),f:"I"}];
+    case"round4":return[{p:R(.04,.36,z1-.14,z1-.005),f:"D"},{p:circP(.11,z1-.072,.062),f:"L"},{p:circP(.11,z1-.072,.026),f:"I"},{p:circP(.27,z1-.072,.055),f:"L"},{p:circP(.27,z1-.072,.023),f:"I"}];
+    case"g4":case"g4a":return[{p:R(.04,.37,z1-.13,z1-.005),f:"G"},{p:circP(.12,z1-.068,.052),f:"L",ring:st==="g4a"},{p:circP(.12,z1-.068,.022),f:"I"},{p:circP(.27,z1-.068,.048),f:"L",ring:st==="g4a"},{p:circP(.27,z1-.068,.02),f:"I"},{p:R(.05,.36,z1-.128,z1-.118),f:"A"}];
+    case"e46":return[{p:[[.03,z1-.005],[.38,z1-.02],[.45,z1-.055],[.44,z1-.1],[.38,z1-.13],[.07,z1-.135],[.03,z1-.1]],f:"G"},{p:circP(.13,z1-.066,.056),f:"L",ring:1},{p:circP(.13,z1-.066,.022),f:"I"},{p:circP(.3,z1-.072,.05),f:"L",ring:1},{p:circP(.3,z1-.072,.02),f:"I"},{p:[[.06,z1-.122],[.37,z1-.12],[.35,z1-.128],[.07,z1-.13]],f:"A"}];
+    case"bmw60":return[{p:[[.04,z1-.01],[.38,z1-.03],[.43,z1-.07],[.33,z1-.1],[.08,z1-.11],[.04,z1-.08]],f:"G"},{p:circP(.12,z1-.055,.042),f:"L",ring:1},{p:circP(.25,z1-.06,.038),f:"L",ring:1}];
+    case"bmwmod":return[{p:[[.04,z1-.02],[.1,z1],[.42,z1-.03],[.45,z1-.065],[.36,z1-.09],[.06,z1-.1]],f:"G"},{p:circP(.13,z1-.05,.04),f:"L",ring:1},{p:circP(.26,z1-.052,.036),f:"L",ring:1},{p:[[.1,z1-.006],[.42,z1-.034],[.42,z1-.042],[.1,z1-.016]],f:"W"}];
+    case"oval4":return[{p:circP(.12,z1-.066,.068,.06),f:"C"},{p:circP(.12,z1-.066,.056,.05),f:"L"},{p:circP(.12,z1-.066,.022),f:"I"},{p:circP(.28,z1-.07,.06,.054),f:"C"},{p:circP(.28,z1-.07,.05,.045),f:"L"},{p:circP(.28,z1-.07,.02),f:"I"}];
+    case"oval4m":return[{p:[[.04,z1-.06],[.08,z1-.005],[.3,z1-.01],[.37,z1-.05],[.33,z1-.12],[.1,z1-.13]],f:"G"},{p:circP(.12,z1-.065,.052,.048),f:"L"},{p:circP(.27,z1-.068,.047,.043),f:"L"},{p:circP(.12,z1-.065,.02),f:"I"},{p:circP(.27,z1-.068,.018),f:"I"}];
+    case"tear":return[{p:[[.04,z1-.13],[.04,z1-.045],[.1,z1],[.34,z1-.012],[.41,z1-.05],[.3,z1-.1],[.14,z1-.14]],f:"H"},{p:circP(.13,z1-.065,.046),f:"L"},{p:circP(.26,z1-.045,.03),f:"L"},{p:circP(.13,z1-.065,.018),f:"I"}];
+    case"wedge":return[{p:[[.04,z1-.105],[.04,z1-.035],[.11,z1],[.42,z1-.03],[.46,z1-.06],[.34,z1-.085],[.15,z1-.1]],f:"H"},{p:circP(.13,z1-.05,.036),f:"I"},{p:circP(.24,z1-.045,.028),f:"L"},{p:[[.08,z1-.088],[.32,z1-.075],[.33,z1-.068],[.09,z1-.08]],f:"W"}];
+    default:return[{p:[[.04,z1-.065],[.08,z1-.005],[.44,z1-.025],[.47,z1-.048],[.38,z1-.07]],f:"H"},{p:[[.08,z1-.054],[.42,z1-.04],[.42,z1-.032],[.08,z1-.044]],f:"W"},{p:circP(.16,z1-.03,.022),f:"I"}]}}
+function tlParts(st,z1,zBel){const R=(t0,t1,z0,zz)=>[[t0,z0],[t1,z0],[t1,zz],[t0,zz]];
+  switch(st){
+    case"tall":return[{p:R(.03,.15,zBel-.22,zBel+.14),f:"T"},{p:R(.05,.13,zBel-.08,zBel-.04),f:"W"}];
+    case"box":return[{p:R(.04,.14,zBel-.2,zBel-.06),f:"T"}];
+    case"L":return[{p:[[.03,z1],[.36,z1-.01],[.36,z1-.06],[.15,z1-.06],[.13,z1-.12],[.03,z1-.12]],f:"T"},{p:R(.05,.12,z1-.1,z1-.07),f:"W"}];
+    case"wide":return[{p:[[.03,z1],[.42,z1-.01],[.4,z1-.06],[.03,z1-.07]],f:"T"},{p:[[.06,z1-.03],[.38,z1-.035],[.38,z1-.042],[.06,z1-.038]],f:"W"}];
+    default:return[{p:R(.03,.33,z1-.1,z1),f:"T"},{p:R(.21,.29,z1-.08,z1-.03),f:"W"},{p:R(.05,.12,z1-.08,z1-.03),f:"A"}]}}
+/* izometriskais auto */
 function isoCar(c,x,y,o={}){
-  const sh=shapeOf(c),span=sh.x2-sh.x1,suv=sh.t==="suv"||sh.t==="van",rv=!!o.rev,TU=c.tune||[],tu=k=>TU.includes(k);
-  // modeļa raksturs: restes stils, riteņu izmērs, kantainība
-  const GR=MODEL_G[c.make+" "+c.model]||MAKE_GR[c.make]||"";
-  const wr=clamp(sh.wr/15*.3,.27,.37),boxy=!!sh.boxy;
-  const col=c.color,L=clamp(span/240*3.75,2.9,3.75),D=suv?1.65:1.55,zb=(sh.wr>=17?.36:.28)-(tu("low")?.09:0),hb=clamp((sh.wy-sh.belt)/30*.52,.45,.6)+(suv?.07:0);
-  let cab=[((Math.max(sh.rw,sh.x1)+sh.rx1)/2-sh.x1)/span*L,((sh.rx2+sh.ws)/2-sh.x1)/span*L,clamp((sh.belt-sh.roof)/24*.48,.42,.6)];
-  if(rv)cab=[L-cab[1],L-cab[0],cab[2]];
-  const known=k=>c.faults.some(f=>f.key===k&&f.known&&!f.fix),nf=nightF(now());
-  const z0=zb+hb,yD=y+D+.002,dk=shade(col,-.34),md=shade(col,-.1),lt=shade(col,.2);
-  // mīksta ēna
-  let s=poly([P(x-.25,y-.12,0),P(x+L+.3,y-.12,0),P(x+L+.3,y+D+.3,0),P(x-.25,y+D+.3,0)],"rgba(0,0,0,.42)",'filter="url(#cshB)"');
-  s+=qZ(x+.1,y+.08,x+L-.1,y+D-.05,.004,"rgba(0,0,0,.35)");
+  const pr=carProf(c),sh=pr.s,LK=lookOf(c),rv=!!o.rev,TU=c.tune||[],tu=k=>TU.includes(k),{L,D0,D}=carDim(c);y+=(D0-D)/2;
+  const suv=sh.t==="suv"||sh.t==="van",col=c.color,known=k=>c.faults.some(f=>f.key===k&&f.known&&!f.fix),nf=nightF(now());
+  const GR=MODEL_G[c.make+" "+c.model]||MAKE_GR[c.make]||"",bx=!!sh.boxy,kD=D/1.42;
+  const X=u=>rv?x+L-u:x+u,yN=y+D,{zBel,zR,zs,uw,wr,rA}=pr,snow=SNOWY&&!o.noSnow,tpA=bx?.035:sh.round?.13:.085,tp=u=>tpA*(Math.max(0,(.5-u)/.5)**2+Math.max(0,(u-(L-.5))/.5)**2),kF=(D-2*tpA)/1.42;
+  const si=suv?.1:bx?.11:sh.round?.2:.16,gi=z=>.045+clamp((z-zBel)/Math.max(.1,zR-zBel),0,1)*(si-.045);
+  const dk=shade(col,-.34),md=shade(col,-.1),lt=shade(col,.2);
+  const glassCol=(nz)=>tu("tint")?"#0a0c12":nf>.5?mix("#141c2a","#2a3850",nz):mix("#233650","#86aed6",clamp(nz,0,1));
+  const sideCol=shade(col,-.06);
+  let s=poly([P(x-.25,y-.12,0),P(x+L+.3,y-.12,0),P(x+L+.3,yN+.3,0),P(x-.25,yN+.3,0)],"rgba(0,0,0,.42)",'filter="url(#cshB)"');
+  s+=qZ(x+.1,y+.08,x+L-.1,yN-.05,.004,"rgba(0,0,0,.35)");
   const NEON=["#2ef2ff","#ff3df0","#7cff4f","#5b6bff"][(c.id?c.id.charCodeAt(c.id.length-1):0)%4];
-  if(tu("neon"))s+=poly([P(x-.15,y-.1,0),P(x+L+.15,y-.1,0),P(x+L+.15,y+D+.12,0),P(x-.15,y+D+.12,0)],NEON,`opacity="${(.35+nightF(now())*.4).toFixed(2)}" filter="url(#cshB)"`);
-  // apakša un virsbūve
-  s+=box(x+.08,y+.06,zb-.1,L-.16,D-.12,.12,"#15141b");
-  s+=box(x,y,zb,L,D,hb,col,{left:md,right:dk,top:lt});
-  // ēnojums sānā: tumšāka apakša, gaiša plecu līnija, hroma/melna josla
-  s+=qY(x,x+L,yD,zb,zb+hb*.36,"rgba(0,0,0,.26)")+qY(x+.04,x+L-.04,yD,z0-.075,z0-.025,"rgba(255,255,255,.3)")+qY(x+.1,x+L-.1,yD,zb+hb*.42,zb+hb*.47,sh.chrome?"rgba(230,234,242,.7)":"rgba(0,0,0,.28)");
-  s+=qX(x+L+.002,y,y+D,zb,zb+hb*.34,"rgba(0,0,0,.24)")+qX(x+L+.002,y+.04,y+D-.04,z0-.07,z0-.025,"rgba(255,255,255,.18)");
-  // bamperi
-  const bc=GR==="lada"||(sh.chrome&&boxy)?"#d6dae2":"#1c1b23";
-  s+=qX(x+L+.004,y+.04,y+D-.04,zb,zb+.11,bc)+qY(x,x+.32,yD+.001,zb,zb+.16,bc)+qY(x+L-.32,x+L,yD+.001,zb,zb+.16,bc);
-  if(tu("kit"))s+=qY(x+.5,x+L-.5,yD+.0016,zb-.04,zb+.1,"#17161d")+qX(x+L+.006,y+.02,y+D-.02,zb-.05,zb+.04,"#17161d")+qX(x+L+.007,y+.3,y+D-.3,zb+.04,zb+.12,"#0e0d12");
-  if(suv)s+=qY(x+.05,x+L-.05,yD+.0015,zb,zb+.2,"#2a2a31")+qX(x+L+.0045,y+.05,y+D-.05,zb,zb+.13,"#2a2a31");
-  // kapots/bagāžnieks gaišāks, ar atspīdumu
-  const hx0=rv?x:x+cab[1],hx1=rv?x+cab[0]:x+L;
-  s+=qZ(hx0,y,hx1,y+D,z0+.001,shade(col,.27))+poly([P(hx0+.1,y+.25,z0+.002),P(hx0+.35,y+.25,z0+.002),P(hx0+.2,y+D-.3,z0+.002),P(hx0+.02,y+D-.3,z0+.002)],"rgba(255,255,255,.16)");
-  if(c.clean<65){const op=((65-c.clean)/80).toFixed(2);s+=qY(x,x+L,yD+.001,zb,zb+hb*.55,"#5a3c1f",`opacity="${op}"`)+qX(x+L+.003,y,y+D,zb,zb+hb*.55,"#5a3c1f",`opacity="${op}"`)}
-  if(known("rust")||known("frame"))s+=[.4,1.4,2.6].map(dx=>qY(x+dx,x+dx+.35,yD+.002,zb,zb+.15,"#8a4a1c")).join("");
-  if(known("scratch"))s+=`<polyline points="${pt([P(x+.8,yD+.01,zb+.35),P(x+1.3,yD+.01,zb+.3),P(x+1.8,yD+.01,zb+.38),P(x+2.3,yD+.01,zb+.32)])}" stroke="#fff" stroke-width="1" fill="none" opacity=".8"/>`;
-  if(known("dent"))s+=qY(x+2.5,x+3,yD+.003,zb+.15,zb+.4,"rgba(0,0,0,.3)");
-  // durvju šuves un rokturi
-  const dm=x+(cab[0]+cab[1])/2,dx0=x+cab[0]+.04;
-  for(const xs of [dx0,dm])s+=`<polyline points="${pt([P(xs,yD+.003,zb+.1),P(xs,yD+.003,z0)])}" stroke="rgba(0,0,0,.4)" stroke-width=".7"/>`;
-  for(const xs of [dm-.32,x+cab[1]-.3])s+=qY(xs,xs+.16,yD+.004,z0-.16,z0-.12,"rgba(255,255,255,.6)");
-  // riteņu arkas
-  const wz=wr;for(const wx of [x+.72,x+L-.72]){const a=[];for(let i=0;i<=10;i++){const t=i/10*Math.PI;a.push(P(wx+(wr+.12)*Math.cos(t),yD+.003,Math.max(zb-.02,wz+(wr+.1)*Math.sin(t))))}s+=poly(a,suv?"#1c1c22":"#101016")}
-  // lukturi (priekšā balti, aizmugurē sarkani), naktī ar spīdumu
-  const lw=sh.tall&&rv?.18:.3,lz=sh.tall&&rv?.42:.14,lzz=zb+.26;
-  const lc=rv?(nf>.35?"#ff4a4a":"#c42a2a"):(nf>.35?"#fffbe0":"#e9edf3");
-  if(GR==="lada"&&!rv)for(const y0 of [y+.08,y+D-.42])s+=qX(x+L+.004,y0,y0+.34,lzz-.02,lzz+.17,"#d6dae2")+qX(x+L+.005,y0+.03,y0+.15,lzz,lzz+.15,lc)+qX(x+L+.005,y0+.19,y0+.31,lzz,lzz+.15,lc);
-  else if(GR==="kidney"&&!rv)for(const y0 of [y+.08,y+D-.4])s+=qX(x+L+.004,y0,y0+.32,lzz,lzz+.15,"#15141b")+qX(x+L+.005,y0+.03,y0+.13,lzz+.02,lzz+.13,lc)+qX(x+L+.005,y0+.17,y0+.28,lzz+.02,lzz+.13,lc);
-  else s+=qX(x+L+.004,y+.1,y+.1+lw,lzz,lzz+lz,lc)+qX(x+L+.004,y+D-.1-lw,y+D-.1,lzz,lzz+lz,lc);
-  s+=qY(x+L-.16,x+L-.02,yD+.004,lzz,lzz+lz*.8,rv?"#d03030":"#f2c14a");
-  if(rv&&sh.spare)s+=qX(x+L+.005,y+.45,y+D-.45,zb+.2,zb+.62,"#1b1a22");
-  if(!rv){const gx=x+L+.005,mY=y+D/2,CH='stroke="#d9dde5" stroke-width=".8"';
-    if(GR==="kidney")s+=qX(gx,mY-.3,mY-.05,zb+.2,zb+.42,"#141319",CH)+qX(gx,mY+.05,mY+.3,zb+.2,zb+.42,"#141319",CH);
-    else if(GR==="frame"){s+=qX(gx,y+.46,y+D-.46,zb+.08,zb+.44,"#141319",CH);for(let i=1;i<5;i++)s+=qX(gx+.001,y+.48,y+D-.48,zb+.08+i*.07,zb+.09+i*.07,"rgba(255,255,255,.18)")}
-    else if(GR==="merc"){s+=qX(gx,y+.52,y+D-.52,zb+.16,zb+.46,"#24242c",'stroke="#eef0f4" stroke-width="1.1"');for(let i=1;i<4;i++)s+=qX(gx+.001,y+.54,y+D-.54,zb+.16+i*.075,zb+.175+i*.075,"#dfe2e8")}
-    else if(GR==="lada"){s+=qX(gx,y+.44,y+D-.44,zb+.2,zb+.38,"#cfd3da");for(let i=0;i<7;i++)s+=qX(gx+.001,y+.48+i*(D-.96)/7,y+.5+i*(D-.96)/7,zb+.21,zb+.37,"#2a2a33")}
-    else if(GR==="volvo"){s+=qX(gx,y+.5,y+D-.5,zb+.18,zb+.42,"#16151c",CH)+`<polyline points="${pt([P(gx+.002,y+.52,zb+.2),P(gx+.002,y+D-.52,zb+.4)])}" stroke="#d9dde5" stroke-width="1"/>`}
-    else if(GR==="slim")s+=qX(gx,y+.45,y+D-.45,zb+.3,zb+.4,"#18171f",CH)+qX(gx,y+.55,y+D-.55,zb+.12,zb+.22,"#18171f");
-    else if(GRS[GR])s+=grillSvg(GRS[GR],gx,mY,zb,D);
-    else{s+=qX(gx,y+.5,y+D-.5,zb+.2,zb+.36,sh.chrome||sh.grille?"#c9ced8":"#1d1c24");for(let i=1;i<4;i++)s+=qX(gx+.001,y+.5,y+D-.5,zb+.2+i*.04,zb+.215+i*.04,"rgba(0,0,0,.35)")}}
-  if(nf>.35){const g=(nf*.95).toFixed(2);for(const yy of [y+.1+lw/2,y+D-.1-lw/2]){const[a,b]=P(x+L+.02,yy,lzz+lz/2);s+=`<circle cx="${a.toFixed(1)}" cy="${b.toFixed(1)}" r="${rv?6:9}" fill="url(#${rv?"tlG":"hlG"})" opacity="${g}"/>`}}
-  // salons: slīps vējstikls un aizmugurējais logs
-  const fs=suv?.24:boxy?.2:sh.round?.42:.33,rs=sh.t==="wagon"||suv?.05:sh.t==="coupe"?.32:sh.t==="hatch"?.13:.24;
-  const s1=rv?rs:fs,s0=rv?fs:rs,si=boxy?.06:sh.round?.17:.11,zt=z0+cab[2],x0=x+cab[0],x1=x+cab[1],yA=y+.07,yB=y+D-.07;
-  const sb=[P(x0,yB,z0),P(x1,yB,z0),P(x1-s1,yB-si,zt),P(x0+s0,yB-si,zt)];
-  const eb=[P(x1,yA,z0),P(x1,yB,z0),P(x1-s1,yB-si,zt),P(x1-s1,yA+si,zt)];
-  const rf=[P(x0+s0,yA+si,zt),P(x1-s1,yA+si,zt),P(x1-s1,yB-si,zt),P(x0+s0,yB-si,zt)];
-  s+=poly(sb,md)+poly(eb,dk)+poly(rf,shade(col,.3));
-  const ins=(q,k)=>{const cx=(q[0][0]+q[1][0]+q[2][0]+q[3][0])/4,cy=(q[0][1]+q[1][1]+q[2][1]+q[3][1])/4;return q.map(p=>lerpP(p,[cx,cy],k))};
-  // sānu logi ar B statni
-  const w=ins(sb,.12),wm0=lerpP(w[0],w[1],.5),wm1=lerpP(w[3],w[2],.5),bp=.035;
-  const glass=known("glass")?"url(#glassC)":tu("tint")?"#0a0c12":"url(#glassG)";
-  s+=poly([w[0],lerpP(w[0],w[1],.5-bp),lerpP(w[3],w[2],.5-bp),w[3]],glass)+poly([lerpP(w[0],w[1],.5+bp),w[1],w[2],lerpP(w[3],w[2],.5+bp)],glass);
-  s+=poly([lerpP(w[0],w[1],.08),lerpP(w[0],w[1],.2),lerpP(w[3],w[2],.12),lerpP(w[3],w[2],.04)],"rgba(255,255,255,.22)");
-  // priekšējais/aizmugurējais stikls
-  const e=ins(eb,.1);s+=poly(e,glass)+poly([lerpP(e[0],e[1],.18),lerpP(e[0],e[1],.32),lerpP(e[3],e[2],.24),lerpP(e[3],e[2],.1)],"rgba(255,255,255,.26)");
-  if(known("glass"))s+=`<polyline points="${pt([lerpP(e[0],e[2],.3),lerpP(e[0],e[2],.5),lerpP(e[1],e[3],.45)])}" stroke="#fff" fill="none" stroke-width="1"/>`;
+  if(tu("neon"))s+=poly([P(x-.15,y-.1,0),P(x+L+.15,y-.1,0),P(x+L+.15,yN+.12,0),P(x-.15,yN+.12,0)],NEON,`opacity="${(.35+nf*.4).toFixed(2)}" filter="url(#cshB)"`);
+  s+=box(x+.15,y+.1,.1,L-.3,D-.2,zs-.08,"#15141b");
+  // izspiestās virsmas (no aizmugures uz priekšu)
+  const strips=(p,yl,yr,glassFn)=>{const n=p.length,sg=areaP(p)>0?1:-1,items=[];
+    for(let i=0;i<n;i++){const a=p[i],b=p[(i+1)%n],du=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(du,dz);if(l<1e-5)continue;
+      const nu=dz/l*sg,nz=-du/l*sg,nx=rv?-nu:nu;if(nx+nz<=.02)continue;
+      const mz=(a[1]+b[1])/2,mu=(a[0]+b[0])/2,dark=mz<wr+rA*.95&&nz<.5&&Math.abs(mu-uw[0])<rA+.02||mz<wr+rA*.95&&nz<.5&&Math.abs(mu-uw[1])<rA+.02;
+      const gl=glassFn&&glassFn(mu,nz);
+      let f=dark?"#121118":gl?glassCol(nz):snow&&nz>.86?"#f2f5fa":shade(col,clamp(.24*nz-.36*Math.max(nx,0)+.04,-.5,.4));
+      let q=[P(X(a[0]),yl(a[1],a[0]),a[1]),P(X(b[0]),yl(b[1],b[0]),b[1]),P(X(b[0]),yr(b[1],b[0]),b[1]),P(X(a[0]),yr(a[1],a[0]),a[1])];
+      let sv=poly(q,gl?shade(col,clamp(.2*nz-.3*Math.max(nx,0),-.5,.4)):f,`stroke="${gl?shade(col,clamp(.2*nz-.3*Math.max(nx,0),-.5,.4)):f}" stroke-width=".5" stroke-linejoin="round"`);
+      if(gl){const pl=.075*kD;sv+=poly([P(X(a[0]),yl(a[1],a[0])+pl,a[1]),P(X(b[0]),yl(b[1],b[0])+pl,b[1]),P(X(b[0]),yr(b[1],b[0])-pl,b[1]),P(X(a[0]),yr(a[1],a[0])-pl,a[1])],f,`stroke="${f}" stroke-width=".5"`)}
+      items.push({d:X(mu)+mz,s:sv})}
+    return items.sort((a,b)=>a.d-b.d).map(i=>i.s).join("")};
+  s+=strips(pr.body,(z,u)=>y+tp(u),(z,u)=>yN-tp(u));
+  const ghY=(z,u)=>yN-gi(z)-tp(u),ghG=(mu,nz)=>nz<.9&&(mu>pr.uR2-.05||mu<pr.uR1+.05);
+  s+=strips(pr.gh,(z,u)=>y+gi(z)+tp(u),ghY,ghG);
+  // vējstikla atspīdums
+  {const zt=zR-.06,zb2=zBel+.06,uT=edgeU(pr.gh,zt,!0),uB=edgeU(pr.gh,zb2,!0);if(uT!==null&&uB!==null){const yy=y+D*.32;
+    s+=poly([P(X(uT)+(rv?-.01:.01),yy,zt),P(X(uT)+(rv?-.01:.01),yy+.14,zt),P(X(uB)+(rv?-.01:.01),yy+.32,zb2),P(X(uB)+(rv?-.01:.01),yy+.18,zb2)],"rgba(255,255,255,.16)")}}
+  // salona sāns ar logiem
+  const GP=(pts,f,ex="")=>poly(pts.map(([u,z])=>P(X(u),ghY(z,u),z)),f,ex);
+  s+=GP(pr.gh,shade(col,-.02),`stroke="${shade(col,-.02)}" stroke-width=".4"`);
+  const dlo=clipP(insetP(pr.gh,.045),p=>p[1]-(zBel+.03));
+  if(dlo.length>2){const zq=zBel+.05,a=edgeU(dlo,zq,!1),b=edgeU(dlo,zq,!0);
+    if(a!==null&&b!==null){const w=b-a,t=sh.t,cuts=t==="coupe"?[b-w*.66]:t==="wagon"||suv?[a+w*.22,b-w*.5]:t==="hatch"?[b-w*.52]:[b-w*.5];
+      const bounds=[a-1,...cuts,b+1],wins=[],bp=.04;
+      for(let i=0;i<bounds.length-1;i++){const lo=bounds[i]+(i?bp:0),hi=bounds[i+1]-(i<bounds.length-2?bp:0);let wp=clipP(clipP(dlo,p=>p[0]-lo),p=>hi-p[0]);
+        if(i===0&&sh.kink&&wp.length>2)wp=clipP(wp,p=>(p[0]-a)/.13+(p[1]-zBel-.03)/.11-1);
+        if(wp.length>2)wins.push(wp)}
+      if(LK.bp)s+=GP(dlo,"#15161c");
+      const gl=known("glass")?"url(#glassC)":tu("tint")?"#0a0c12":"url(#glassG)",trim=LK.mold==="chrome"||sh.chrome?'stroke="#dfe3ea" stroke-width=".9"':'stroke="#101016" stroke-width=".6"';
+      for(const wp of wins)s+=GP(LK.bp?insetP(wp,.012):wp,gl,trim);
+      const w0=wins[wins.length-1];if(w0){const zA=zBel+.05,zB=zR-.08,u0=edgeU(w0,zA,!1),u1=edgeU(w0,zB,!1);
+        if(u0!==null&&u1!==null)s+=GP([[u0+.06,zA],[u0+.16,zA],[u1+.13,zB],[u1+.07,zB]],"rgba(255,255,255,.2)")}}}
+  // riteņu nišas
+  for(const uc of uw){const a=[];for(let i=0;i<=12;i++){const th=i/12*Math.PI;a.push(P(X(uc+rA*Math.cos(th)),yN-.04,Math.max(zs,wr+pr.lo+rA*Math.sin(th))))}s+=poly(a,"#0d0c12")}
+  // virsbūves sāns
+  const SP=(pts,f,ex="")=>poly(pts.map(([u,z])=>P(X(u),yN-tp(u),z)),f,ex),band=(z0,z1,u0=-1,u1=L+1)=>clipP(clipP(clipP(clipP(pr.body,p=>p[1]-z0),p=>z1-p[1]),p=>p[0]-u0),p=>u1-p[0]);
+  const bump=LK.bump,bC=bump==="chrome"?"#d6dae2":bump==="black"?"#25242b":null;
+  s+=SP(pr.body,sideCol)+SP(pr.body,"url(#sideSh)");
+  s+=SP(band(-1,zs+.09),"rgba(0,0,0,.22)")+SP(band(zBel-.085,zBel-.045),"rgba(255,255,255,.22)")+SP(band(zBel-.16,zBel-.15),"rgba(0,0,0,.18)");
+  if(c.clean<65)s+=SP(band(-1,zs+.25),"#5a3c1f",`opacity="${((65-c.clean)/80).toFixed(2)}"`);
+  if(LK.mold==="strip")s+=SP(band(zs+.13,zs+.165,uw[0]+rA+.02,uw[1]-rA-.02),"#1d1c23");
+  if(LK.mold==="clad")s+=SP(band(-1,zs+.11),shade(col,-.22))+SP(band(zs+.105,zs+.113),"rgba(225,229,236,.55)");
+  if(LK.mold==="chrome")s+=SP(band(zs+.15,zs+.17),"#dfe3ea");
+  if(sh.chrome||LK.mold==="chrome")s+=SP(band(zBel-.02,zBel),"#dfe3ea");
+  if(tu("kit")||LK.kit)s+=SP(band(-1,zs+.04,uw[0]+rA,uw[1]-rA),"#17161d");
+  if(bC){s+=SP(band(.12,.32,-1,uw[0]-rA-.03),bC)+SP(band(.12,.32,uw[1]+rA+.03,L+1),bC)}
+  if(o.police)s+=SP(band(zs+.1,zs+.24),"#2a55c9")+faceText(x+L/2,yN+.006,zs+.135,"POLICIJA",7,"#fff");
+  if(known("rust")||known("frame"))s+=[uw[0]-rA-.15,uw[0]+rA+.12,uw[1]-rA-.2,uw[1]+rA+.08].map(u=>SP(band(zs-.04,zs+.13,u,u+.17),"#8a4a1c",'opacity=".85"')).join("");
+  if(known("scratch"))s+=`<polyline points="${pt([[L*.3,zBel-.12],[L*.42,zBel-.17],[L*.55,zBel-.1],[L*.68,zBel-.15]].map(([u,z])=>P(X(u),yN+.005,z)))}" stroke="#fff" stroke-width="1" fill="none" opacity=".8"/>`;
+  if(known("dent"))s+=SP(band(zs+.05,zBel-.1,uw[0]+rA+.05,uw[0]+rA+.45),"rgba(0,0,0,.28)");
+  // durvju šuves, rokturi
+  {const zq=zBel+.05,dl=dlo.length>2?dlo:pr.gh,a=edgeU(dl,zq,!1),b=edgeU(dl,zq,!0)||pr.uWs;
+    const uF=Math.min(b+.04,uw[1]-rA-.03),w=b-(a??b-1),uB=sh.t==="coupe"?b-w*.66:sh.t==="wagon"||suv?b-w*.5:sh.t==="hatch"?b-w*.52:b-w*.5;
+    const doors=sh.t==="coupe"?[uF,uB+.02]:[uF,uB,Math.max(uw[0]+rA*.7,(a??0)+.02)],ln=(u,z0)=>`<polyline points="${pt([P(X(u),yN+.003,zBel-.005),P(X(u),yN+.003,z0)])}" stroke="rgba(0,0,0,.42)" stroke-width=".7"/>`;
+    doors.forEach((u,i)=>{s+=ln(u,i===doors.length-1&&sh.t!=="coupe"?wr+rA*.7:zs+.03)});
+    for(let i=1;i<doors.length;i++){const u=doors[i]+.08;s+=SP([[u,zBel-.1],[u+.15,zBel-.1],[u+.15,zBel-.075],[u,zBel-.075]],LK.mold==="chrome"||sh.chrome?"#e2e5ea":shade(col,-.4))}
+    s+=SP([[uw[1]+rA*.4,zs+.2],[uw[1]+rA*.4+.06,zs+.2],[uw[1]+rA*.4+.06,zs+.225],[uw[1]+rA*.4,zs+.225]],"#f0a43a")}
+  s+=poly(pr.body.map(([u,z])=>P(X(u),yN-tp(u),z)),"none",'stroke="rgba(10,8,20,.45)" stroke-width=".6" stroke-linejoin="round"');
+  // sejas plakne: priekša (vai aizmugure, ja brauc pretī)
+  const zFT=rv?pr.zD:pr.zFT,fu=z=>{const u=edgeU(pr.out,Math.min(z,zFT-.006),!rv);return u===null?(rv?0:L):u},FX=z=>X(fu(z))+.004;
+  const FP=(t,z,near)=>P(FX(z),near?yN-tpA-t*kF:y+tpA+t*kF,z),FC=(lat,z)=>P(FX(z),y+D/2+lat*kF,z);
+  const both=(pts,f,ex="")=>poly(pts.map(([t,z])=>FP(t,z,0)),f,ex)+poly(pts.map(([t,z])=>FP(t,z,1)),f,ex),cen=(pts,f,ex="")=>poly(pts.map(([l,z])=>FC(l,z)),f,ex);
+  const fz0=.15,fH=zFT-fz0,bt=fz0+Math.min(.2,fH*.36);
+  if(bC)s+=cen([[-1,fz0],[1,fz0],[1,bt],[-1,bt]].map(([l,z])=>[l*(D/2-tpA)/kF,z]),bC);else s+=cen([[-.7,bt],[.7,bt],[.7,bt+.008],[-.7,bt+.008]],"rgba(0,0,0,.3)");
+  s+=cen([[-.5,fz0+.01],[.5,fz0+.01],[.5,fz0+.025],[-.5,fz0+.025]],"rgba(0,0,0,.35)");
+  if(!rv){
+    const z1=zFT-.025,hl=LK.hl,lens=nf>.35?"#fffbe0":"#c8d2de",FL={H:"#8b939f",G:"#6d7581",C:"#d3d7de",D:"#2a2a31",L:lens,I:nf>.35?"#ffffff":"#eef2f7",A:"#e8a040",W:nf>.35?"#ffffff":"#f4f7fb"};
+    // bampera ieplūde, numurs, miglas lukturi
+    s+=cen([[-.24,fz0+.02],[.24,fz0+.02],[.22,fz0+.075],[-.22,fz0+.075]],"#141319");
+    if(LK.era>=1)s+=both(circP(.13,fz0+.05,.028),"#d9dde5");
+    s+=cen([[-.17,bt-.1],[.17,bt-.1],[.17,bt-.02],[-.17,bt-.02]],"#f4f5f7",'stroke="#222" stroke-width=".4"')+cen([[-.17,bt-.1],[-.135,bt-.1],[-.135,bt-.02],[-.17,bt-.02]],"#2a4fa3");
+    if(tu("kit")||LK.kit)s+=cen([[-.6,fz0-.03],[.6,fz0-.03],[.6,fz0+.01],[-.6,fz0+.01]],"#15141b");
+    // reste
+    const gz0=Math.max(bt+.01,z1-.15),gz1=z1-.005,CH='stroke="#d9dde5" stroke-width=".8"';
+    if(GR==="kidney"){const e=LK.era,h=e===0?.1:e===1?.125:.14,w=e>=2?.13:.115,ztop=gz1-(e===0?.02:0),zb3=ztop-h;
+      for(const sg of [-1,1]){const l0=sg*.015,l1=sg*(.015+w);const pts=[[l0,zb3+.02],[l0,ztop-.01],[(l0+l1)/2,ztop+(e===1?.012:0)],[l1,ztop-.015],[l1,zb3+.015],[(l0+l1)/2,zb3]];
+        s+=cen(pts,"#121117",'stroke="#cfd3da" stroke-width=".8" stroke-linejoin="round"');for(let i=1;i<4;i++){const l=l0+(l1-l0)*i/4;s+=`<polyline points="${pt([FC(l,zb3+.015),FC(l,ztop-.015)])}" stroke="#5a5c66" stroke-width=".7"/>`}}
+      s+=cen(circP(0,zFT-.008,.022,.014,10),"#1d4fa3",'stroke="#fff" stroke-width=".5"')}
+    else if(GR==="merc"||c.make==="Mercedes"&&GR!=="gkl"){const old=LK.era<=1;
+      if(old){s+=cen([[-.11,gz0-.02],[.11,gz0-.02],[.11,zFT],[-.11,zFT]],"#1c1c23",'stroke="#e6e8ee" stroke-width="1.1"');for(let i=1;i<5;i++){const z=gz0-.02+(zFT+.02-gz0)*i/5;s+=cen([[-.1,z],[.1,z],[.1,z+.008],[-.1,z+.008]],"#9a9ea8")}
+        s+=cen(circP(0,zFT+.045,.022),"none",'stroke="#eef0f4" stroke-width="1.2"')}
+      else{s+=cen([[-.2,gz0-.03],[.2,gz0-.03],[.17,gz1],[-.17,gz1]],"#1a1a21",'stroke="#e5e7ec" stroke-width="1"');for(const z of [gz0+.02,gz0+.07])s+=cen([[-.19,z],[.19,z],[.19,z+.012],[-.19,z+.012]],"#dfe2e8");
+        s+=cen(circP(0,(gz0+gz1)/2-.015,.045),"#1a1a21",'stroke="#f2f3f6" stroke-width="1.3"')+`<polyline points="${pt([FC(0,(gz0+gz1)/2+.03),FC(0,(gz0+gz1)/2-.015),FC(-.04,(gz0+gz1)/2-.04)])}" stroke="#f2f3f6" stroke-width="1" fill="none"/><polyline points="${pt([FC(0,(gz0+gz1)/2-.015),FC(.04,(gz0+gz1)/2-.04)])}" stroke="#f2f3f6" stroke-width="1"/>`}}
+    else if(GR==="frame"){const sf=LK.y0>=2004;
+      if(sf)s+=cen([[-.2,gz1],[.2,gz1],[.21,gz1-.06],[.18,fz0+.04],[-.18,fz0+.04],[-.21,gz1-.06]],"#141319",'stroke="#d9dde5" stroke-width="1.1" stroke-linejoin="round"');
+      else s+=cen([[-.17,gz0+.02],[.17,gz0+.02],[.17,gz1-.01],[-.17,gz1-.01]],"#141319",LK.era>=1?'stroke="#d9dde5" stroke-width="1"':"");
+      for(let i=1;i<5;i++){const z=(sf?fz0+.04:gz0+.02)+(gz1-(sf?fz0+.04:gz0+.02))*i/5;s+=cen([[-.16,z],[.16,z],[.16,z+.008],[-.16,z+.008]],"rgba(255,255,255,.22)")}
+      for(let i=0;i<4;i++)s+=cen(circP(-.075+i*.05,gz1-.035,.026,.022,12),"none",'stroke="#e6e9ee" stroke-width=".8"')}
+    else if(GR==="lada"){s+=cen([[-.36,gz0],[.36,gz0],[.36,gz1],[-.36,gz1]],"#cfd3da");for(let i=0;i<9;i++){const l=-.33+i*.0825;s+=cen([[l,gz0+.01],[l+.04,gz0+.01],[l+.04,gz1-.01],[l,gz1-.01]],"#2a2a33")}}
+    else if(GR==="volvo"){s+=cen([[-.16,gz0],[.16,gz0],[.16,gz1],[-.16,gz1]],"#16151c",CH)+`<polyline points="${pt([FC(-.15,gz0+.01),FC(.15,gz1-.01)])}" stroke="#d9dde5" stroke-width="1.1"/>`}
+    else if(GR==="slim")s+=cen([[-.2,gz1-.05],[.2,gz1-.05],[.2,gz1-.01],[-.2,gz1-.01]],"#18171f",CH);
+    else if(GRS[GR]){const sc=(zFT-fz0)/.5;s+=grillSvg(GRS[GR],0,0,0,D,(l,v)=>FC(l/kF,fz0+.02+(v-.06)*sc*.85))}
+    else{s+=cen([[-.18,gz0],[.18,gz0],[.18,gz1],[-.18,gz1]],sh.chrome||sh.grille?"#c9ced8":"#1d1c24");for(let i=1;i<4;i++){const z=gz0+(gz1-gz0)*i/4;s+=cen([[-.17,z],[.17,z],[.17,z+.01],[-.17,z+.01]],"rgba(0,0,0,.35)")}}
+    // lukturi
+    for(const q of hlParts(hl,z1)){s+=both(q.p,FL[q.f]||lens,q.f==="C"||q.f==="H"||q.f==="G"?'stroke="#15141b" stroke-width=".6"':"");if(q.ring)s+=both(q.p,"none",`stroke="${nf>.35?"#ffffff":"#e9eef6"}" stroke-width=".7"`)}
+    if(nf>.35){const g=(nf*.95).toFixed(2);for(const near of [0,1]){const[a,b]=FP(.18,z1-.06,near);s+=`<circle cx="${a.toFixed(1)}" cy="${b.toFixed(1)}" r="9" fill="url(#hlG)" opacity="${g}"/>`}}
+  }else{
+    const z1=sh.t==="sedan"||sh.t==="coupe"?pr.zD-.03:Math.min(pr.zD-.05,zBel+.04),red=nf>.35?"#ff4a4a":"#c42a2a",FL={T:red,W:"#eef0f4",A:"#f0a43a"};
+    s+=cen([[-.17,bt+.01],[.17,bt+.01],[.17,bt+.09],[-.17,bt+.09]],"#f4f5f7",'stroke="#222" stroke-width=".4"')+cen([[-.17,bt+.01],[-.135,bt+.01],[-.135,bt+.09],[-.17,bt+.09]],"#2a4fa3");
+    for(const q of tlParts(LK.tl,z1,zBel))s+=both(q.p,FL[q.f],'stroke="#3a0d0d" stroke-width=".5"');
+    if(sh.spare)s+=cen(circP(0,(zBel+fz0)/2+.05,.17),"#1b1a22")+cen(circP(0,(zBel+fz0)/2+.05,.1),shade(col,-.2));
+    if(nf>.35){const g=(nf*.95).toFixed(2);for(const near of [0,1]){const[a,b]=FP(.15,z1-.05,near);s+=`<circle cx="${a.toFixed(1)}" cy="${b.toFixed(1)}" r="6" fill="url(#tlG)" opacity="${g}"/>`}}
+  }
+  // riteņi
+  const rimC=tu("rims")?["#d9b54a","#1b1b22","#e8e8ee","#c0392b"][(c.year||0)%4]:null,rs=tu("rims")?"multi":LK.rim;
+  for(const uc of uw)s+=`<ellipse cx="${P(X(uc),yN,0)[0].toFixed(1)}" cy="${P(X(uc),yN,0)[1].toFixed(1)}" rx="${(wr*U*1.1).toFixed(1)}" ry="${(wr*U*.35).toFixed(1)}" fill="rgba(0,0,0,.4)"/>`+isoWheel(X(uc),yN+.01,wr,wr,rimC,rs);
   // spogulis
-  {const mx=rv?x0+.1:x1-.12;s+=box(mx,yB,z0-.02,.12,.14,.1,dk,{top:md,left:col})}
-  // jumta atspīdums, reliņi, sniegs
-  s+=poly([lerpP(rf[0],rf[1],.1),lerpP(rf[0],rf[1],.45),lerpP(rf[3],rf[2],.35),lerpP(rf[3],rf[2],.05)],"rgba(255,255,255,.14)");
-  if(sh.rails)s+=qZ(x0+s0+.05,yA+si+.04,x1-s1-.05,yA+si+.1,zt+.05,"#2a2833")+qZ(x0+s0+.05,yB-si-.1,x1-s1-.05,yB-si-.04,zt+.05,"#2a2833");
-  if(SNOWY&&!o.noSnow){s+=poly(ins(rf,.04).map(p=>[p[0],p[1]-1.5]),"#f4f7fb")+qZ(hx0+.05,y+.1,hx1-.05,y+D-.1,z0+.004,"rgba(244,247,251,.85)")}
-  if(o.police)s+=qY(x+.3,x+L-.3,yD+.005,zb+.12,zb+.3,"#2a55c9")+faceText(x+L/2,yD+.006,zb+.24,"POLICIJA",7,"#fff");
-  if(o.light){const[a,b]=P(x+(cab[0]+cab[1])/2,y+D/2,zt);s+=`<rect x="${a-8}" y="${b-6}" width="16" height="5" rx="2"><animate attributeName="fill" values="#2f6bff;#ff3048;#2f6bff" dur=".7s" repeatCount="indefinite"/></rect>`}
-  const rimC=tu("rims")?["#d9b54a","#1b1b22","#e8e8ee","#c0392b"][(c.year||0)%4]:null;
-  s+=isoWheel(x+.72,yD+.01,wz,wr,rimC)+isoWheel(x+L-.72,yD+.01,wz,wr,rimC);
-  if(tu("wing")&&(sh.t==="hatch"||sh.t==="van")){const sx=rv?x1-s1-.14:x0+s0-.2;s+=box(sx,yA+.08,zt-.02,.3,D-.3,.07,"#111",{top:"#262530"})}else if(tu("wing")){const wx0=rv?x+L-.42:x+.06,wh=z0+.16;for(const yy of [yA+.25,yB-.3])s+=box(wx0+.12,yy,z0,.05,.05,.16,"#111");s+=box(wx0,yA+.05,wh,.36,D-.24,.05,tu("kit")?"#111":dk,{top:tu("kit")?"#222":md})}
-  if(tu("pipe")){const[ea,eb]=P(rv?x+L+.02:x-.02,y+D-.45,zb+.05);s+=`<ellipse cx="${ea.toFixed(1)}" cy="${eb.toFixed(1)}" rx="3.2" ry="2.4" fill="#2a2a2f" stroke="#cfd3da" stroke-width="1.1"/>`}
-  if(sh.spoiler){const sx=rv?x1-s1-.1:x0+s0-.12;s+=box(sx,yA+.14,zt-.03,.2,D-.42,.06,dk,{top:md})}
-  // kontūra
-  s+=poly([P(x,yD,zb),P(x+L,yD,zb),P(x+L,y,zb),P(x+L,y,z0),P(x1,yA,z0),P(x1-s1,yA+si,zt),P(x0+s0,yA+si,zt),P(x0+s0,yB-si,zt),P(x0,yB,z0),P(x,yD,z0)],"none",'stroke="rgba(10,8,20,.45)" stroke-width=".7" stroke-linejoin="round"');
-  if(known("smoke")){const[px,py]=P(x-.3,y+D*.5,.4);s+=`<g fill="#c9c4e6" opacity=".55"><circle cx="${px}" cy="${py}" r="5"/><circle cx="${px-7}" cy="${py-7}" r="7"/><circle cx="${px-15}" cy="${py-15}" r="9"/></g>`}
+  if(!known("mirror")){const um=pr.uWs-.12,xm=Math.min(X(um-.06),X(um+.06));s+=box(xm,yN-.03,zBel-.01,.12,.13,.09,dk,{top:lt,left:md})}
+  // reliņi, spoileri, tūnings
+  if(sh.rails){const zr=zR+.035,u0=pr.uR1+.08,u1=pr.uR2-.12;for(const yy of [y+gi(zR)+.08,yN-gi(zR)-.08])s+=`<polyline points="${pt([P(X(u0),yy,zr),P(X(u1),yy,zr)])}" stroke="#25242c" stroke-width="2.4" stroke-linecap="round"/>`}
+  const hat=sh.t==="hatch"||sh.t==="van"||sh.t==="wagon"||suv;
+  if(sh.spoiler||tu("wing")){if(hat){const u0=pr.uR1-.02;s+=box(Math.min(X(u0),X(u0+.28)),y+gi(zR)+.04,zR-.03,.28,D-2*gi(zR)-.08,.05,tu("kit")?"#111":dk,{top:tu("kit")?"#262530":md})}
+    else{const big=tu("wing"),zw=pr.zD+(big?.16:.02),u0=.02,wx=Math.min(X(u0),X(u0+(big?.32:.2)));
+      if(big)for(const yy of [y+.3,yN-.35])s+=box(Math.min(X(.14),X(.19)),yy,pr.zD-.02,.05,.05,.18,"#111");
+      s+=box(wx,y+.08,zw,big?.32:.2,D-.16,.05,big&&tu("kit")?"#111":dk,{top:big&&tu("kit")?"#222":md})}}
+  if(tu("pipe")){const[ea,eb]=P(X(rv?L+.02:-.02),yN-.35,.2);s+=`<ellipse cx="${ea.toFixed(1)}" cy="${eb.toFixed(1)}" rx="3.2" ry="2.4" fill="#2a2a2f" stroke="#cfd3da" stroke-width="1.1"/>`}
+  if(o.light){const um=(pr.uR1+pr.uR2)/2,[a,b]=P(X(um),y+D/2,zR+.02);s+=`<rect x="${a-8}" y="${b-6}" width="16" height="5" rx="2"><animate attributeName="fill" values="#2f6bff;#ff3048;#2f6bff" dur=".7s" repeatCount="indefinite"/></rect>`}
+  if(known("glass")){const zm=(zBel+zR)/2,um=edgeU(pr.gh,zm,!rv);if(um!==null)s+=`<polyline points="${pt([P(X(um)+(rv?-.01:.01),y+D*.4,zm+.08),P(X(um)+(rv?-.01:.01),y+D*.55,zm),P(X(um)+(rv?-.01:.01),y+D*.5,zm-.08)])}" stroke="#fff" fill="none" stroke-width="1"/>`}
+  if(known("smoke")){const[px,py]=P(X(rv?L+.3:-.3),y+D*.5,.4);s+=`<g fill="#c9c4e6" opacity=".55"><circle cx="${px}" cy="${py}" r="5"/><circle cx="${px-7}" cy="${py-7}" r="7"/><circle cx="${px-15}" cy="${py-15}" r="9"/></g>`}
   return s;
 }
 function slotPos(i,n){if(n===2)return[[7.4,5.4],[7.4,7.9]][i];const col=Math.floor(i/4),row=i%4;return[6+col*4.1,3.9+row*2.15]}
@@ -3904,6 +4059,7 @@ function sceneSvg(){
       <linearGradient id="coneG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffefb8" stop-opacity=".45"/><stop offset="1" stop-color="#ffefb8" stop-opacity="0"/></linearGradient>
       <linearGradient id="glassG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${nf>.5?"#2a3850":"#a8cdee"}"/><stop offset=".45" stop-color="${nf>.5?"#16202f":"#3d5c80"}"/><stop offset="1" stop-color="#121a26"/></linearGradient>
       <linearGradient id="glassC" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d8ecff"/><stop offset="1" stop-color="#6f8fb0"/></linearGradient>
+      <linearGradient id="sideSh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".16"/><stop offset=".4" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".3"/></linearGradient>
       <filter id="cshB" x="-20%" y="-40%" width="140%" height="180%"><feGaussianBlur stdDeviation="2.4"/></filter>
       <radialGradient id="vigG" cx=".5" cy=".55" r=".75"><stop offset=".55" stop-color="#05040f" stop-opacity="0"/><stop offset="1" stop-color="#05040f" stop-opacity=".55"/></radialGradient>
       <pattern id="noiseP" width="23" height="17" patternUnits="userSpaceOnUse">${(()=>{let k=9,r="";const R=()=>{k=(k*9301+49297)%233280;return k/233280};for(let i=0;i<9;i++)r+=`<rect x="${(R()*23).toFixed(1)}" y="${(R()*17).toFixed(1)}" width="1.2" height="1" fill="${R()<.5?"#000":"#fff"}" opacity="${(.05+R()*.08).toFixed(2)}"/>`;return r})()}</pattern></defs>
@@ -3951,6 +4107,7 @@ function isoDefs(nf){
   <radialGradient id="tlG"><stop offset="0" stop-color="#ff6060" stop-opacity="1"/><stop offset="1" stop-color="#ff2020" stop-opacity="0"/></radialGradient>
   <linearGradient id="glassG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${nf>.5?"#2a3850":"#a8cdee"}"/><stop offset=".45" stop-color="${nf>.5?"#16202f":"#3d5c80"}"/><stop offset="1" stop-color="#121a26"/></linearGradient>
   <linearGradient id="glassC" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d8ecff"/><stop offset="1" stop-color="#6f8fb0"/></linearGradient>
+  <linearGradient id="sideSh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".16"/><stop offset=".4" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".3"/></linearGradient>
   <filter id="cshB" x="-20%" y="-40%" width="140%" height="180%"><feGaussianBlur stdDeviation="2.4"/></filter>
   <radialGradient id="padG" cx=".5" cy=".5" r=".6"><stop offset="0" stop-color="#5a5f72"/><stop offset=".7" stop-color="#3a3d4d"/><stop offset="1" stop-color="#2a2c38"/></radialGradient>`;
 }
