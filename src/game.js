@@ -198,7 +198,7 @@ function fixState(){if(!S.sideV2){S.sideV2=1;S.sideHide=false}if(S.my===undefine
   for(const k of ["fines","raids","refunds","ignored"])if(S.stats[k]===undefined)S.stats[k]=0;
   S.reviews.forEach(r=>{if(!r.id)r.id=id();if(r.rep===undefined)r.rep=null});
   if(S.lotName&&!S.player)S.player="Tirgotājs";if(S.player&&!S.city)S.city="Rīga";
-  if(!S.mapL)S.mapL={cars:1,lots:1,road:1};for(const c of S.market)if(!c.loc)c.loc=c.eu?{eu:c.eu}:rollLoc()}
+  if(!S.mapL)S.mapL={cars:1,lots:1,road:1};if(S.zoomV!==2){S.zoomV=2;if(!S.zoom||S.zoom<=1)S.zoom=1.3}for(const c of S.market)if(!c.loc)c.loc=c.eu?{eu:c.eu}:rollLoc()}
 function log(t,c=""){S.log.unshift({d:S.day,t,c});S.log=S.log.slice(0,120)}
 function rollDaily(){S.daily={day:S.day,bonus:false,tasks:[...TASKS].sort(()=>Math.random()-.5).slice(0,3).map(t=>({key:t.key,have:0,done:false}))}}
 function rollPulse(){const b=pick(Object.keys(BODYNAME)),m=pick([1.08,1.12,1.15,.88,.92]);S.pulse={body:b,mult:m}}
@@ -2179,6 +2179,96 @@ function bigBuild(add,t,nf){const ln=esc(lotName().toUpperCase());
   else if(t>=9){add(4,glassHall(.6,.6,3.6,3.4,7.6,nf,{floors:7,c:"#2c3a55",f:"#4d6a9a",r:"#22304a",t:"#5a6f99",m:"#e6c35c",label:"A-P",band:"#e6c35c",lc:"#141020",fs:15}));
     add(9,glassHall(4.5,.6,8.8,3.2,4.2,nf,{floors:2,band:"#141020",lc:"#e6c35c",m:"#e6c35c",label:ln+" · BALTIJA",fs:12}));add(12.5,flagRow(5,13,3.95,6))}
 }
+// ===== Pagalma detaļas: mucas, riepas, malka, siltumnīca, darba vieta, plaukts, kaķis =====
+function cyl(x,y,r,h,col,o={}){const[a,b]=P(x,y,0),[c,d]=P(x,y,h),rx=r*U*1.22,ry=r*U*.7;
+  let s=`<ellipse cx="${a}" cy="${b+1.5}" rx="${rx*1.25}" ry="${ry*1.1}" fill="rgba(10,8,20,.28)"/>`;
+  s+=`<path d="M${a-rx},${d} L${a-rx},${b} A${rx},${ry} 0 0 0 ${a},${b+ry} L${a},${d+ry} A${rx},${ry} 0 0 1 ${a-rx},${d} Z" fill="${shade(col,-.04)}"/>`;
+  s+=`<path d="M${a},${d+ry} L${a},${b+ry} A${rx},${ry} 0 0 0 ${a+rx},${b} L${a+rx},${d} A${rx},${ry} 0 0 1 ${a},${d+ry} Z" fill="${shade(col,-.3)}"/>`;
+  for(const k of o.bands||[])s+=`<path d="M${a-rx},${b-(b-d)*k} A${rx},${ry} 0 0 0 ${a+rx},${b-(b-d)*k}" stroke="${shade(col,-.45)}" stroke-width="1.4" fill="none"/>`;
+  s+=`<ellipse cx="${c}" cy="${d}" rx="${rx}" ry="${ry}" fill="${SNOWY&&!o.noSnow?"#eef3f9":o.top||shade(col,.12)}" stroke="${shade(col,-.35)}" stroke-width=".8"/>`;
+  if(o.cap)s+=`<ellipse cx="${c+rx*.4}" cy="${d}" rx="${rx*.18}" ry="${ry*.18}" fill="${shade(col,-.5)}"/>`;
+  return s}
+function tireStack(x,y,n){let s="";const[a,b]=P(x,y,0);s+=`<ellipse cx="${a}" cy="${b+3}" rx="13" ry="6" fill="rgba(10,8,20,.3)"/>`;
+  for(let i=0;i<n;i++){const[c,d]=P(x,y,.08+i*.24);s+=`<ellipse cx="${c}" cy="${d+3.4}" rx="10.5" ry="6" fill="#16151c"/><ellipse cx="${c}" cy="${d}" rx="10.5" ry="6" fill="#27262f" stroke="#3a3944" stroke-width=".6"/><ellipse cx="${c}" cy="${d}" rx="4.6" ry="2.6" fill="#0d0c12"/>`+
+    (i===n-1&&SNOWY?`<path d="M${c-10},${d} A10.5,6 0 0 1 ${c+10},${d} A4.6,2.6 0 0 0 ${c-10},${d} Z" fill="#f1f5fa"/>`:"")}
+  return s}
+function cone(x,y){const[a,b]=P(x,y,0);return`<ellipse cx="${a+1}" cy="${b+1}" rx="6" ry="2.6" fill="rgba(10,8,20,.3)"/><path d="M${a-5},${b} L${a+5},${b} L${a+3.5},${b+2} L${a-3.5},${b+2}Z" fill="#c2401f"/><path d="M${a-3.6},${b} L${a-.6},${b-11} L${a+.6},${b-11} L${a+3.6},${b} Z" fill="#ff5a2a"/><path d="M${a-2.4},${b-4} L${a+2.4},${b-4} L${a+1.9},${b-6.2} L${a-1.9},${b-6.2}Z" fill="#fff"/><path d="M${a+.6},${b-11} L${a+3.6},${b} L${a+1},${b} Z" fill="rgba(0,0,0,.18)"/>`}
+function pallet(x,y,w,d,z=0){let s=box(x,y,z,w,d,.08,"#b08a5a")+box(x,y,z+.12,w,d,.06,"#c49a64",{top:"#d1ab76"});
+  for(let i=1;i<4;i++)s+=qZ(x,y+d*i/4-.03,x+w,y+d*i/4+.03,z+.181,"rgba(70,45,20,.45)");return s}
+function engineBlock(x,y){return pallet(x,y,1,.8)+box(x+.15,y+.12,.18,.7,.55,.45,"#5d636e")+box(x+.2,y+.17,.63,.6,.45,.12,"#7a828f",{top:SNOWY?"#eef3f9":"#8c94a1"})+
+  [0,1,2].map(i=>box(x+.25+i*.17,y+.67,.3,.08,.04,.2,"#3a3f48")).join("")+(()=>{const[a,b]=P(x+.95,y+.4,.45);return`<circle cx="${a}" cy="${b}" r="3.4" fill="#2a2d33" stroke="#9aa1ad" stroke-width="1"/>`})()}
+function tarp(x,y,w,d){const pts=[P(x,y,.01),P(x+w,y+.05,.01),P(x+w-.05,y+d,.01),P(x+.05,y+d-.05,.01)];let s=poly(pts,"#2f5fb8")+poly(pts,"none",'stroke="#1e3f80" stroke-width="1"');
+  for(let i=1;i<4;i++){const[a,b]=P(x+w*i/4,y+.1,.012),[c,e]=P(x+w*i/4-.2,y+d-.1,.012);s+=`<path d="M${a},${b} Q${(a+c)/2+4},${(b+e)/2} ${c},${e}" stroke="#4c7ad0" stroke-width="1" fill="none" opacity=".7"/>`}
+  if(SNOWY)s+=poly([P(x+.1,y+.1,.013),P(x+w*.45,y+.08,.013),P(x+w*.3,y+d*.45,.013)],"#e9eff6",'opacity=".8"');
+  const[o1,o2]=P(x+w*.6,y+d*.55,.014);s+=`<ellipse cx="${o1}" cy="${o2}" rx="9" ry="4" fill="#0b0d1a" opacity=".55"/>`;
+  const[t1,t2]=P(x+w*.25,y+d*.65,.02);s+=`<g transform="translate(${t1},${t2}) rotate(-24)"><rect x="-7" y="-1" width="12" height="2.2" rx="1" fill="#b9c0cb"/><circle cx="6" cy="0" r="2.4" fill="none" stroke="#b9c0cb" stroke-width="1.6"/></g>`;
+  const[k1,k2]=P(x+w*.8,y+d*.25,.02);s+=`<rect x="${k1-6}" y="${k2-3}" width="12" height="5" rx="1" fill="#d02f2f" stroke="#7a1414" stroke-width=".6"/><rect x="${k1-2}" y="${k2-5}" width="4" height="2" fill="#333"/>`;
+  return s}
+function metalRack(x,y,d){let s="";for(const yy of [y,y+d-.06])for(const xx of [x,x+.44])s+=box(xx,yy,0,.06,.06,1.7,"#6d7480");
+  for(const z of [.35,.85,1.35])s+=box(x,y,z,.5,d,.05,"#8a919c",{top:"#9aa2ad"});
+  s+=box(x+.06,y+.1,.4,.38,.42,.32,"#b9874a")+box(x+.08,y+.62,.4,.34,.36,.24,"#c89a5a")+cyl(x+.25,y+1.25,.12,.28,"#2f8a55",{noSnow:1})+cyl(x+.25,y+.25,.11,.3,"#d9a520",{noSnow:1})+
+    box(x+.06,y+.5,1.4,.38,.6,.25,"#5f7b8f")+cyl(x+.25,y+.95,.1,.26,"#c7392f",{noSnow:1});
+  return s}
+function woodShed(x,y,w,d){const h=1.45,hf=1.1;let s="";
+  for(const[px,py]of [[x,y],[x+w-.1,y],[x,y+d-.1],[x+w-.1,y+d-.1]])s+=box(px,py,0,.1,.1,px===x&&py===y||px!==x&&py===y?h:hf,"#6b4a2e");
+  s+=box(x+.08,y+.05,0,w-.16,d-.12,.95,"#8a5a33",{top:"#a06a3c",left:"#7a4e2b",right:"#5e3c22"});
+  for(let r=0;r<4;r++)for(let i=0;i<Math.floor((w-.2)/.19);i++){const[a,b]=P(x+.16+i*.19+(r%2)*.09,y+d-.06,.12+r*.22);s+=`<circle cx="${a.toFixed(1)}" cy="${b.toFixed(1)}" r="2.7" fill="#c79a62" stroke="#6b4527" stroke-width=".7"/><circle cx="${a.toFixed(1)}" cy="${b.toFixed(1)}" r=".9" fill="#a4733f"/>`}
+  const rc=SNOWY?"#eef3f9":"#4b4f5c";
+  s+=poly([P(x-.15,y-.15,h+.05),P(x+w+.15,y-.15,h+.05),P(x+w+.15,y+d+.25,hf),P(x-.15,y+d+.25,hf)],rc,`stroke="${SNOWY?"#c9d6e4":"#2d3039"}" stroke-width=".8"`)+
+    poly([P(x+w+.15,y-.15,h+.05),P(x+w+.15,y+d+.25,hf),P(x+w+.15,y+d+.25,hf-.1),P(x+w+.15,y-.15,h-.05)],"#3a3d47");
+  return s+icicles(x-.15,x+w+.15,y+d+.25,hf,9)}
+function greenhouse(x,y,w,d,h,nf){const rh=.6,m=y+d/2,gl=nf>.5?"#5a7896":"#d9f0fa",op=nf>.5?.35:.38,st=`stroke="#f4f8fb" stroke-width=".9" stroke-opacity=".85"`;
+  let s=qZ(x,y,x+w,y+d,.004,"#6b5236");
+  for(let i=0;i<7;i++){const[a,b]=P(x+.3+(i%4)*.6,y+.35+Math.floor(i/4)*.8,0);s+=`<ellipse cx="${a}" cy="${b-3}" rx="4.5" ry="3.4" fill="${SNOWY?"#4f7a5a":"#4f9a52"}"/><ellipse cx="${a-1.5}" cy="${b-5}" rx="2.4" ry="2" fill="${SNOWY?"#6a9472":"#76c06a"}"/>`}
+  if(nf>.4){const[a,b]=P(x+w/2,y+d/2,.6);s+=`<circle cx="${a}" cy="${b}" r="16" fill="#ffd36b" opacity="${(.25*nf).toFixed(2)}"/>`}
+  s+=poly([P(x,y+d,0),P(x+w,y+d,0),P(x+w,y+d,h),P(x,y+d,h)],gl,`opacity="${op}"`)+poly([P(x+w,y,0),P(x+w,y+d,0),P(x+w,y+d,h),P(x+w,y,h)],gl,`opacity="${op+.08}"`);
+  s+=poly([P(x+w,y,h),P(x+w,y+d,h),P(x+w,m,h+rh)],gl,`opacity="${op+.08}"`);
+  s+=poly([P(x,y+d,h),P(x+w,y+d,h),P(x+w,m,h+rh),P(x,m,h+rh)],SNOWY?"#eef3f9":gl,`opacity="${SNOWY?.92:op+.12}"`)+poly([P(x,y,h),P(x+w,y,h),P(x+w,m,h+rh),P(x,m,h+rh)],gl,`opacity="${op}"`);
+  for(let i=0;i<=4;i++){const xx=x+w*i/4;s+=`<polyline points="${pt([P(xx,y+d,0),P(xx,y+d,h),P(xx,m,h+rh)])}" fill="none" ${st}/>`}
+  for(let i=0;i<=3;i++){const yy=y+d*i/3;s+=`<polyline points="${pt([P(x+w,yy,0),P(x+w,yy,h)])}" fill="none" ${st}/>`}
+  s+=`<polyline points="${pt([P(x,y+d,h*.5),P(x+w,y+d,h*.5),P(x+w,y,h*.5)])}" fill="none" ${st}/><polyline points="${pt([P(x,y+d,0),P(x+w,y+d,0),P(x+w,y,0)])}" fill="none" ${st}/><polyline points="${pt([P(x,y+d,h),P(x+w,y+d,h),P(x+w,y,h)])}" fill="none" ${st}/><polyline points="${pt([P(x,m,h+rh),P(x+w,m,h+rh)])}" fill="none" ${st}/>`;
+  const[ga,gb]=P(x+w*.2,y+d,h*.8);s+=`<path d="M${ga},${gb} l10,-5" stroke="#fff" stroke-width="2" opacity=".6"/>`;
+  return s}
+function manhole(x,y){const[a,b]=P(x,y,.006);return`<ellipse cx="${a}" cy="${b}" rx="13" ry="7.5" fill="#22232b"/><ellipse cx="${a}" cy="${b}" rx="10.5" ry="6" fill="#33343f"/>${[-4,0,4].map(o=>`<path d="M${a-8},${b+o*.55} L${a+8},${b+o*.55}" stroke="#2a2b34" stroke-width="1"/>`).join("")}`}
+function mailbox(x,y){return box(x,y,0,.07,.07,.95,"#4a4f5a")+box(x-.12,y-.1,.95,.32,.26,.22,"#2f6db5",{top:SNOWY?"#eef3f9":"#3f7ec8"})+qY(x-.06,x+.14,y+.161,1.0,1.08,"#1d1d24")}
+function jerry(x,y){return box(x,y,0,.32,.16,.38,"#c7392f",{top:"#d94a3f"})+box(x+.08,y+.04,.38,.14,.06,.06,"#2b2b33")}
+function catSvg(x,y,z){const[a,b]=P(x,y,z);return`<g transform="translate(${a.toFixed(1)},${b.toFixed(1)})" pointer-events="none"><path d="M-4,0 Q-6,-7 -2,-10 L2,-10 Q6,-7 4,0 Z" fill="#2b2530"/><circle cx="0" cy="-12.5" r="3.6" fill="#2b2530"/><path d="M-3,-14.5 L-2.6,-18 L-.6,-15.6Z M3,-14.5 L2.6,-18 L.6,-15.6Z" fill="#2b2530"/><circle cx="-1.3" cy="-12.8" r=".7" fill="#ffd36b"/><circle cx="1.3" cy="-12.8" r=".7" fill="#ffd36b"/>
+  <path d="M3.5,-1 Q11,0 10,-7" stroke="#2b2530" stroke-width="1.8" fill="none" stroke-linecap="round"><animate attributeName="d" values="M3.5,-1 Q11,0 10,-7;M3.5,-1 Q12,2 13,-3;M3.5,-1 Q11,0 10,-7" dur="3.2s" repeatCount="indefinite"/></path></g>`}
+function groundMarks(){if(S.tier>1)return"";const col=SNOWY?"#9aa6b6":"#5a4630",op=SNOWY?.42:.3;let s="";
+  const tr=(pts,dx)=>`<path d="${pts.map((p,i)=>{const[a,b]=P(p[0]+dx,p[1]+dx*.4,.055);return(i?"L":"M")+a.toFixed(1)+","+b.toFixed(1)}).join("")}" stroke="${col}" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity="${op}"/>`;
+  for(const P0 of [[[5.2,H+.3],[5.6,10.6],[6.6,9.6],[8.4,9.1],[10.6,9.0]],[[5.4,H+.3],[6,10.2],[7.4,7.6],[9.2,6.6],[10.8,6.4]],[[5.0,H+.3],[6.4,10.8],[9.5,10.6],[12.3,9.4]]])s+=tr(P0,0)+tr(P0,.32);
+  // pēdas no mājas durvīm uz placi
+  for(let i=0;i<10;i++){const tt=i/9,x=2.55+tt*4.6,y=3.95+tt*2.1+Math.sin(tt*5)*.25,[a,b]=P(x+(i%2?.09:-.09),y,.056);s+=`<ellipse cx="${a.toFixed(1)}" cy="${b.toFixed(1)}" rx="1.6" ry=".9" fill="${col}" opacity="${op+.1}"/>`}
+  if(SNOWY)for(const[x,y,r]of [[11.5,4.2,18],[8.8,11.6,14],[16.4,10.8,16]]){const[a,b]=P(x,y,.055);s+=`<ellipse cx="${a}" cy="${b}" rx="${r}" ry="${r*.42}" fill="#8f8070" opacity=".18"/>`}
+  return s}
+function yardDecor(add,nf,glow){const T=S.tier;if(T>4)return;
+  if(T===0){
+    add(18.4,greenhouse(15.3,.9,2.5,1.7,1.05,nf));
+    add(14.4,woodShed(11.8,.85,2.7,1.05));
+    add(12.6,tireStack(10.6,1.6,4)+tireStack(10.2,2.4,2));
+    add(12.2,jerry(9.55,2.35)+cyl(9.95,2.95,.17,.62,"#b23a2c",{cap:1}));
+    add(H+4.3,mailbox(3.9,H-.3));
+    add(H+2.6,catSvg(2.2,H-.17,.76));
+    // mājas logu rāmji, lampa pie durvīm un gaisma uz zemes
+    const lit=nf>.35;let fr="";
+    for(const x0 of [1.0,3.4])fr+=qY(x0+.38,x0+.42,3.802,.9,1.7,"#f3ede0")+qY(x0,x0+.8,3.802,1.28,1.32,"#f3ede0")+box(x0-.06,3.8,.84,.92,.12,.06,"#f3ede0");
+    fr+=qX(4.802,1.73,1.77,.9,1.7,"#f3ede0")+qX(4.802,1.3,2.2,1.28,1.32,"#f3ede0");
+    const[la,lb]=P(2.55,3.82,1.72);fr+=`<rect x="${la-2.5}" y="${lb-4}" width="5" height="6" rx="1" fill="${lit?"#fff3c4":"#c9ccd6"}" stroke="#2a2930" stroke-width=".8"/>`;
+    add(4.7,fr);
+    if(lit){const o=nf.toFixed(2);let g=`<g pointer-events="none" opacity="${o}">`;
+      for(const x0 of [1.4,3.8]){const[a,b]=P(x0,4.5,0);g+=`<ellipse cx="${a}" cy="${b}" rx="26" ry="10" fill="url(#lampG)"/>`}
+      {const[a,b]=P(5.6,1.75,0);g+=`<ellipse cx="${a}" cy="${b}" rx="20" ry="9" fill="url(#lampG)"/>`}
+      g+=`<circle cx="${la}" cy="${lb-1}" r="10" fill="url(#hlG)"/>`;{const[a,b]=P(2.55,4.4,0);g+=`<ellipse cx="${a}" cy="${b}" rx="34" ry="13" fill="url(#lampG)"/>`}
+      glow.push(g+`</g>`)}
+  }
+  if(T===1)add(14,tireStack(14.6,1.2,5)+tireStack(15.3,1.6,3));
+  if(T<=2){
+    add(21,tarp(15.4,3.9,2.3,2.2)+cone(15.5,3.95)+cone(17.6,4.0)+cone(15.6,6.0));
+    add(21.6,engineBlock(16.2,4.4));
+    add(22,cyl(17.85,4.05,.2,.62,"#2f6db5",{bands:[.3,.7]})+cyl(17.85,4.6,.2,.62,"#2f6db5",{bands:[.3,.7]})+cyl(17.35,3.85,.2,.62,"#c7392f",{bands:[.3,.7]}));
+    if(!has("shelf"))add(25.4,metalRack(17.6,6.6,1.5));
+    add(23.6,pallet(15.6,7.2,1.1,.9)+pallet(15.6,7.2,1.1,.9,.2)+pallet(15.6,7.2,1.1,.9,.4));
+  }}
 function sceneSvg(){
   const t=now(),nf=nightF(t),h=hourOf(t),SEA=season(),glow=[];SNOWY=!!SEA.snow;
   const day={t:"#8fd3ff",b:"#fff0d6"},dusk={t:"#4a2f7a",b:"#ff9a62"},night={t:"#0b1030",b:"#2b2352"};
@@ -2205,6 +2295,7 @@ function sceneSvg(){
   } else {
     bigBuild(add,S.tier,nf);
   }
+  yardDecor(add,nf,glow);
   // izkārtne pie iebrauktuves (tikai pirmajās vietās)
   add(H+8.5,box(4.35,H-.5,0,.12,.12,1.9,"#4a3a2a")+box(6.05,H-.5,0,.12,.12,1.9,"#4a3a2a")+box(4.2,H-.52,1.05,2.1,.1,.85,"#ffd36b",{left:"#ffd36b",top:"#e8b730"})+
     qY(4.26,6.24,H-.419,1.09,1.86,"none",'stroke="#3a2400" stroke-width="1.2"')+faceText(5.25,H-.418,1.43,esc(lotName().toUpperCase()),Math.min(12,96/Math.max(6,lotName().length)),"#3a2400")+faceText(5.25,H-.418,1.16,"lietoti auto · pērk · pārdod",5.5,"#6b4a10"));
@@ -2291,6 +2382,7 @@ function sceneSvg(){
     (SNOWY?qZ(-16,Y2,W+18,Y2+.18,.003,"#eef2f7")+qZ(-16,Y3-.18,W+18,Y3,.003,"#eef2f7")+qZ(X2,-9,X2+.18,H+16,.003,"#eef2f7")+qZ(X3-.18,-9,X3,H+16,.003,"#eef2f7"):"")+
     qZ(4.3,H-.15,6.4,Y2,.002,lot)+
     box(0,0,0,W,H,.05,grass,{top:grass,left:shade(SEA.walk,-.2),right:shade(SEA.walk,-.3)})+qZ(5.1,3.45,W-.15,H-.15,.053,lot)+
+    groundMarks()+(S.tier<=2?manhole(9.9,11.3)+manhole(14.6,11.6):"")+
     (S.tier>=2?"":`<g opacity=".25">${Array.from({length:70},(_,i)=>{const[a,b]=P(5.3+((i*37)%130)/10,3.6+((i*53)%88)/10,.004);return`<circle cx="${a.toFixed(1)}" cy="${b.toFixed(1)}" r="1.2" fill="#6b5a3a"/>`}).join("")}</g>`);
   let trf="";const DX=(W+34)*CX*U,DY=(W+34)*CY*U,pol=S.police&&S.police.until>t;
   const dels=S.owned.filter(c=>c.arrive&&c.arrive>t);
@@ -2313,7 +2405,7 @@ function sceneSvg(){
   const lights=nf>.35?`<g opacity="${nf}">${S.tier===0?(()=>{const[a,b]=P(2.6,3.9,1.3);return`<ellipse cx="${a}" cy="${b+30}" rx="60" ry="22" fill="#ffd36b" opacity=".12"/>`})():""}</g>`:"";
   let birds="";if(nf<.4&&WXC!=="rain"&&WXC!=="snow"){for(let k=0;k<2;k++){const du=38+k*14,ph=((t/1000+k*17)%du).toFixed(1),y0=vb[1]+40+k*38;
     birds+=`<g pointer-events="none" opacity=".75"><animateTransform attributeName="transform" type="translate" from="${vb[0]-60} ${y0}" to="${vb[0]+vb[2]+60} ${y0-30}" dur="${du}s" begin="-${ph}s" repeatCount="indefinite"/>${[[0,0],[-14,6],[-12,-7],[-26,10]].slice(0,3+k).map(([bx,by],i)=>`<path d="M${bx-5},${by} Q${bx-2.5},${by-4} ${bx},${by} Q${bx+2.5},${by-4} ${bx+5},${by}" stroke="#2b2150" stroke-width="1.4" fill="none"><animate attributeName="d" values="M${bx-5},${by} Q${bx-2.5},${by-4} ${bx},${by} Q${bx+2.5},${by-4} ${bx+5},${by};M${bx-5},${by-1} Q${bx-2.5},${by+2} ${bx},${by} Q${bx+2.5},${by+2} ${bx+5},${by-1};M${bx-5},${by} Q${bx-2.5},${by-4} ${bx},${by} Q${bx+2.5},${by-4} ${bx+5},${by}" dur="${(.5+i*.07).toFixed(2)}s" repeatCount="indefinite"/></path>`).join("")}</g>`}}
-  const zz=S.zoom||1,zvb=[vb[0]+vb[2]*(1-1/zz)/2,vb[1]+vb[3]*(1-1/zz)*.62,vb[2]/zz,vb[3]/zz];
+  const zz=S.zoom||1,fx=60,fy=178,zvb=zz<=1?vb:[clamp(fx-vb[2]/zz/2,vb[0],vb[0]+vb[2]-vb[2]/zz),clamp(fy-vb[3]/zz*.5,vb[1],vb[1]+vb[3]-vb[3]/zz),vb[2]/zz,vb[3]/zz];
   return `<svg viewBox="${zvb.map(v=>v.toFixed(1)).join(" ")}" role="img" aria-label="Tavs placis">
     <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${sk.t}"/><stop offset="1" stop-color="${sk.b}"/></linearGradient>
       <linearGradient id="beamG" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff3c0" stop-opacity=".85"/><stop offset="1" stop-color="#fff3c0" stop-opacity="0"/></linearGradient>
