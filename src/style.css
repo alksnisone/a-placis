@@ -788,3 +788,17 @@ button.vcar{cursor:pointer}@media(hover:hover){button.vcar:hover{background:rgba
 .empa.l{left:-4px}.empa.r{right:-4px}
 .empr::-webkit-scrollbar{height:6px}.empr::-webkit-scrollbar-track{background:rgba(255,255,255,.04);border-radius:3px}.empr::-webkit-scrollbar-thumb{background:rgba(255,255,255,.22);border-radius:3px}
 .empr{scrollbar-color:rgba(255,255,255,.25) rgba(255,255,255,.04)}
+.tlc{border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.03);margin-bottom:8px;overflow:hidden}
+.tlc.open{border-color:rgba(255,200,61,.55)}
+.tlh{display:flex;align-items:center;gap:12px;width:100%;padding:10px 12px;background:none;border:0;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.tlh .tli{width:38px;height:38px;border-radius:10px;background:rgba(0,0,0,.28);display:grid;place-items:center;font-size:19px;flex:none}
+.tlh .tlx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.tlh .nm{font-weight:900;font-size:15px;display:flex;align-items:center;gap:8px}
+.pips{display:inline-flex;gap:3px}.pips i{width:11px;height:5px;border-radius:3px;background:rgba(255,255,255,.18)}.pips i.on{background:#ffc83d}
+.tln{font-size:12px;color:var(--muted);white-space:nowrap}
+.tlb{padding:2px 12px 12px;border-top:1px solid var(--line)}
+.tls{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-top:6px;background:rgba(0,0,0,.15)}
+.tls.cur{border-color:#ffc83d;background:rgba(255,200,61,.08)}
+.tls.past{opacity:.55}
+.tlhow{font-size:12.5px;margin-top:3px;color:var(--muted)}
+.tlhow.nx{color:#ffc83d;font-weight:800}
