@@ -122,7 +122,7 @@ h2.t{font-family:var(--display);font-weight:400;font-size:25px;margin:6px 0 2px}
 
 /* Navigācija */
 .nav{position:fixed;bottom:0;left:0;right:0;z-index:16;background:rgba(19,13,38,.94);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
-.nav-in{max-width:860px;margin:0 auto;display:grid;grid-template-columns:repeat(6,1fr)}
+.nav-in{max-width:860px;margin:0 auto;display:grid;grid-template-columns:repeat(7,1fr)}
 .nav button{padding:8px 0 9px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;font-weight:800;color:var(--dim);position:relative}
 .nav button .ic{font-size:20px;line-height:1;filter:grayscale(.7);transition:transform .15s}
 .nav button.on{color:var(--text)}
@@ -737,6 +737,41 @@ button.vcar{cursor:pointer}@media(hover:hover){button.vcar:hover{background:rgba
 .banscr{position:fixed;inset:0;z-index:999;background:rgba(10,6,22,.96);display:flex;align-items:center;justify-content:center;padding:20px}
 .banscr .onb-card{max-width:380px;text-align:center}
 
+/* Karte */
+.citymap{width:100%;height:auto;display:block;border-radius:14px;background:#efe9da;box-shadow:inset 0 0 0 1px rgba(0,0,0,.18),0 6px 22px rgba(0,0,0,.25);user-select:none;-webkit-user-select:none}
+.citymap .mlab{font:800 8.5px var(--body,system-ui);letter-spacing:.6px;stroke-width:3px;paint-order:stroke;stroke-linejoin:round;pointer-events:none}
+.citymap .mlab.me{font-size:10px}
+.citymap .mlab.sm{font-size:7.5px;letter-spacing:.2px}
+.citymap .mlab.pin{font-size:7px;font-weight:700;letter-spacing:0}
+.citymap .mlab.big{font-size:11px;stroke-width:3.5px;letter-spacing:.2px}
+.citymap .mlab.sea{font-style:italic;font-weight:700;font-size:10px;letter-spacing:1.5px}
+.citymap .mlab.cty{font-size:10px;letter-spacing:3px}
+.citymap .mlot,.citymap .mcar,.citymap .mme,.citymap .mtruck{cursor:pointer}
+.citymap .mcar,.citymap .mlot{transition:opacity .2s}
+.citymap .mcar:hover,.citymap .mlot:hover{filter:brightness(1.15)}
+.citymap .mcar.foc{filter:drop-shadow(0 0 4px #6fc3ff)}
+.maptg{margin:6px 0 8px}
+.mapbar{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;margin-bottom:6px}
+.mapbar .tfilt{margin:4px 0}
+.mapgrid{display:grid;grid-template-columns:1fr;gap:14px}
+.mapside{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;align-items:start}
+.mappanel{padding:8px}
+.mleg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:var(--muted);padding:8px 4px 2px}
+.mleg i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px;border:1px solid rgba(255,255,255,.6)}
+.mrow{display:flex;align-items:center;gap:10px;padding:7px 4px;border-bottom:1px solid var(--line);cursor:pointer}
+.mrow:last-child{border-bottom:0}
+.mrow:hover{background:rgba(255,255,255,.04)}
+.mthumb{width:74px;flex:none}
+.mthumb svg{width:74px;height:auto;display:block}
+.mloc{margin-top:2px;color:var(--sky,#6fc3ff)}
+.linkbtn{background:none;border:0;color:var(--sky,#6fc3ff);font-weight:800;font-size:12px;padding:2px 4px;text-decoration:underline;cursor:pointer}
+.mapbox{position:relative}
+.mapscroll{overflow:auto;border-radius:14px;aspect-ratio:600/420;-webkit-overflow-scrolling:touch;scrollbar-width:thin;background:#e9e4d4;box-shadow:0 6px 22px rgba(0,0,0,.25)}
+.mapscroll .citymap{max-width:none;border-radius:0;box-shadow:none}
+.mapzoom{position:absolute;right:8px;top:8px;display:flex;flex-direction:column;gap:5px}
+.mapzoom button{width:34px;height:34px;border-radius:10px;background:rgba(19,13,38,.82);color:#fff;font-weight:900;font-size:18px;border:1px solid rgba(255,255,255,.25);display:grid;place-items:center}
+@media(max-width:560px){.mapbar{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.mapbar::-webkit-scrollbar{display:none}.mapbar .tfilt{flex:none;overflow:visible}.mapbar>button{flex:none}}
+
 </style>
 </head>
 <body>
@@ -814,6 +849,8 @@ const FAULTS=[
   {key:"frame",name:"Rūsa rāmī",desc:"Apakša kā siets.",found:"lift",hit:.16,cheap:.06,good:.12,kind:"body"},
   {key:"leak",name:"Eļļas noplūde",desc:"Zem auto katru rītu peļķe.",found:"lift",hit:.08,cheap:.03,good:.06,kind:"mech"},
   {key:"mirror",name:"Nozagts spogulis",desc:"Naktī kāds paņēma suvenīru.",found:"look",hit:.04,cheap:.015,good:.03,kind:"body",rare:true},
+  {key:"cat",name:"Nozāģēts katalizators",desc:"Naktī kāds strādāja ar flīzi. Tagad rūc kā traktors.",found:"look",hit:.09,cheap:.03,good:.07,kind:"mech",rare:true},
+  {key:"mice",name:"Peļu sagrauzti vadi",desc:"Peles atrada siltu māju zem pārsega.",found:"scan",hit:.07,cheap:.02,good:.05,kind:"elec",rare:true},
 ];
 const METHOD={
   look:{name:"Apskatīt",e:"👀",energy:1,lvl:1,desc:"virsbūve, riepas, stikli"},
@@ -965,7 +1002,8 @@ function load(){try{const d=JSON.parse(localStorage.getItem("ratuBode3"));if(d&&
 function fixState(){if(!S.sideV2){S.sideV2=1;S.sideHide=false}if(S.my===undefined)S.my=myStarter();for(const[k,v]of Object.entries({keys:2,shed:[],wx:null,snowC:0,tv:0,news:0,music:false,zoom:1,luckAt:0,pm:[],pmR:{},pt:{},pmDone:[]}))if(S[k]===undefined)S[k]=v;myFix(S.my);if(!S.coll)S.coll=[];const d={heat:0,scandal:0,viral:0,police:null,claims:[],events:[],warned:false,lotName:null,player:null,city:null,inbox:[],nextMsg:0,repDisc:0,rep:50,buzz:0,buzzM:1,revF:"all"};for(const k in d)if(S[k]===undefined)S[k]=d[k];
   for(const k of ["fines","raids","refunds","ignored"])if(S.stats[k]===undefined)S.stats[k]=0;
   S.reviews.forEach(r=>{if(!r.id)r.id=id();if(r.rep===undefined)r.rep=null});
-  if(S.lotName&&!S.player)S.player="Tirgotājs";if(S.player&&!S.city)S.city="Rīga"}
+  if(S.lotName&&!S.player)S.player="Tirgotājs";if(S.player&&!S.city)S.city="Rīga";
+  if(!S.mapL)S.mapL={cars:1,lots:1,road:1};for(const c of S.market)if(!c.loc)c.loc=c.eu?{eu:c.eu}:rollLoc()}
 function log(t,c=""){S.log.unshift({d:S.day,t,c});S.log=S.log.slice(0,120)}
 function rollDaily(){S.daily={day:S.day,bonus:false,tasks:[...TASKS].sort(()=>Math.random()-.5).slice(0,3).map(t=>({key:t.key,have:0,done:false}))}}
 function rollPulse(){const b=pick(Object.keys(BODYNAME)),m=pick([1.08,1.12,1.15,.88,.92]);S.pulse={body:b,mult:m}}
@@ -1007,6 +1045,10 @@ function genCar(t,easy){
   let f=easy?.72:r<.25?rnd(.55,.75):r<.75?rnd(.75,.95):rnd(.95,1.15);
   if(!easy&&keys.length>=2&&Math.random()<.5) f=value(c,"none")/tv*rnd(.8,.95);
   c.ask=Math.max(150,r10(tv*f*CFG.price));c.min=r10(c.ask*rnd(.8,.94));c.hot=f<.78;
+  c.loc=rollLoc();
+  if(!auction&&!easy&&S.level>=5&&Math.random()<.2){const k=pick(Object.keys(EUC));c.eu=k;c.loc={eu:k};c.orig="de";c.seller=`${EUC[k].g} dīleris`;c.claim=pick(EUCL);
+    c.ask=Math.max(150,r10(c.ask*.84));c.min=r10(c.ask*rnd(.86,.95));c.clean=Math.max(c.clean,55);c.exp=t+rnd(8,15)*60000}
+  else if(!auction&&c.loc.c!==(S.city||"Rīga")){c.ask=Math.max(150,r10(c.ask*.95));c.min=r10(c.min*.95)}
   if(auction){c.exp=t+rnd(3,5)*60000;c.bid=r10(tv*rnd(.35,.5));c.npcMax=r10(tv*rnd(.6,.95));c.lastBy=pick(SELLERS);c.npcAt=0;c.step=Math.max(20,r10(c.base*.04))}
   return c;
 }
@@ -1021,7 +1063,7 @@ function kmNote(c){const per=c.km/Math.max(1,2026-c.year);return per<9000?["⚠ 
 function riskLevel(c){const left=Object.keys(METHOD).filter(k=>!c.insp[k]&&methodOk(k,c)).length;
   const tot=Object.keys(METHOD).filter(k=>methodOk(k,c)).length;const p=tot?left/tot:0;
   return p>.66?["augsts","var(--bad)",p]:p>.3?["vidējs","var(--acc2)",p]:p>0?["zems","var(--mint)",p]:["viss pārbaudīts","var(--mint)",0]}
-function methodOk(k,c){const M=METHOD[k];if(c&&c.auction&&!S.owned.includes(c)&&k!=="look")return false;return S.level>=M.lvl&&(!M.build||has(M.build))}
+function methodOk(k,c){const M=METHOD[k];if(c&&(c.auction||c.eu)&&!S.owned.includes(c)&&k!=="look")return false;return S.level>=M.lvl&&(!M.build||has(M.build))}
 function find(cid){return S.market.find(x=>x.id===cid)||S.owned.find(x=>x.id===cid)||(typeof PMK!=="undefined"?PMK.list.find(x=>x.id===cid):undefined)}
 const slotsMax=()=>TIERS[S.tier].slots;
 const has=k=>S.builds.includes(k);
@@ -1044,7 +1086,7 @@ function callsPerMin(c,price,honest){
   const per=value(c,"buyer");c.faults.forEach((fa,i)=>fa.disclosed=saved[i]);
   const r=price/per,rt=rating();
   const t=now(),buzz=(S.viral>t?1.6:1)*(S.scandal>t?.45:1)*(S.police&&S.police.until>t?.5:1);
-  return buzz*adsCalls(adsOf(c))*clamp(1.7-(r-1)*4,.08,3.2)*TIERS[S.tier].mult*myCallMult()*wxMult()*buffMult()*refPerk().calls*listBoost(c)*repMult()*(.6+.4*lotClean()/100)*(.7+.3*c.clean/100)*attract()*.22;
+  return buzz*adsCalls(adsOf(c))*clamp(1.7-(r-1)*4,.08,3.2)*TIERS[S.tier].mult*myCallMult()*wxMult()*buffMult()*refPerk().calls*listBoost(c)*repMult()*(.6+.4*lotClean()/100)*(.7+.3*c.clean/100)*attract()*(c.serious?.75:1)*.22;
 }
 function worth(){return S.money+S.owned.reduce((s,c)=>s+value(c,"known"),0)+myVal()+collWorth()-(S.loan?S.loan.owe:0)}
 function weekProfit(){return S.week.profit}
@@ -1129,10 +1171,10 @@ function buy(cid,price,silentAuction){
   if(S.money<price){if(!silentAuction){toast("💸 Nepietiek naudas.","bad");snd("bad")}return false}
   spend(price);snd("buy");
   const bad=c.faults.some(f=>["smoke","clutch","gearbox","susp","brakes"].includes(f.key));
-  c.tow=Math.random()<(bad?.75:.2);c.arriveFrom=now();c.arrive=now()+DELIVER_MS*(c.tow?1.3:1)*myDeliv();
-  c.paid=price;S.market=S.market.filter(x=>x.id!==cid);S.owned.push(c);S.stats.bought++;addXp(10);
-  log(`Nopirkts ${c.make} ${c.model} par ${eur(price)}.`);emit("buy");
-  if(!silentAuction){toast(c.tow?`🛻 Nopirkts! ${c.make} ${c.model} nebrauc droši, to atvedīs evakuators (${fmt(c.arrive-now())}).`:`🚗 Nopirkts! ${c.seller||"Pārdevējs"} pats atdzīs ${c.make} ${c.model} (${fmt(c.arrive-now())}).`,"good");S.tab="home";closeSheet();render()}
+  c.tow=!c.eu&&Math.random()<(bad?.75:.2);c.arriveFrom=now();c.arrive=now()+DELIVER_MS*(c.tow?1.3:1)*myDeliv()*locMult(c);
+  c.paid=price;S.market=S.market.filter(x=>x.id!==cid);S.owned.push(c);S.stats.bought++;addXp(10);if(S.mapFocus===cid)S.mapFocus=null;
+  log(`Nopirkts ${c.make} ${c.model} par ${eur(price)}${c.loc?` (${locName(c.loc)})`:""}.`);emit("buy");
+  if(!silentAuction){toast(c.eu?`🚛 Nopirkts! ${c.make} ${c.model} brauc ar autovedēju no ${EUC[c.eu].g} (${fmt(c.arrive-now())}). Piegāde ir cenā.`:c.tow?`🛻 Nopirkts! ${c.make} ${c.model} nebrauc droši, to atvedīs evakuators (${fmt(c.arrive-now())}).`:`🚗 Nopirkts! ${c.seller||"Pārdevējs"} pats atdzīs ${c.make} ${c.model} (${fmt(c.arrive-now())}).`,"good");S.tab="home";closeSheet();render()}
   return true;
 }
 // ===== Vakara izsole: ik pēc 4 spēles dienām 21:00 =====
@@ -1327,7 +1369,7 @@ function dropOffer(oid,why){const o=S.offers.find(x=>x.id===oid);S.offers=S.offe
 function invite(oid,auto,free){if(!auto&&!free&&!SILENT&&!useE(1))return;
   const o=S.offers.find(x=>x.id===oid);if(!o)return;const c=find(o.cid);if(!c)return;
   const busy=S.offers.filter(x=>x.cid===o.cid&&(x.st==="coming"||x.st==="look")).length;
-  const t=now();o.st="coming";o.auto=!!auto;o.inv=t;o.at=t+(rnd(22,45)+busy*25)*1000;o.until=o.at+600000;
+  const t=now();o.st="coming";o.auto=!!auto;o.inv=t;if(o.tw)o.twNo=Math.random()<.55;o.at=t+(rnd(22,45)+busy*25)*1000;o.until=o.at+600000;
   say(o,"me",`Nāc apskatīt! ${c.make} ${c.model} stāv plačā.`);
   say(o,"b",pick(["Labi, būšu drīz!","Braucu, pēc brītiņa būšu.","Ok, tikai atradīšu, kur jūs esat.","Jau sēžu mašīnā!"]));
   if(!S.notes.includes(o.type))S.notes.push(o.type);
@@ -1402,11 +1444,29 @@ function answerQ(oid){
   render();
 }
 function buyerTick(t){let ch=false;
-  for(const o of S.offers){
-    if(o.st==="coming"&&t>=o.at){startLook(o,t);ch=true}
-    else if(o.st==="look"&&t>=o.lookEnd){endLook(o,t);ch=true}
+  for(const o of [...S.offers]){
+    if(o.st==="coming"&&t>=o.at){if(o.tw&&o.twNo){twWaste(o,"no");ch=true;continue}startLook(o,t);ch=true}
+    else if(o.st==="look"&&t>=o.lookEnd){if(o.tw){twWaste(o,"look");ch=true;continue}endLook(o,t);ch=true}
   }
   return ch}
+// ===== Laika zagļi: zvana kā īsti pircēji, bet neatbrauc vai tikai paskatās =====
+const TW_FLAG=["Vēl ir? Rezervē man, atbraukšu… kaut kad nedēļas laikā.","Ņemu neredzējis! Tikai vispirms atsūti vēl 40 bildes.","Varbūt atvedīsi parādīt līdz manai mājai?","Sieva vēl nezina, bet es noteikti ņemšu!","Zvanu no drauga telefona, manējais izlādējies.","Cik zemākā cena, ja es tikai paskatos?","Mainīsi pret manu Opeli ar piemaksu?","Var pirms pirkšanas paņemt uz nedēļu pabraukāt?"];
+const TW_OK=["Labdien! Vai auto vēl pieejams?","Sveiki, interesē jūsu sludinājums.","Labdien, nauda ir, gribētu apskatīt.","Sveiki! Vai var šodien atbraukt?"];
+function twRate(c){const cheap=c.price&&c.price<value(c,"buyer")*.9;return clamp(.22+(cheap?.1:0)-(c.serious?.15:0)-(rating()>=4.5?.04:0),.04,.4)}
+function twRoll(o,c){o.tw=Math.random()<twRate(c);
+  const flag=o.tw?Math.random()<.7:Math.random()<.12;say(o,"b",flag?pick(TW_FLAG):pick(TW_OK));if(flag)o.flag=true}
+function twCheck(oid){const o=S.offers.find(x=>x.id===oid);if(!o||o.chk)return;o.chk=true;S.stats.twChk=(S.stats.twChk||0)+1;
+  const r=Math.random(),bad=o.tw?r<.8:r<.15;o.verdict=bad?"bad":"ok";
+  say(o,"me","Pārzvanu: kad varat atbraukt un vai nauda ir?");
+  say(o,"b",bad?pick(["Ēē… nu, es tā, interesējos. Varbūt nākamnedēļ.","Nauda būs, kad pārdošu savu. Vai var uz nomaksu?","Kur jūs atrodaties? Ā, tālu… padomāšu."]):pick(["Jā, nauda ir līdzi, varu braukt tūlīt.","Esmu nopietns, auto vajag darbam. Būšu pēc pusstundas.","Jā, jau skatījos vairākus, jūsējais patīk vislabāk."]));
+  snd("pop");render()}
+function twWaste(o,how){const c=find(o.cid);S.offers=S.offers.filter(x=>x.id!==o.id);S.stats.tw=(S.stats.tw||0)+1;if(!S.notes.includes("Laika zaglis"))S.notes.push("Laika zaglis");
+  const car=c?`${c.make} ${c.model}`:"auto";
+  const tx=how==="no"?pick(["neatbrauca. Telefons izslēgts.","atrakstīja: „Sorry, nopirku citu.”","„Esmu iestrēdzis sastrēgumā, varbūt rīt.” Un pazuda."])
+    :pick(["paskatījās, nobildēja un teica: „Jāaprunājas ar sievu.”","sēdēja salonā 20 minūtes, paspaidīja pogas un aizbrauca.","piedāvāja pusi cenas un aizgāja, kad atteici.","gribēja tikai redzēt, kā izskatās dzīvē."]);
+  log(`🕳️ Laika zaglis ${o.name} ${tx} (${car})`,"neg");if(!SILENT){snd("bad");toast(`🕳️ ${o.av} ${o.name} ${tx} Laika zaglis!`,"bad");render()}}
+function twBadge(o){if(!o.amount||o.st)return"";return o.verdict==="bad"?`<span class="tag bad">🚩 izklausās pēc laika zaga</span>`:o.verdict==="ok"?`<span class="tag good">✅ izklausās nopietns</span>`:o.flag?`<span class="tag hot">🤔 aizdomīgs zvans</span>`:""}
+function toggleSerious(cid){const c=find(cid);if(!c)return;c.serious=!c.serious;snd("click");toast(c.serious?"📵 Sludinājumā: „Tikai nopietniem pircējiem, bez maiņām.” Zvanīs retāk, bet laika zagļu būs mazāk.":"Sludinājums atkal visiem.");refresh(cid)}
 // ===== Izcelsme: LV / LT / svaigi no Vācijas =====
 const ORIG={lv:{ic:"🇱🇻",n:"Reģistrēts Latvijā",m:1,reg:0},lt:{ic:"🇱🇹",n:"Lietuvas numuri",m:.93,reg:120,desc:"Pircēji baidās no pārreģistrācijas: −7% līdz reģistrē LV."},
   de:{ic:"🇩🇪",n:"Svaigi no Vācijas",m:.88,reg:260,desc:"Bez LV numuriem un TA: −12%. Pēc reģistrācijas un TA: +4% (“tikko no Vācijas”)."}};
@@ -2117,22 +2177,223 @@ function askLotName(){LOTN=S.lotName||"";
   dialog("🪧 Kā sauksies tavs placis?",`Nosaukums būs uz izkārtnes, topā un kartē.<br><input id="lotIn" maxlength="18" value="${esc(LOTN)}" placeholder="piem. Ogres Auto" oninput="LOTN=this.value" style="margin-top:10px;width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:#1a1433;color:#fff;font:800 16px var(--body)">`,
     [{l:"Saglabāt",c:"pri",f:()=>{const v=LOTN.trim().replace(/\s+/g," ").slice(0,18);S.lotName=v||"Mans placis";log(`🪧 Placis nosaukts: ${S.lotName}`);toast(`🪧 Izkārtne gatava: <b>${esc(S.lotName)}</b>`,"good")}}]);
   setTimeout(()=>{const i=document.getElementById("lotIn");if(i){i.focus();i.select()}},60)}
-const CITY_SPOTS=[[78,62],[188,48],[262,96],[120,150],[300,168],[58,196],[218,214],[150,250],[286,262],[96,286]];
-function mapSvg(list){
-  const me=list.find(r=>r.me),others=list.filter(r=>!r.me);
-  const pin=(x,y,c,lab,big)=>`<g transform="translate(${x},${y})"><ellipse cy="2" rx="${big?9:6}" ry="3" fill="rgba(0,0,0,.35)"/><path d="M0,0 C${big?-11:-7},${big?-12:-8} ${big?-11:-7},${big?-26:-17} 0,${big?-26:-17} C${big?11:7},${big?-26:-17} ${big?11:7},${big?-12:-8} 0,0 Z" fill="${c}" stroke="#fff" stroke-width="${big?2:1.2}"/><circle cy="${big?-17:-11.5}" r="${big?4:2.6}" fill="#fff"/>
-    <text y="${big?-32:-22}" text-anchor="middle" font-size="${big?12:9.5}" font-weight="900" fill="#fff" stroke="#1d1639" stroke-width="3" paint-order="stroke">${esc(lab)}</text></g>`;
-  return `<svg viewBox="0 0 360 320" style="width:100%;max-width:480px;margin:0 auto;display:block;border-radius:16px">
-    <rect width="360" height="320" fill="${season().k==="winter"?"#dfe7f0":"#cfe3b8"}"/>
-    <path d="M-10,110 C60,90 90,150 160,140 C230,130 250,60 370,80 L370,104 C260,86 246,156 162,166 C88,176 60,116 -10,136 Z" fill="#7fb6e6"/>
-    <g stroke="#f4efe2" stroke-width="9" fill="none" stroke-linecap="round"><path d="M20,30 L340,300"/><path d="M0,230 C120,210 240,240 360,200"/><path d="M180,0 L170,320"/></g>
-    <g stroke="#d8cfbd" stroke-width="3" fill="none"><path d="M20,30 L340,300"/><path d="M0,230 C120,210 240,240 360,200"/><path d="M180,0 L170,320"/></g>
-    <g fill="#b9cfa0" opacity=".8"><circle cx="300" cy="40" r="26"/><circle cx="40" cy="270" r="22"/><circle cx="250" cy="300" r="18"/></g>
-    <text x="170" y="134" text-anchor="middle" font-size="10" fill="#3e6f9e" font-style="italic">upe</text>
-    ${others.map((r,i)=>pin(CITY_SPOTS[i%CITY_SPOTS.length][0],CITY_SPOTS[i%CITY_SPOTS.length][1]+18,r.c,r.n)).join("")}
-    ${me?pin(196,186,"#ff7a45",lotName(),true):""}
-  </svg>`}
+/* ---------------- KARTE: Rīga un Latvija ----------------
+   Oriģināls, stilizēts zīmējums (nevis kopija). Pamatne (ūdens, kvartāli, meži, ceļi) tiek
+   uzzīmēta vienreiz un kešota kā attēls; virsū katru reizi zīmē adatas, nakti un nosaukumus. */
+const MAPW=600,MAPH=420;
+const RIVER=[[640,420],[530,390],[446,366],[372,330],[322,272],[290,228],[262,196],[240,168],[222,130],[200,96],[178,62],[164,14]];
+// Rīgas apkaimes: [x,y,tips] · c centrs, o vecpilsēta, s jaukta apbūve, p paneļu mikrorajons, v privātmājas
+const APK={"Centrs":[322,172,"c"],"Vecrīga":[314,210,"o"],"Teika":[400,160,"s"],"Purvciems":[458,212,"p"],"Jugla":[490,110,"p"],"Mežaparks":[318,66,"v"],
+  "Sarkandaugava":[262,108,"s"],"Čiekurkalns":[370,120,"s"],"Pļavnieki":[488,280,"p"],"Ķengarags":[436,330,"p"],"Maskavas forstate":[380,286,"s"],
+  "Āgenskalns":[206,214,"s"],"Torņakalns":[258,262,"s"],"Ziepniekkalns":[292,352,"p"],"Zolitūde":[136,280,"p"],"Imanta":[92,210,"p"],"Iļģuciems":[166,150,"s"],"Bolderāja":[92,74,"v"],"Ķīpsala":[236,168,"c"]};
+const APKN=Object.keys(APK);
+const LAKES=[[398,80,52,30,-14],[548,150,30,17,10]];
+const ISLES=[[247,181,10,21,-38],[347,300,7,20,-40],[408,348,8,19,-64]];
+const FORESTS=[[322,44,26,14],[548,232,44,28],[588,182,20,38],[50,124,30,26],[34,310,34,40],[78,378,40,28],[372,408,52,16],[456,52,30,18],[160,336,24,14],[590,300,16,30]];
+const ROADS=[
+  [1,[[318,178],[360,160],[420,136],[480,116],[540,100],[600,86]]],
+  [1,[[300,214],[324,250],[352,288],[392,316],[440,338],[500,356],[600,376]]],
+  [1,[[0,262],[60,252],[120,242],[180,226],[222,196]]],
+  [1,[[110,420],[200,404],[300,392],[380,372],[430,356],[470,330],[515,296],[540,250],[552,200],[548,140],[520,90],[486,40]]],
+  [0,[[230,184],[196,160],[166,128],[140,92],[112,60],[76,44]]],
+  [0,[[284,244],[282,292],[292,340],[300,420]]],
+  [0,[[334,194],[400,204],[470,214],[540,226],[600,236]]],
+  [0,[[300,198],[282,160],[268,120],[256,80],[244,44]]],
+  [0,[[322,170],[318,130],[322,92],[332,52]]],
+  [0,[[400,160],[430,186],[458,212],[476,250],[488,280]]],
+  [0,[[60,252],[80,210],[96,170],[120,140],[166,128]]]];
+const RAIL=[[0,320],[100,304],[200,280],[262,256],[300,240],[350,224],[420,210],[500,198],[600,190]];
+const BRIDGES=[[[220,196],[280,166]],[[266,222],[306,204]],[[318,320],[374,280]]];
+const strH=s=>{let h=7;for(const ch of String(s))h=(h*31+ch.charCodeAt(0))>>>0;return h};
+function smoothPath(p){let d=`M${p[0][0]},${p[0][1]}`;for(let i=0;i<p.length-1;i++){const a=p[i-1]||p[i],b=p[i],c=p[i+1],e=p[i+2]||c;
+  d+=` C${(b[0]+(c[0]-a[0])/6).toFixed(1)},${(b[1]+(c[1]-a[1])/6).toFixed(1)} ${(c[0]-(e[0]-b[0])/6).toFixed(1)},${(c[1]-(e[1]-b[1])/6).toFixed(1)} ${c[0]},${c[1]}`}return d}
+function plDist(P,x,y){let m=1e9;for(let i=0;i<P.length-1;i++){const[a,b]=P[i],[c,d]=P[i+1],dx=c-a,dy=d-b,t=clamp(((x-a)*dx+(y-b)*dy)/(dx*dx+dy*dy),0,1),ex=a+t*dx-x,ey=b+t*dy-y;m=Math.min(m,ex*ex+ey*ey)}return Math.sqrt(m)}
+function inEll(x,y,e,pad=0){const[cx,cy,rx,ry,rot]=e,a=-(rot||0)*Math.PI/180,dx=x-cx,dy=y-cy,u=dx*Math.cos(a)-dy*Math.sin(a),v=dx*Math.sin(a)+dy*Math.cos(a);return (u*u)/((rx+pad)**2)+(v*v)/((ry+pad)**2)<=1}
+function inPoly(P,x,y){let r=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const[a,b]=P[i],[c,d]=P[j];if((b>y)!==(d>y)&&x<(c-a)*(y-b)/(d-b)+a)r=!r}return r}
+const coastY=x=>28+9*Math.sin(x/55)+(x>420?-6:0);
+const rWide=(x,y)=>ISLES.some(e=>inEll(x,y,e,13))?(inEll(x,y,ISLES[0],13)?27:24):13;
+function rigaWater(x,y,pad=0){if(ISLES.some(e=>inEll(x,y,e)))return false;
+  return y<coastY(x)+pad||plDist(RIVER,x,y)<rWide(x,y)+pad||LAKES.some(e=>inEll(x,y,e,pad))}
+const ell=(e,f,ex="")=>`<ellipse cx="${e[0]}" cy="${e[1]}" rx="${e[2]}" ry="${e[3]}" transform="rotate(${e[4]||0} ${e[0]} ${e[1]})" fill="${f}" ${ex}/>`;
+const MAPC={};
+function mapImg(key,svg){if(MAPC[key])return MAPC[key];let u;
+  try{u=URL.createObjectURL(new Blob([svg],{type:"image/svg+xml"}))}catch(e){u="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg)}
+  return MAPC[key]=u}
+// Rīgas pamatne: tiek ģenerēta vienreiz (ar sēklu, tāpēc vienmēr tāda pati)
+function rigaBase(snow){const key="r"+(snow?1:0);if(MAPC[key])return MAPC[key];
+  const R=srng(1201),C=snow?{land:"#eef2f6",park:"#dfe8ec",forest:"#d3dfe2",tree:"#9db3a8",tree2:"#c1d2cc",water:"#9cc3df",shore:"#c9dcea",road:"#ffffff",rcase:"#c3ccd6",main:"#f3e3b8",mcase:"#c9b48a",roof:["#f7f9fb","#e9eef3","#dfe6ec"],old:["#f4f1ee","#e8dfd8"],panel:["#e2e7ec","#d6dde4"]}
+    :{land:"#efe9da",park:"#cfe3b4",forest:"#b7d69c",tree:"#83b56c",tree2:"#a1c98a",water:"#8ec5ec",shore:"#c3e1f5",road:"#ffffff",rcase:"#d8cdb5",main:"#ffd98a",mcase:"#d9a94f",roof:["#ddd5c4","#d2c9b6","#e6dfcf"],old:["#cf7b55","#bd6646","#d98c63"],panel:["#d5dae1","#c9cfd8","#dfe3e8"]};
+  const near=(x,y)=>{let b=null,m=1e9;for(const[n,[ax,ay,t]]of Object.entries(APK)){const d=(ax-x)**2+(ay-y)**2;if(d<m){m=d;b=t}}return b};
+  let s=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${MAPW} ${MAPH}" width="${MAPW*2}" height="${MAPH*2}"><rect width="${MAPW}" height="${MAPH}" fill="${C.land}"/>`;
+  // smalks ielu tīkls fonā
+  s+=`<g stroke="${snow?"#e3e9ef":"#e6dfcc"}" stroke-width=".8">`;for(let x=8;x<MAPW;x+=16)s+=`<path d="M${x},0V${MAPH}"/>`;for(let y=6;y<MAPH;y+=15)s+=`<path d="M0,${y}H${MAPW}"/>`;s+=`</g>`;
+  // meži un parki
+  const trees=[];
+  for(const f of FORESTS){s+=ell([f[0],f[1],f[2],f[3]],C.forest);for(let i=0;i<f[2]*f[3]/14;i++){const x=f[0]+(R()*2-1)*f[2],y=f[1]+(R()*2-1)*f[3];if(inEll(x,y,[f[0],f[1],f[2]-2,f[3]-2])&&!rigaWater(x,y,2))trees.push([x,y,1.6+R()*1.8])}}
+  // kvartāli
+  const blocks=[];
+  for(let y=34;y<MAPH-2;y+=12)for(let x=4;x<MAPW-4;x+=13){const jx=x+R()*5,jy=y+R()*4,d=Math.hypot(jx-300,jy-190);
+    const p=.25+.7*Math.exp(-d/210);if(R()>p)continue;
+    if(rigaWater(jx,jy,5)||FORESTS.some(f=>inEll(jx,jy,[f[0],f[1],f[2],f[3]],3))||ROADS.some(([m,P])=>plDist(P,jx,jy)<(m?7:5))||plDist(RAIL,jx,jy)<4)continue;
+    const t=near(jx,jy);let w,h,col;
+    if(t==="o"){w=4+R()*4;h=4+R()*3;col=C.old[Math.floor(R()*3)%C.old.length]}
+    else if(t==="p"){if(R()<.5){w=12+R()*4;h=4}else{w=4;h=11+R()*4}col=C.panel[Math.floor(R()*3)%C.panel.length]}
+    else if(t==="v"){w=3.5+R()*2;h=3.5+R()*2;col=C.roof[Math.floor(R()*3)%C.roof.length];if(R()<.7)trees.push([jx+6,jy+2,2+R()*1.5])}
+    else if(t==="c"){w=8+R()*4;h=7+R()*3;col=C.roof[Math.floor(R()*3)]}
+    else{w=6+R()*4;h=5+R()*4;col=C.roof[Math.floor(R()*3)];if(R()<.25)trees.push([jx+w+2,jy+h/2,1.8+R()])}
+    blocks.push([jx,jy,w,h]);const ht=t==="p"?2.6:t==="v"?1.2:t==="c"?2.4:1.8;s+=`<rect x="${(jx+1.4).toFixed(1)}" y="${(jy+ht+.6).toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" rx="1" fill="rgba(40,35,25,.2)"/><rect x="${jx.toFixed(1)}" y="${(jy+ht).toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" rx=".8" fill="${shade(col,-.32)}"/><rect x="${jx.toFixed(1)}" y="${jy.toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" rx=".8" fill="${col}"/>`}
+  // mazi parki pilsētā
+  for(const p of [[316,188,8,5,-20],[236,232,9,6,10],[420,184,10,6,0],[178,252,8,6,0]])s+=ell(p,C.park);
+  s+=trees.map(([x,y,r])=>`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(1)}" fill="${R()<.5?C.tree:C.tree2}"/>`).join("");
+  // ūdens: līcis, Daugava, ezeri
+  const cp=[];for(let x=0;x<=MAPW;x+=20)cp.push([x,coastY(x)]);
+  const gulf=`M0,0H${MAPW}V${coastY(MAPW)}`+cp.slice().reverse().map(([x,y])=>`L${x},${y.toFixed(1)}`).join("")+"Z";
+  const rv=smoothPath(RIVER);
+  s+=`<g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="${rv}" stroke="${C.shore}" stroke-width="33"/><path d="${rv}" stroke="${C.water}" stroke-width="26"/></g>`;
+  s+=ISLES.map(e=>ell([e[0],e[1],e[2]+13,e[3]+11,e[4]],C.water)).join("");
+  s+=`<path d="${gulf}" fill="${C.water}" stroke="${C.shore}" stroke-width="5"/>`+LAKES.map(e=>ell(e,C.water,`stroke="${C.shore}" stroke-width="4"`)).join("");
+  s+=ISLES.map((e,i)=>ell(e,i===0?C.roof[0]:C.park,`stroke="${C.shore}" stroke-width="2"`)).join("");
+  // Ķīpsalas mājas
+  for(let i=0;i<10;i++){const x=240+R()*14,y=168+R()*26;if(inEll(x,y,ISLES[0],-3))s+=`<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="4" height="3.5" fill="${C.roof[1]}" stroke="rgba(0,0,0,.15)" stroke-width=".4"/>`}
+  // viļņi
+  s+=`<g stroke="#fff" stroke-opacity=".5" stroke-width="1.1" fill="none" stroke-linecap="round">`;for(let i=0;i<22;i++){const x=R()*MAPW,y=4+R()*(coastY(x)-10);if(y>4)s+=`<path d="M${x.toFixed(0)},${y.toFixed(0)} q3,-2 6,0 t6,0"/>`}
+  for(const e of LAKES)for(let i=0;i<4;i++)s+=`<path d="M${(e[0]-e[2]/2+R()*e[2]).toFixed(0)},${(e[1]-6+R()*12).toFixed(0)} q3,-2 6,0 t6,0"/>`;s+=`</g>`;
+  // dzelzceļš
+  const rl=smoothPath(RAIL);s+=`<path d="${rl}" fill="none" stroke="#9a948a" stroke-width="3"/><path d="${rl}" fill="none" stroke="#fff" stroke-width="1.6" stroke-dasharray="5 4"/>`;
+  // ceļi: vispirms apmales, tad virsma
+  for(const[m,P]of ROADS)s+=`<path d="${smoothPath(P)}" fill="none" stroke="${m?C.mcase:C.rcase}" stroke-width="${m?7.5:5}" stroke-linecap="round" stroke-linejoin="round"/>`;
+  for(const[m,P]of ROADS)s+=`<path d="${smoothPath(P)}" fill="none" stroke="${m?C.main:C.road}" stroke-width="${m?5:3}" stroke-linecap="round" stroke-linejoin="round"/>`;
+  // tilti
+  for(const[a,b]of BRIDGES)s+=`<path d="M${a[0]},${a[1]}L${b[0]},${b[1]}" stroke="#7c7466" stroke-width="7.5" stroke-linecap="square"/><path d="M${a[0]},${a[1]}L${b[0]},${b[1]}" stroke="${C.main}" stroke-width="4.6"/>`;
+  // ostas celtņi un kuģi
+  for(const[x,y]of [[196,72],[206,86],[186,58],[230,118]])s+=`<g stroke="#3a4a5e" stroke-width="1.4" fill="none"><path d="M${x},${y}v-12h9"/><path d="M${x+8},${y-12}v5"/></g><rect x="${x-3}" y="${y}" width="6" height="2" fill="#3a4a5e"/>`;
+  for(const[x,y,c]of [[96,14,"#c7392f"],[252,22,"#2f6db5"],[470,8,"#2b2b33"]])s+=`<g transform="translate(${x},${y})"><path d="M-12,0h24l-4,5h-16z" fill="${c}"/><rect x="-6" y="-5" width="9" height="5" fill="#fff"/><rect x="4" y="-3" width="3" height="3" fill="#e0b25a"/></g>`;
+  s+=`</svg>`;
+  MAPC[key+"b"]=blocks;return mapImg(key,s)}
+// Latvijas pamatne
+const LVP=[[30,300],[32,262],[38,220],[48,182],[64,146],[96,112],[132,84],[160,64],[176,92],[204,128],[234,158],[256,182],[276,188],[296,180],[310,152],[316,118],[322,84],[332,58],[372,56],[408,48],[440,62],[470,84],[508,98],[540,110],[566,146],[584,188],[598,232],[596,276],[584,310],[560,334],[524,352],[488,362],[456,356],[424,340],[394,322],[350,318],[300,314],[256,316],[210,312],[160,310],[110,312],[66,306]];
+const LVC={"Rīga":[288,194],"Jūrmala":[258,194],"Ogre":[336,216],"Jelgava":[246,252],"Sigulda":[352,152],"Cēsis":[392,124],"Valmiera":[406,92],"Liepāja":[46,250],"Ventspils":[74,152],"Daugavpils":[494,336],"Rēzekne":[540,250],"Tukums":[206,212]};
+const LV_RIV=[[[562,336],[522,330],[494,334],[462,302],[430,280],[400,252],[372,234],[340,218],[312,202],[292,186]],[[444,64],[424,96],[402,120],[380,142],[352,156],[330,140],[318,112]],[[252,316],[246,262],[250,212],[262,186]]];
+const LV_ROADS=[["Rīga","Jūrmala","Tukums","Ventspils"],["Rīga","Jelgava","Liepāja"],["Rīga","Sigulda","Cēsis","Valmiera"],["Rīga","Ogre","Daugavpils"],["Ogre","Rēzekne"]];
+const EUC={de:{ic:"🇩🇪",n:"Vācija",g:"Vācijas",km:1400,xy:[176,408]},nl:{ic:"🇳🇱",n:"Nīderlande",g:"Nīderlandes",km:1700,xy:[40,400]},se:{ic:"🇸🇪",n:"Zviedrija",g:"Zviedrijas",km:650,xy:[44,52]},
+  pl:{ic:"🇵🇱",n:"Polija",g:"Polijas",km:800,xy:[320,408]},dk:{ic:"🇩🇰",n:"Dānija",g:"Dānijas",km:1150,xy:[36,352]},be:{ic:"🇧🇪",n:"Beļģija",g:"Beļģijas",km:1800,xy:[108,408]}};
+const EUCL=["Pirmais īpašnieks, servisa grāmata pilna.","Bildēs viss redzams, ko vēl gribat?","Pensionāra auto, garāžā turēts.","Dienvidu auto, bez rūsas.","Firmas auto, regulāri servisēts.","Pārdodu, jo nopirku jaunu."];
+function lvBase(snow){const key="l"+(snow?1:0);if(MAPC[key])return MAPC[key];
+  const R=srng(1990),land=snow?"#f2f5f8":"#f3eddc",nb=snow?"#e4e9ee":"#e4dccb",sea=snow?"#a3c6e0":"#8ec5ec",fo=snow?"#d7e2e4":"#c4dca8",tr=snow?"#a9bdb2":"#90bd78";
+  let s=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${MAPW} ${MAPH}" width="${MAPW*2}" height="${MAPH*2}"><rect width="${MAPW}" height="${MAPH}" fill="${nb}"/>`;
+  const sea0=[[0,0],[332,0],[332,58],[322,84],[316,118],[310,152],[296,180],[276,188],[256,182],[234,158],[204,128],[176,92],[160,64],[132,84],[96,112],[64,146],[48,182],[38,220],[32,262],[30,300],[0,306]];
+  s+=`<path d="M${sea0.map(p=>p.join(",")).join("L")}Z" fill="${sea}"/>`;
+  s+=ell([84,24,52,16,-8],nb,`stroke="${snow?"#c9d6e0":"#d7ccb6"}"`)+ell([12,52,14,9,0],nb);
+  s+=`<path d="M${LVP.map(p=>p.join(",")).join("L")}Z" fill="${land}" stroke="#b9a37a" stroke-width="1.6" stroke-dasharray="6 3"/>`;
+  // meži
+  for(let i=0;i<70;i++){const x=40+R()*550,y=60+R()*300;if(!inPoly(LVP,x,y))continue;const r=6+R()*16;s+=`<ellipse cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" rx="${r.toFixed(0)}" ry="${(r*.7).toFixed(0)}" fill="${fo}" opacity=".85"/>`;
+    for(let k=0;k<r/3;k++)s+=`<circle cx="${(x+(R()*2-1)*r*.7).toFixed(1)}" cy="${(y+(R()*2-1)*r*.45).toFixed(1)}" r="${(1.4+R()*1.4).toFixed(1)}" fill="${tr}"/>`}
+  s+=ell([524,216,13,8,-10],sea,`stroke="#c3e1f5" stroke-width="2"`)+ell([560,300,7,5,0],sea)+ell([470,140,6,4,0],sea);
+  for(const P of LV_RIV)s+=`<path d="${smoothPath(P)}" fill="none" stroke="${sea}" stroke-width="${P===LV_RIV[0]?5:3}" stroke-linecap="round"/>`;
+  for(const P of LV_ROADS){const pts=P.map(n=>LVC[n]);s+=`<path d="${smoothPath(pts)}" fill="none" stroke="#d9a94f" stroke-width="4.2" stroke-linecap="round"/><path d="${smoothPath(pts)}" fill="none" stroke="#ffd98a" stroke-width="2.4" stroke-linecap="round"/>`}
+  s+=`<g stroke="#fff" stroke-opacity=".55" stroke-width="1.1" fill="none">`;for(let i=0;i<26;i++){const x=R()*300,y=R()*300;if(!inPoly(LVP,x,y)&&(x<40||y<170))s+=`<path d="M${x.toFixed(0)},${y.toFixed(0)} q3,-2 6,0 t6,0"/>`}s+=`</g>`;
+  s+=`</svg>`;return mapImg(key,s)}
 
+// ---- atrašanās vietas ----
+function myApk(){return S.city==="Rīga"?(S.apk&&APK[S.apk]?S.apk:"Purvciems"):null}
+function rollLoc(){const me=S.city||"Rīga",r=Math.random(),other=()=>pick(CITIES.filter(x=>x!==me));
+  if(me==="Rīga")return r<.8?{c:"Rīga",a:pick(APKN)}:{c:other()};
+  return r<.5?{c:me}:r<.78?{c:"Rīga",a:pick(APKN)}:{c:other()}}
+function locKm(l){if(!l)return 0;if(l.eu)return EUC[l.eu].km;const me=S.city||"Rīga";
+  if(l.c===me){if(me==="Rīga"&&l.a){const a=APK[l.a],b=APK[myApk()];return Math.max(1,Math.round(Math.hypot(a[0]-b[0],a[1]-b[1])*.045+1))}return 2+strH(l.a||l.c)%5}
+  const a=LVC[l.c]||LVC["Rīga"],b=LVC[me]||LVC["Rīga"];return Math.round(Math.hypot(a[0]-b[0],a[1]-b[1])*.85+8)}
+function locName(l){if(!l)return"";if(l.eu)return`${EUC[l.eu].ic} ${EUC[l.eu].n}`;return l.a?(l.c===S.city?l.a:`${l.c}, ${l.a}`):l.c}
+function locMult(c){if(c.eu)return 4;if(!c.loc)return 1;return clamp(.7+locKm(c.loc)/25,.7,2.6)}
+function oInfo(c){return c.eu?{ic:EUC[c.eu].ic,n:"No "+EUC[c.eu].g}:ORIG[c.orig||"lv"]}
+// punkts kartē apkaimē/pilsētā ar nejaušu, bet stabilu nobīdi, kas netrāpa ūdenī
+function spotOf(base,seed,rad,riga){const h=strH(seed);for(let k=0;k<12;k++){const a=((h>>(k%8))%360+k*47)*Math.PI/180,d=(riga?10:rad*.35)+((h>>>(3+k))%100)/100*(riga?Math.max(4,rad-10):rad*.65),x=base[0]+Math.cos(a)*d,y=base[1]+Math.sin(a)*d;
+    if(!riga||!rigaWater(x,y,4))return[clamp(x,10,MAPW-10),clamp(y,16,MAPH-8)]}return[base[0],base[1]]}
+function lotSpot(p,riga){if(riga){if(p.city!=="Rīga")return null;return spotOf(APK[p.apk&&APK[p.apk]?p.apk:APKN[strH(p.id)%APKN.length]],p.id,16,true)}
+  return spotOf(LVC[p.city]||LVC["Rīga"],p.id,p.city==="Rīga"?12:9,false)}
+function carSpot(c,riga){const l=c.loc;if(!l)return null;
+  if(riga){if(l.c!=="Rīga"||!l.a||S.city!=="Rīga")return null;return spotOf(APK[l.a],c.id,20,true)}
+  if(l.eu){const[x,y]=EUC[l.eu].xy;return[x+(strH(c.id)%30)-15,y-(strH(c.id+"y")%14)]}
+  if(S.city==="Rīga"&&l.c==="Rīga")return null; // Rīgas auto rāda Rīgas kartē
+  return spotOf(LVC[l.c]||LVC["Rīga"],c.id,14,false)}
+function mapMode(){return S.mapV||(S.city==="Rīga"?"riga":"lv")}
+const kEur=n=>n>=10000?"€"+Math.round(n/1000)+"k":n>=1000?"€"+(n/1000).toFixed(1).replace(".0","")+"k":"€"+Math.round(n);
+
+// ---- karte ar adatām ----
+function mapSvg(list,o={}){
+  const t=now(),riga=(o.mode||mapMode())==="riga",snow=season().k==="winter",nf=nightF(t),L=S.mapL||{cars:1,lots:1,road:1};
+  const img=riga?rigaBase(snow):lvBase(snow);
+  const z=o.big?mapZoom():1;
+  let s=`<svg class="citymap ${o.big?"big":""}" viewBox="0 0 ${MAPW} ${MAPH}" style="width:${z*100}%"><image href="${img}" width="${MAPW}" height="${MAPH}"/>`;
+  // nakts
+  if(nf>.05){s+=`<rect width="${MAPW}" height="${MAPH}" fill="#0b1035" opacity="${(.5*nf).toFixed(2)}" pointer-events="none"/>`;
+    if(riga){const B=MAPC["r"+(snow?1:0)+"b"]||[];s+=`<g fill="#ffd36b" opacity="${nf.toFixed(2)}">`;B.forEach((b,i)=>{if(strH(i)%3===0)s+=`<rect x="${(b[0]+b[2]*.3).toFixed(1)}" y="${(b[1]+b[3]*.3).toFixed(1)}" width="1.6" height="1.6"/>`});s+=`</g>`;
+      s+=`<g fill="#ffe7a0" opacity="${(.8*nf).toFixed(2)}">`;for(const[m,P]of ROADS)if(m)for(let i=0;i<P.length-1;i++)for(let k=0;k<3;k++){const x=P[i][0]+(P[i+1][0]-P[i][0])*k/3,y=P[i][1]+(P[i+1][1]-P[i][1])*k/3;s+=`<circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="1.5"/>`}s+=`</g>`}
+    else{s+=`<g fill="#ffd36b" opacity="${nf.toFixed(2)}">`+Object.values(LVC).map(([x,y])=>`<circle cx="${x}" cy="${y}" r="7" opacity=".35"/>`).join("")+`</g>`}}
+  const day=nf<.5,lab=day?"#5b5346":"#d7dcf7",halo=day?"#f7f3e8":"#151a3a";
+  if(riga){
+    // TV tornis Zaķusalā
+    s+=`<g transform="translate(347,300)" pointer-events="none"><path d="M-4,4 L0,-26 L4,4" fill="none" stroke="#6b6f7a" stroke-width="1.4"/><circle cy="-18" r="2.6" fill="#8f96a3"/><path d="M0,-26V-34" stroke="#c7392f" stroke-width="1.2"/>${nf>.3?`<circle cy="-34" r="1.6" fill="#ff4f4f"><animate attributeName="opacity" values="1;.2;1" dur="1.6s" repeatCount="indefinite"/></circle>`:""}</g>`;
+    // Vecrīgas torņi
+    s+=`<g transform="translate(286,206)" pointer-events="none" fill="#7a5a3a"><path d="M-6,0V-9l1.5,-6l1.5,6V0Z"/><path d="M3,0V-7l1.2,-9l1.2,9V0Z"/></g>`;
+    const my=myApk();
+    s+=APKN.map(n=>{const[x,y]=APK[n],me=n===my;return`<text x="${x}" y="${y}" text-anchor="middle" class="mlab ${me?"me":""}" fill="${me?"#e8632f":lab}" stroke="${halo}">${n.toUpperCase()}</text>`}).join("");
+    s+=`<text x="200" y="40" class="mlab sea" fill="${day?"#3e6f9e":"#9cc0e8"}" stroke="none">Rīgas līcis</text><text x="404" y="84" class="mlab sea" fill="${day?"#3e6f9e":"#9cc0e8"}" stroke="none" text-anchor="middle">Ķīšezers</text><text x="372" y="350" class="mlab sea" fill="${day?"#3e6f9e":"#9cc0e8"}" stroke="none" transform="rotate(28 372 350)">Daugava</text>`;
+    // mērogs un kompass
+    s+=`<g transform="translate(18,400)" pointer-events="none"><path d="M0,0h44" stroke="${lab}" stroke-width="2"/><path d="M0,-3v6M44,-3v6" stroke="${lab}" stroke-width="1.5"/><text x="22" y="-5" text-anchor="middle" class="mlab sm" fill="${lab}" stroke="${halo}">2 km</text></g>`}
+  else{
+    s+=`<text x="430" y="30" class="mlab cty" fill="#9a8f78" stroke="none">IGAUNIJA</text><text x="250" y="400" class="mlab cty" fill="#9a8f78" stroke="none">LIETUVA</text><text x="566" y="398" class="mlab cty" fill="#9a8f78" stroke="none" text-anchor="end">BALTKRIEVIJA</text><text x="590" y="80" class="mlab cty" fill="#9a8f78" stroke="none" text-anchor="end">KRIEVIJA</text>`;
+    s+=`<text x="236" y="96" class="mlab sea" fill="${day?"#3e6f9e":"#9cc0e8"}" stroke="none">Rīgas līcis</text><text x="22" y="200" class="mlab sea" fill="${day?"#3e6f9e":"#9cc0e8"}" stroke="none" transform="rotate(-80 22 200)">Baltijas jūra</text>`;
+    s+=Object.entries(LVC).map(([n,[x,y]])=>{const me=n===S.city,big=n==="Rīga";return`<circle cx="${x}" cy="${y}" r="${big?6:me?5:3.6}" fill="${me?"#ff7a45":"#fff"}" stroke="#2a1b47" stroke-width="1.6"/><text x="${x}" y="${y+(n==="Jūrmala"?-8:15)}" text-anchor="middle" class="mlab ${me?"me":""} ${big?"":"sm"}" fill="${me?"#e8632f":lab}" stroke="${halo}">${n}</text>`}).join("");
+    if(S.level>=5||S.market.some(c=>c.eu))s+=Object.entries(EUC).map(([k,E])=>`<g transform="translate(${E.xy[0]},${E.xy[1]})" class="mflag"><rect x="-26" y="-9" width="52" height="16" rx="8" fill="rgba(255,255,255,.85)" stroke="#2a1b47" stroke-width="1"/><text y="3" text-anchor="middle" font-size="9" font-weight="800" fill="#2a1b47">${E.ic} ${E.n}</text></g>`).join("")}
+  // ceļā esošie auto: maršruts un kravas auto
+  const meSpot=riga?(S.city==="Rīga"?(a=>rigaWater(a[0],a[1]+20,3)?spotOf(a,"me",20,true):[a[0],a[1]+20])(APK[myApk()]):null):spotOf(LVC[S.city]||LVC["Rīga"],"me",6,false);
+  if(L.road&&meSpot)for(const c of S.owned.filter(c=>c.arrive>t&&c.loc)){
+    let from=carSpot(c,riga);if(!from&&!riga&&c.loc.c==="Rīga"&&S.city!=="Rīga")from=spotOf(LVC["Rīga"],c.id,12,false);
+    if(!from&&!riga&&c.loc.eu)from=EUC[c.loc.eu].xy;if(!from)continue;
+    const s0=c.arriveFrom||t,e=c.arrive,p=clamp((t-s0)/(e-s0),0,1),x=from[0]+(meSpot[0]-from[0])*p,y=from[1]+(meSpot[1]-from[1])*p;
+    s+=`<path d="M${from[0].toFixed(0)},${from[1].toFixed(0)}L${meSpot[0].toFixed(0)},${meSpot[1].toFixed(0)}" stroke="#ff7a45" stroke-width="2.2" stroke-dasharray="5 4" fill="none" opacity=".9"><animate attributeName="stroke-dashoffset" from="18" to="0" dur="1s" repeatCount="indefinite"/></path>
+      <g class="mtruck" data-mv="${from.map(v=>v.toFixed(0))},${meSpot.map(v=>v.toFixed(0))},${s0},${e}" transform="translate(${x.toFixed(1)},${y.toFixed(1)})" onclick="openCar('${c.id}')"><circle r="10" fill="#fff" stroke="#6fc3ff" stroke-width="2"/><text y="4" text-anchor="middle" font-size="11">${c.tow?"🛻":"🚚"}</text></g>`}
+  // plači
+  if(L.lots){const others=list.filter(r=>!r.me&&!isBlocked(r.id));
+    for(const r of others){const p=profileOf(r.id)||{city:"",id:r.id};const sp=lotSpot({...p,id:r.id},riga);if(!sp)continue;
+      s+=`<g class="mlot" transform="translate(${sp[0].toFixed(1)},${sp[1].toFixed(1)})" onclick="openPlayer('${r.id}')"><ellipse cy="3" rx="9" ry="3" fill="rgba(0,0,0,.25)"/><path d="M-9,-3 L0,-12 L9,-3 V5 H-9 Z" fill="${r.c}" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/><text y="3.5" text-anchor="middle" font-size="8.5" font-weight="900" fill="#fff">${esc(r.a)}</text>
+        <text y="16" text-anchor="middle" class="mlab sm pin" fill="${lab}" stroke="${halo}">${esc(r.n.length>14?r.n.slice(0,13)+"…":r.n)}</text></g>`}}
+  // tirgus auto
+  if(L.cars){const cars=S.market.filter(c=>!c.auction);
+    for(const c of cars){const sp=carSpot(c,riga);if(!sp)continue;const foc=S.mapFocus===c.id,hot=c.hot;
+      s+=`<g class="mcar ${foc?"foc":""}" transform="translate(${sp[0].toFixed(1)},${sp[1].toFixed(1)})" onclick="openCar('${c.id}')">${foc?`<circle r="12" fill="none" stroke="#6fc3ff" stroke-width="2.5"><animate attributeName="r" values="10;22" dur="1.4s" repeatCount="indefinite"/><animate attributeName="opacity" values="1;0" dur="1.4s" repeatCount="indefinite"/></circle>`:""}
+        <path d="M0,0 l-4,-6 h-15 a4,4 0 0 1 -4,-4 v-7 a4,4 0 0 1 4,-4 h38 a4,4 0 0 1 4,4 v7 a4,4 0 0 1 -4,4 h-15 z" fill="${hot?"#ff7a45":c.eu?"#3f6fd8":"#2a1b47"}" stroke="#fff" stroke-width="1.3"/>
+        <rect x="-19" y="-18" width="10" height="5" rx="2" fill="${c.color}" stroke="#fff" stroke-width=".7"/><text x="4" y="-12" text-anchor="middle" font-size="8.5" font-weight="900" fill="#fff">${kEur(c.ask)}</text></g>`}}
+  // mans placis
+  if(meSpot){s+=`<g class="mme" transform="translate(${meSpot[0].toFixed(1)},${meSpot[1].toFixed(1)})" onclick="setTab('home')"><circle r="10" fill="none" stroke="#ff7a45" stroke-width="2.5"><animate attributeName="r" values="9;26" dur="2s" repeatCount="indefinite"/><animate attributeName="opacity" values=".9;0" dur="2s" repeatCount="indefinite"/></circle>
+      <ellipse cy="3" rx="12" ry="4" fill="rgba(0,0,0,.3)"/><path d="M0,2 C-12,-10 -12,-27 0,-27 C12,-27 12,-10 0,2 Z" fill="#ff7a45" stroke="#fff" stroke-width="2"/><text y="-11" text-anchor="middle" font-size="12">🏁</text>
+      <text y="-33" text-anchor="middle" class="mlab big" fill="#fff" stroke="#e8632f">${esc(lotName())}</text></g>`}
+  s+=`</svg>`;if(!o.big)return s;
+  const fc=S.mapFocus&&find(S.mapFocus),fs=fc&&(S.market.includes(fc)||S.owned.includes(fc))?carSpot(fc,riga):null,cc=fs||meSpot||[MAPW/2,MAPH/2];
+  return`<div class="mapbox"><div class="mapscroll" data-cx="${cc[0].toFixed(0)}" data-cy="${cc[1].toFixed(0)}">${s}</div>
+    <div class="mapzoom"><button onclick="mapZoomBy(1)" title="Tuvināt">＋</button><button onclick="mapZoomBy(-1)" title="Attālināt">－</button><button onclick="MAPRC=1;render()" title="Uz manu placi">⌖</button></div></div>`}
+const MAPZ=[1,1.5,2,2.6];let MAPRC=0;
+function mapZoom(){const narrow=innerWidth<700;let i=S.mapZi;if(i===undefined||i===null)i=narrow?2:0;return MAPZ[clamp(i,0,MAPZ.length-1)]}
+function mapZoomBy(d){const narrow=innerWidth<700;let i=S.mapZi;if(i===undefined||i===null)i=narrow?2:0;S.mapZi=clamp(i+d,0,MAPZ.length-1);MAPRC=1;render()}
+function mapCenter(ms){const svg=ms.querySelector("svg");if(!svg)return;const k=svg.clientWidth/MAPW;ms.scrollLeft=+ms.dataset.cx*k-ms.clientWidth/2;ms.scrollTop=+ms.dataset.cy*k-ms.clientHeight/2}
+function mapToggle(){return`<div class="tfilt maptg">${[["riga","🏙️ Rīga"],["lv","🇱🇻 Latvija"]].map(([k,l])=>`<button class="${mapMode()===k?"on":""}" onclick="S.mapV='${k}';render()">${l}</button>`).join("")}</div>`}
+function mapLayer(k){S.mapL=S.mapL||{cars:1,lots:1,road:1};S.mapL[k]=S.mapL[k]?0:1;render()}
+function showOnMap(cid){const c=find(cid);if(!c||!c.loc)return;S.mapFocus=cid;MAPRC=1;S.mapV=c.loc.c==="Rīga"&&S.city==="Rīga"&&!c.eu?"riga":"lv";closeSheet();setTab("map")}
+function askApk(){if(S.city!=="Rīga")return toast("Apkaimes ir tikai Rīgā. Tavs placis ir "+esc(S.city||"")+".");
+  const first=!S.apkSet,cost=first?0:300;
+  dialog("📍 Kurā apkaimē tavs placis?",`${first?"Pirmā izvēle bez maksas.":`Pārcelšanās maksā <b>${eur(cost)}</b>.`} Tuvāki sludinājumi atbrauc ātrāk.<div class="chips" style="margin-top:10px">${APKN.map(n=>`<button class="${myApk()===n?"on":""}" onclick="setApk('${n}')">${n}</button>`).join("")}</div>`,[{l:"Aizvērt",c:"ghost"}])}
+function setApk(n){if(!APK[n])return;const cost=S.apkSet?300:0;if(n===myApk()){closeSheet();return}if(S.money<cost)return toast("Nepietiek naudas.","bad");
+  if(cost)spend(cost);S.apk=n;S.apkSet=1;log(`📍 Placis tagad ir apkaimē ${n}.`);toast(`📍 Tavs placis tagad ir <b>${n}</b>`,"good");closeSheet();render()}
+function vMap(){const t=now(),riga=mapMode()==="riga",L=S.mapL||{cars:1,lots:1,road:1};
+  const near=S.market.filter(c=>c.loc&&!c.auction).map(c=>[c,locKm(c.loc)]).sort((a,b)=>a[1]-b[1]);
+  const road=S.owned.filter(c=>c.arrive>t);
+  const ch=(k,l)=>`<button class="${L[k]?"on":""}" onclick="mapLayer('${k}')">${l}</button>`;
+  return `<h2 class="t">Karte</h2><p class="lead">${S.city==="Rīga"?`Tavs placis: <b>${esc(myApk())}</b>, Rīga. Jo tuvāk auto, jo ātrāk to atved.`:`Tavs placis: <b>${esc(S.city||"")}</b>. Auto no citām pilsētām brauc ilgāk, bet laukos tie ir lētāki.`}</p>
+  <div class="mapbar">${mapToggle()}<div class="tfilt">${ch("cars","🚗 Sludinājumi")}${ch("lots","🏪 Plači")}${ch("road","🚚 Ceļā")}</div>${S.city==="Rīga"?`<button class="btn ghost sm" onclick="askApk()">📍 ${esc(myApk())}</button>`:""}</div>
+  <div class="mapgrid"><div class="panel mappanel">${mapSvg(topList(),{big:1})}
+    <div class="mleg"><span><i style="background:#ff7a45"></i>tavs placis</span><span><i style="background:#2a1b47"></i>sludinājums</span><span><i style="background:#ff7a45;border-radius:3px"></i>izdevīgi</span>${S.level>=5?`<span><i style="background:#3f6fd8"></i>no Eiropas</span>`:""}<span><i style="background:#8a5ad1;border-radius:2px"></i>citi plači</span></div></div>
+  <div class="mapside"><div class="panel"><h3>📍 Tuvākie sludinājumi</h3>${near.length?near.slice(0,6).map(([c,km])=>`<div class="mrow" onclick="S.mapFocus='${c.id}';openCar('${c.id}')"><div class="mthumb">${carSvg(c,74)}</div><div style="flex:1;min-width:0"><b>${c.make} ${c.model}</b><div class="sub2">${locName(c.loc)} · ${km} km · ⏳ ${cd(c.exp)}</div></div><b class="${c.hot?"pos":""}">${eur(c.ask)}</b></div>`).join(""):`<div class="sub2">Pašlaik nav sludinājumu.</div>`}</div>
+    ${road.length?`<div class="panel"><h3>🚚 Ceļā uz placi</h3>${road.map(c=>`<div class="mrow" onclick="openCar('${c.id}')"><div class="mthumb">${carSvg(c,74)}</div><div style="flex:1;min-width:0"><b>${c.make} ${c.model}</b><div class="sub2">${c.loc?locName(c.loc)+" · ":""}${c.tow?"evakuators":c.eu?"autovedējs":"pārdevējs pats"}</div><div class="jobbar"><i data-s="${c.arriveFrom||t}" data-e="${c.arrive}"></i></div></div><b data-t="${c.arrive}">${fmt(c.arrive-t)}</b></div>`).join("")}</div>`:""}</div></div>`}
 /* ---------------- REĢISTRĀCIJA ---------------- */
 const CITIES=["Rīga","Jūrmala","Ogre","Jelgava","Sigulda","Cēsis","Valmiera","Liepāja","Ventspils","Daugavpils","Rēzekne","Tukums"];
 const STARTERS=[
@@ -2160,6 +2421,7 @@ function renderOnboard(){
   if(ONB.step===2)body=`<h2>Tavs placis</h2><p class="sub2">Kā sauksies tavs bizness? Nosaukums būs uz izkārtnes pie ielas, topā un kartē.</p>
     <label class="fl">Plača nosaukums<input id="obLot" maxlength="18" value="${esc(ONB.lot)}" placeholder="piem. Ogres Auto" oninput="ONB.lot=this.value"></label>
     <div class="fl" style="margin-top:12px">Pilsēta</div><div class="chips">${CITIES.map(c=>`<button class="${ONB.city===c?"on":""}" onclick="ONB.city='${c}';ONB.dirty=true;renderOnboard()">${c}</button>`).join("")}</div>
+    ${ONB.city==="Rīga"?`<div class="fl" style="margin-top:12px">Apkaime</div><div class="chips">${APKN.map(n=>`<button class="${(ONB.apk||"Purvciems")===n?"on":""}" onclick="ONB.apk='${n}';ONB.dirty=true;renderOnboard()">${n}</button>`).join("")}</div>`:""}
     ${ONB.err?`<div class="neg" style="margin-top:6px">${ONB.err}</div>`:""}
     <div class="row" style="margin-top:14px">${back(1)}<button class="btn pri" style="flex:1" onclick="obNext()">Tālāk →</button></div>`;
   if(ONB.step===3){const sel=STARTERS[ONB.my];
@@ -2184,7 +2446,8 @@ function obNext(){
   else if(ONB.step===3){ONB.cars=null;ONB.step=4}
   snd("click");renderOnboard()}
 function obFinish(i){const c=ONB.cars[i],st=STARTERS[ONB.my];
-  S.player=ONB.nick;S.lotName=ONB.lot;S.city=ONB.city;S.tab="home";setTimeout(()=>{try{refTick()}catch(e){}},1500);
+  S.player=ONB.nick;S.lotName=ONB.lot;S.city=ONB.city;S.tab="home";if(S.city==="Rīga"){S.apk=ONB.apk||"Purvciems";S.apkSet=1}
+  for(const m of S.market)if(!m.eu)m.loc=rollLoc();c.loc=S.city==="Rīga"?{c:"Rīga",a:pick(APKN)}:{c:S.city};setTimeout(()=>{try{refTick()}catch(e){}},1500);
   S.my=obStarter(ONB.my);if(st.cost)S.money-=st.cost;
   log(`🪧 ${S.player} atvēra placi „${S.lotName}” (${S.city}) un brauc ar ${st.make} ${st.model}.`);
   S.market.push(c);ONB={step:1,nick:"",lot:"",city:"Rīga",cars:null,my:0,err:""};
@@ -2219,7 +2482,27 @@ const MSGS={
   rival:{w:3,ok:()=>S.owned.some(c=>!c.arrive&&!c.job),mk:()=>{const c=pick(S.owned.filter(c=>!c.arrive&&!c.job)),r=pick(RIVALS),v=r10(value(c,"true")*rnd(.85,1));
       return{av:"🤑",name:`${r[0]}`,cid:c.id,amount:v,tx:`Ei, kolēģi! Paņemšu tavu ${c.make} ${c.model} uzreiz par ${eur(v)}, kā ir. Nauda tūlīt.`,acts:[[`🤝 Pārdot ${eur(v)}`,"ok"],["Nē","no"]]}},
     act:(m,k)=>{const c=find(m.cid);if(k!=="ok"||!c)return;sell(c,m.amount,{name:m.name,av:"🤑",type:"Perekupis"},[],true)}},
+  // ===== Ielas notikumi =====
+  hail:{w:2,ok:()=>S.tier<5&&season().k!=="winter"&&S.owned.filter(c=>!c.arrive).length>=1,mk:()=>{const n=S.owned.filter(c=>!c.arrive).length;
+      return{av:"🌩️",name:"Sinoptiķi",cost:15*n,tx:`Pēc brīža gaidāma krusa kā valrieksti! Tavi ${n} auto stāv zem klajas debess.`,acts:[[`🧥 Apsegt (${eur(15*n)}, ⚡2)`,"pay"],["Riskēt","no"]]}},
+    act:(m,k)=>{if(k==="pay"){if(S.money<m.cost){toast("Nepietiek naudas. Krusa sit!","bad");return hailHit()}if(!useE(2))return hailHit();spend(m.cost);toast("🧥 Auto apsegti. Krusa nodārdēja, visi veseli.","good");return}hailHit()},exp:()=>hailHit()},
+  carrier:{w:2,ok:()=>S.level>=3&&carrierCars().length>=2,mk:()=>{const L=carrierCars().slice(0,3).map(c=>[c.id,r10(value(c,"true")*rnd(.82,.9))]),sum=L.reduce((s,x)=>s+x[1],0);
+      return{av:"🚛",name:"Uzpircējs ar autovedēju",deal:L,tx:`Braucu garām ar tukšu autovedēju. Paņemu ${L.length} tavus auto (${L.map(([id])=>{const c=find(id);return c?c.make+" "+c.model:""}).join(", ")}) kā ir, kopā ${eur(sum)}. Nauda uzreiz.`,acts:[[`🤝 Pārdot visus ${eur(sum)}`,"ok"],["Nē","no"]]}},
+    act:(m,k)=>{if(k!=="ok")return;let n=0;for(const[id,v]of m.deal){const c=S.owned.find(x=>x.id===id);if(c&&!c.job&&!c.arrive){sell(c,v,{name:"Uzpircējs",av:"🚛",type:"Uzpircējs"},[],true);n++}}if(n)toast(`🚛 Autovedējs aizbrauca ar ${n} auto. Vieta plačā brīva!`,"good")}},
+  vid:{w:2,ok:()=>S.stats.sold>=8&&!(S.vidDay>=S.day-6),mk:()=>{S.vidDay=S.day;return{av:"🏛️",name:"VID",tx:"Labdien! Kāpēc jums tik daudz auto pārreģistrāciju? Lūdzam iesniegt paskaidrojumu par saimniecisko darbību.",acts:[["📑 Iesniegt (grāmatvede €60, ⚡2)","pay"],["Ignorēt","no"]]}},
+    act:(m,k)=>{if(k==="pay"&&S.money>=60&&useE(2)){spend(60);S.heat=Math.max(0,S.heat-5);addXp(5);toast("📑 Paskaidrojums iesniegts. VID apmierināts. Aizdomas −5.","good")}else vidFine()},exp:()=>vidFine()},
+  widow:{w:2,ok:()=>S.owned.length<slotsMax()&&!S.market.some(c=>c.widow),mk:()=>{const c=genCar(now(),true);c.auction=false;delete c.bid;c.eu=undefined;c.orig="lv";c.widow=true;
+      c.loc=S.city==="Rīga"?{c:"Rīga",a:myApk()}:{c:S.city||"Rīga"};const nm=pick(["Velta","Ausma","Skaidrīte","Dzidra","Biruta","Zenta"]);c.seller="Kaimiņiene "+nm;c.claim="Vīrs vairs nebrauc. Lai aiziet labās rokās.";
+      c.ask=r10(value(c,"true")*rnd(.52,.64));c.min=r10(c.ask*.92);c.hot=true;c.clean=ri(60,85);c.exp=now()+6*60000;S.market.push(c);
+      return{av:"👵",name:"Kaimiņiene "+nm,cid:c.id,tx:`Dēliņ, vīrs vairs nebrauc, pārdodu viņa ${c.make} ${c.model}. Gribu tikai ${eur(c.ask)}, galvenais, lai labās rokās.`,acts:[["👀 Apskatīt","ok"],["Nē, paldies","no"]]}},
+    act:(m,k)=>{const c=S.market.find(x=>x.id===m.cid);if(!c)return toast("Kāds jau paspēja nopirkt.","bad");if(k==="ok"){S.tab="market";render();openCar(c.id)}else S.market=S.market.filter(x=>x.id!==c.id)}},
 };
+function carrierCars(){return S.owned.filter(c=>!c.arrive&&!c.job&&!c.listed).sort((a,b)=>value(a,"true")-value(b,"true"))}
+function hailHit(){const L=S.owned.filter(c=>!c.arrive);let n=0;
+  for(const c of L)if(Math.random()<.5&&!c.faults.some(f=>f.key==="dent"&&!f.fix)){c.faults.push({key:"dent",known:true,fix:null,disclosed:false,scrap:Math.random()<.6});n++}
+  log(n?`🌨️ Krusa sasita ${n} auto.`:"🌨️ Krusa pagāja garām.",n?"neg":"");if(!SILENT){snd(n?"bad":"coin");toast(n?`🌨️ Krusa kā valrieksti! ${n} auto ar iespiedumiem.`:"🍀 Krusa aizgāja garām. Paveicās!",n?"bad":"good")}}
+function vidFine(){const f=Math.max(100,Math.round(Math.max(0,S.week.profit)*.08));S.money-=f;S.stats.fines++;addHeat(8,"VID pārbaude");
+  log(`🏛️ VID sods par neatbildētu pieprasījumu: −${eur(f)}.`,"neg");if(!SILENT){snd("bad");toast(`🏛️ VID uzlika sodu: −${eur(f)}. Aizdomas +8.`,"bad")}}
 function spawnMsg(t){const pool=Object.entries(MSGS).filter(([k,M])=>M.ok());if(!pool.length)return false;
   let tot=pool.reduce((s,[,M])=>s+M.w,0),r=Math.random()*tot,k=pool[0][0];for(const[kk,M]of pool){r-=M.w;if(r<=0){k=kk;break}}
   const m={id:id(),k,at:t,until:t+rnd(3,6)*60000,...MSGS[k].mk()};S.inbox.unshift(m);
@@ -2351,9 +2634,9 @@ function tick(t){
   // nakts zagļi
   const h=hourOf(t);
   if(h>=1&&h<3&&S.theftNight!==S.day){S.theftNight=S.day;
-    if(!has("lamp")&&!has("dog")&&S.owned.length&&Math.random()<.35){const c=pick(S.owned);if(!c.faults.some(f=>f.key==="mirror"&&!f.fix)){
-      c.faults.push({key:"mirror",known:true,fix:null,disclosed:false,scrap:true});log(`🌙 Naktī no ${c.make} ${c.model} nozaga spoguli.`,"neg");
-      if(!SILENT)toast("🌙 Naktī zagļi nozaga spoguli! Prožektors vai suns palīdzētu.","bad");ch=true}}}
+    if(!has("lamp")&&!has("dog")&&S.owned.length&&Math.random()<.35){const c=pick(S.owned),k=Math.random()<.45?"cat":"mirror";if(!c.faults.some(f=>f.key===k&&!f.fix)){
+      c.faults.push({key:k,known:true,fix:null,disclosed:false,scrap:true});log(k==="cat"?`🌙 Naktī ${c.make} ${c.model} nozāģēja katalizatoru.`:`🌙 Naktī no ${c.make} ${c.model} nozaga spoguli.`,"neg");
+      if(!SILENT)toast(k==="cat"?`🌙 Naktī ${c.make} ${c.model} nozāģēja katalizatoru! Prožektors vai suns palīdzētu.`:"🌙 Naktī zagļi nozaga spoguli! Prožektors vai suns palīdzētu.","bad");ch=true}}}
   // tirgus
   const mb=S.market.length;
   for(const c of S.market.filter(c=>c.auction&&!c.oa&&c.oa!==0&&c.exp<=t)){ // izsoles beigas
@@ -2385,7 +2668,7 @@ function tick(t){
       const rtv=rating(),rm=rtv===null?1:.93+(rtv-1)/4*.14;
       const amt=r10(c.price*rnd(B.pay[0],B.pay[1])*(nightF(t)>.5?.96:1)*rm*Math.min(1.04,adsPay(adsOf(c)))*(r>1?rnd(.85,.97):1)*myPay(c)*CFG.pay);
       const o={id:id(),cid:c.id,av:B.av,type:B.type,name:pick(BUYER_NAMES),amount:Math.min(amt,c.price),max:Math.min(c.price,amt*rnd(1,1.1)),until:t+rnd(4,8)*60000,countered:false};
-      S.offers.push(o);S.stats.calls++;ch=true;
+      twRoll(o,c);S.offers.push(o);S.stats.calls++;ch=true;
       if(c.auto&&o.amount>=c.auto){invite(o.id,true)}
       else if(!SILENT){snd("phone");toast(`📱 ${o.av} ${o.name}: piedāvā ${eur(o.amount)} par ${c.make}`)}
       else if(AWAY)AWAY.calls++;
@@ -2394,6 +2677,7 @@ function tick(t){
   }
   if(buyerTick(t))ch=true;if(myJobDone(t))ch=true;if(evTick(t))ch=true;
   const ob=S.offers.length;S.offers=S.offers.filter(o=>o.until>t&&find(o.cid));if(ob!==S.offers.length)ch=true;
+  for(const m of S.inbox)if(m.until<=t&&MSGS[m.k]&&MSGS[m.k].exp){try{MSGS[m.k].exp(m)}catch(e){}}
   const ib=S.inbox.length;S.inbox=S.inbox.filter(m=>m.until>t);if(ib!==S.inbox.length)ch=true;
   if(!SILENT&&S.player&&t>=(S.nextMsg||0)){S.nextMsg=t+rnd(80,190)*1000;if(S.inbox.length<4&&spawnMsg(t))ch=true}
   // sūdzības
@@ -2421,6 +2705,8 @@ function tick(t){
 }
 function newDay(){myMorning();S.keys=(S.keys||0)+1;if(!SILENT)setTimeout(()=>toast("🔑 Cimdu nodalījumā atradi atslēgu! +1 🔑","good"),400);
   S.day++;rollDaily();rollPulse();
+  {const idle=S.owned.filter(c=>!c.arrive&&!c.job&&!c.listed&&!c.faults.some(f=>f.key==="mice"&&!f.fix));
+    if(idle.length&&Math.random()<.18){const c=pick(idle);c.faults.push({key:"mice",known:true,fix:null,disclosed:false,scrap:true});log(`🐭 Peles sagrauza vadus ${c.make} ${c.model}.`,"neg");if(!SILENT)setTimeout(()=>toast(`🐭 Peles sagrauza vadus ${c.make} ${c.model}! Auto, kas ilgi stāv, patīk pelēm.`,"bad"),900)}}
   if((S.day-1)%7===0){ // jauna nedēļa
     const rank=topList().findIndex(r=>r.me)+1;const prize=rank===1?800:rank<=3?400:rank<=5?150:0;
     if(prize){S.money+=prize;log(`🏁 Nedēļa beigusies: ${rank}. vieta topā! +${eur(prize)}`,"pos");if(!SILENT)toast(`🏁 Nedēļas tops: ${rank}. vieta! +${eur(prize)}`,"good")}
@@ -2991,6 +3277,7 @@ function updTimers(){
   const t=now();
   document.querySelectorAll("[data-t]").forEach(el=>el.textContent=fmt(+el.dataset.t-t));
   document.querySelectorAll("[data-s]").forEach(el=>{const s=+el.dataset.s,e=+el.dataset.e;el.style.width=clamp((t-s)/(e-s)*100,0,100)+"%"});
+  document.querySelectorAll("[data-mv]").forEach(el=>{const[x0,y0,x1,y1,s,e]=el.dataset.mv.split(",").map(Number),p=clamp((t-s)/(e-s),0,1);el.setAttribute("transform",`translate(${(x0+(x1-x0)*p).toFixed(1)},${(y0+(y1-y0)*p).toFixed(1)})`)});
   const en=document.getElementById("hEnergy");if(en)en.innerHTML=`⚡ ${S.energy}/${maxE()}${S.energy<maxE()?` <span style="font-size:10px;color:var(--muted)">+1 ${fmt(S.eNext-t)}</span>`:""}`;
   const ck=document.getElementById("hClock");if(ck){const h=hourOf(t),hh=Math.floor(h),mm=Math.floor((h-hh)*60);
     ck.innerHTML=`${nightF(t)>.5?"🌙":"☀️"} <b>${String(hh).padStart(2,"0")}:${String(mm).padStart(2,"0")}</b> · ${DAYS[(S.day-1)%7]}, ${S.day}. d.`}
@@ -3036,11 +3323,13 @@ function render(){
   const ob=document.getElementById("onb");if(ob)ob.remove();
   renderHud();
   const offers=S.offers.length;
-  const navs=[["home","🏠","Placis"],["market","🏷️","Tirgus",pmPending()?"💬"+pmPending():S.market.filter(c=>c.hot).length?"🔥":0],["shed","🏚️","Šķūnis",(S.shed||[]).filter(b=>!b.open&&now()>=b.end).length,"desk"],["phone","📱","Telefons",offers+S.claims.length+S.inbox.length],["goals","🏁","Mērķi",S.daily.tasks.filter(t=>t.done).length+"/3"],["top","🏆","Tops"],["biz","🧰","Bizness"],["shop","🛒","Veikals",0,"desk"]];
+  const navs=[["home","🏠","Placis"],["market","🏷️","Tirgus",pmPending()?"💬"+pmPending():S.market.filter(c=>c.hot).length?"🔥":0],["shed","🏚️","Šķūnis",(S.shed||[]).filter(b=>!b.open&&now()>=b.end).length,"desk"],["phone","📱","Telefons",offers+S.claims.length+S.inbox.length],["map","🗺️","Karte",S.owned.filter(c=>c.arrive>now()).length],["goals","🏁","Mērķi",S.daily.tasks.filter(t=>t.done).length+"/3"],["top","🏆","Tops"],["biz","🧰","Bizness"],["shop","🛒","Veikals",0,"desk"]];
   document.getElementById("nav").innerHTML=navs.map(([k,ic,l,b,cl])=>`<button class="${S.tab===k?"on":""} ${cl||""}" onclick="setTab('${k}')"><span class="ic">${ic}</span>${l}${b&&b!=="0/3"?`<span class="dot">${b}</span>`:""}</button>`).join("");
   document.body.classList.toggle("sidehide",!!S.sideHide);const wide=isWide()&&!S.sideHide,sd=document.getElementById("side");if(wide&&S.tab==="phone")S.tab="home";
   if(sd)sd.innerHTML=wide?vPhone():"";const sl=document.getElementById("sideLot");if(sl)sl.textContent=lotName();
-  document.getElementById("view").innerHTML=({home:vHome,market:vMarket,phone:vPhone,goals:vGoals,top:vTop,visit:vVisit,biz:vBiz,shed:vShed,shop:vShop}[S.tab]||vHome)();
+  const ms0=document.querySelector(".mapscroll"),msk=ms0?[ms0.scrollLeft,ms0.scrollTop,ms0.querySelector("svg")?.clientWidth,S.tab+S.mapV]:null;
+  document.getElementById("view").innerHTML=({home:vHome,market:vMarket,phone:vPhone,goals:vGoals,top:vTop,map:vMap,visit:vVisit,biz:vBiz,shed:vShed,shop:vShop}[S.tab]||vHome)();
+  const ms1=document.querySelector(".mapscroll");if(ms1){const w=ms1.querySelector("svg")?.clientWidth;if(msk&&!MAPRC&&msk[3]===S.tab+S.mapV&&msk[2]===w){ms1.scrollLeft=msk[0];ms1.scrollTop=msk[1]}else mapCenter(ms1);MAPRC=0}
   renderMentor();updTimers();save();try{chatPaint()}catch(e){}
 
 }
@@ -3092,7 +3381,7 @@ function carCard(c,mine){
         ${c.job?`<div class="jobbar"><i data-s="${c.job.start}" data-e="${c.job.end}"></i></div>`:""}`
         :c.auction?`<div class="price" style="color:var(--sky)">${eur(c.bid)}</div><div class="quote">${c.lastBy==="tu"?"🙋 Tu esi vadībā":"Vada: "+esc(c.lastBy)}</div>`
         :`<div class="price">${eur(c.ask)}</div><div class="quote">„${c.claim}”</div>`}
-      <div class="tags">${c.orig&&c.orig!=="lv"&&!c.reg?`<span class="tag blue">${ORIG[c.orig].ic} ${ORIG[c.orig].n}</span>`:""}${!mine&&Object.keys(c.insp).length?`<span class="tag">🔍 ${Object.keys(c.insp).length} pārbaudes · ${c.faults.filter(f=>f.known).length} vainas</span>`:""}${!mine&&c.hot?`<span class="tag bad">Steidzami</span>`:""}${!mine&&kn[1]?`<span class="tag ${kn[1]}">${kn[0]}</span>`:""}
+      ${!mine&&c.loc?`<div class="spec mloc">📍 ${locName(c.loc)} · ${locKm(c.loc)} km</div>`:""}<div class="tags">${c.orig&&c.orig!=="lv"&&!c.reg?`<span class="tag blue">${oInfo(c).ic} ${oInfo(c).n}</span>`:""}${!mine&&Object.keys(c.insp).length?`<span class="tag">🔍 ${Object.keys(c.insp).length} pārbaudes · ${c.faults.filter(f=>f.known).length} vainas</span>`:""}${!mine&&c.hot?`<span class="tag bad">Steidzami</span>`:""}${!mine&&kn[1]?`<span class="tag ${kn[1]}">${kn[0]}</span>`:""}
         ${known.map(f=>`<span class="tag bad">${F(f.key).name}</span>`).join("")}
         ${S.pulse.body===c.body?`<span class="tag blue">📈 pieprasīts</span>`:""}
         ${offers?`<span class="tag good">📱 ${offers} piedāvājumi</span>`:""}
@@ -3104,10 +3393,12 @@ function vMarket(){
   if(S.mf==="hot")list=list.filter(c=>c.hot);
   if(S.mf==="afford")list=list.filter(c=>(c.auction?c.bid:c.ask)<=S.money);
   if(S.mf==="auc")list=list.filter(c=>c.auction);
+  if(S.mf==="eu")list=list.filter(c=>c.eu);
+  if(S.mf==="near")list=list.filter(c=>c.loc&&!c.eu).sort((a,b)=>locKm(a.loc)-locKm(b.loc));
   const f=(k,l)=>`<button class="${S.mf===k?"on":""}" onclick="S.mf='${k}';render()">${l}</button>`;
   return `<h2 class="t">Tirgus</h2><p class="lead">Jauni sludinājumi parādās visu laiku, vecie pazūd. Brīvas vietas: <b>${slotsMax()-S.owned.length}</b>.</p>
   <div class="pulsebar">📈 <b>Tirgus pulss:</b> ${BODYNAME[S.pulse.body]} šodien ${S.pulse.mult>1?"<b class='pos'>+":"<b class='neg'>−"}${Math.round(Math.abs(S.pulse.mult-1)*100)}%</b> · nākamais sludinājums pēc ${cd(S.nextSpawn)}</div>
-  <div class="filters">${f("all","Visi "+S.market.length)}${f("hot","🔥 Izdevīgi")}${f("afford","💶 Pa kabatai")}${S.level>=3?f("auc","🔨 Izsoles"):`<button disabled style="opacity:.5">🔒 Izsoles no 3. līm.</button>`}<button class="plf ${S.mf==="pl"?"on":""}" onclick="S.mf='pl';render()">👥 Spēlētāji${PMK.list.length?" "+PMK.list.length:""}${pmPending()?` <span class="dot">${pmPending()}</span>`:""}</button></div>
+  <div class="filters">${f("all","Visi "+S.market.length)}${f("hot","🔥 Izdevīgi")}${f("afford","💶 Pa kabatai")}${f("near","📍 Tuvākie")}${S.level>=3?f("auc","🔨 Izsoles"):`<button disabled style="opacity:.5">🔒 Izsoles no 3. līm.</button>`}${S.level>=5?f("eu","🇪🇺 Eiropa "+S.market.filter(c=>c.eu).length):`<button disabled style="opacity:.5">🔒 Eiropa no 5. līm.</button>`}<button onclick="setTab('map')">🗺️ Kartē</button><button class="plf ${S.mf==="pl"?"on":""}" onclick="S.mf='pl';render()">👥 Spēlētāji${PMK.list.length?" "+PMK.list.length:""}${pmPending()?` <span class="dot">${pmPending()}</span>`:""}</button></div>
   ${S.mf==="pl"?vPlayerMarket():list.length?`<div class="grid">${list.map(c=>carCard(c,false)).join("")}</div>`:`<div class="empty"><div class="e">📭</div>Nekā neatradu. Drīz būs jauni sludinājumi.</div>`}`;
 }
 function claimsHtml(){return S.claims.map(cl=>{const self=r10(cl.amount*.8),e=cl.amount>400?3:2;return`<div class="clcard">
@@ -3128,7 +3419,7 @@ function buyerRow(o,c){
   const chat=(o.chat||[]).slice(-4).map(([w,tx])=>`<div class="cl ${w}">${esc(tx)}</div>`).join("");
   const top=`<div class="row between"><div class="who">${o.av} ${esc(o.name)} <span>· ${o.amount?o.type:"tikai jautā"}</span> ${o.amount?`<span class="eye">${eye}</span>`:""}</div>
     <div style="text-align:right">${o.amount?`<b class="offer">${eur(o.st==="deal"?dealPrice(o):o.amount)}</b>`:`<b class="sub2">jautā</b>`}</div></div>
-    <div class="sub2">${stLabel(o)}</div>`;
+    <div class="sub2">${stLabel(o)} ${twBadge(o)}</div>`;
   let body="";
   if(!o.amount)body=`<div class="cl b">„${esc(o.note)}”</div><div class="row"><button class="btn sm" onclick="answerQ('${o.id}')">💬 Atbildēt</button><button class="btn ghost sm" onclick="dropOffer('${o.id}')">Ignorēt</button></div>`;
   else if(!o.st){const pr=o.amount-(o.tireCost||0)-c.paid-c.inv,fc=findChance(o,c),nt=nightF(now())>.5,w=season().k==="winter",mid=r10((o.amount+c.price)/2);
@@ -3137,7 +3428,7 @@ function buyerRow(o,c){
       nt?"🌙 Ārā tumšs: skrāpējumus un špakteli redz sliktāk (tev par labu), bet nakts pircēji sola mazliet mazāk.":"",
       w?"❄️ Ziema: auksts dzinējs no rīta izdod savus trokšņus, braucot vainas atrod vieglāk.":""].filter(Boolean).map(x=>`<div>${x}</div>`).join("");
     body=chat+`<div class="binfo">${info}</div><div class="sub2 ${pr>=0?"pos":"neg"}" style="margin:6px 0">Ja piekrīti, peļņa ${pr>=0?"+":""}${eur(pr)}</div>
-    <div class="bgrid"><button class="btn ok" onclick="invite('${o.id}')">🤝 Piekrist ${eur(o.amount)} · ⚡1</button><button class="btn ghost" onclick="dropOffer('${o.id}')">Atteikt</button></div>${argsHtml(o,c)}
+    ${o.chk?"":`<button class="btn sm ghost" style="margin-bottom:6px" onclick="twCheck('${o.id}')">📞 Pārzvanīt: vai nopietns? <span class="sub2">bez ⚡</span></button>`}<div class="bgrid"><button class="btn ok" onclick="invite('${o.id}')">🤝 Piekrist ${eur(o.amount)} · ⚡1</button><button class="btn ghost" onclick="dropOffer('${o.id}')">Atteikt</button></div>${argsHtml(o,c)}
     ${o.amount<c.price?`<div class="sub2" style="margin:8px 0 6px">Vai prasi vairāk. Ja prasīsi par daudz, aizies.</div>
     <div class="row" style="gap:6px;flex-wrap:wrap">${mid>o.amount?`<button class="btn sm" onclick="counter('${o.id}',${mid})">Pa vidu ${eur(mid)}</button>`:""}<button class="btn sm" onclick="counter('${o.id}',${c.price})">Tava cena ${eur(c.price)}</button></div>
     <div class="row" style="gap:6px;margin-top:6px"><input class="askin" id="ask_${o.id}" type="number" inputmode="numeric" placeholder="Sava cena €"><button class="btn sm" onclick="counter('${o.id}')">Sūtīt</button></div>`:""}`}
@@ -3206,14 +3497,14 @@ function vTop(){
     ${tgt?`<div class="mp-goal">🎯 Līdz ${mi>2?"3.":mi+". "} vietai vēl <b>${eur(Math.max(1,tgt.p-me.p+1))}</b> nedēļas peļņas</div><div class="pb big"><i style="width:${tgt.p>0?clamp(me.p/tgt.p*100,2,100):2}%"></i></div>`:`<div class="mp-goal">👑 Tu esi pirmais! Noturi vietu līdz nedēļas beigām.</div>`}</div>`;
   const tiles=[["pārdoti auto",S.stats.sold],["peļņa kopā",eur(S.stats.profit||0)],["labākais darījums",eur(S.stats.best||0)],["šonedēļ",eur(S.week.profit)],["Google",rt===null?"–":rt.toFixed(1)+"★"],["līmenis",S.level]];
   const TF=S.topF||"all",cityOf=r=>r.me?S.city:(profileOf(r.id)||{}).city;
-  const shown=list.map((r,i)=>[r,i]).filter(([r])=>r.me||(!isBlocked(r.id)&&(TF==="all"||(TF==="fav"?isFav(r.id):cityOf(r)===S.city))));
-  const tchips=`<div class="tfilt">${[["all","🇱🇻 Visi"],["city","📍 "+esc(S.city||"Pilsēta")],["fav",`⭐ Izlase ${(S.favs||[]).length}`]].map(([k,l])=>`<button class="${TF===k?"on":""}" onclick="S.topF='${k}';render()">${l}</button>`).join("")}</div>`;
+  const shown=list.map((r,i)=>[r,i]).filter(([r])=>r.me||(!isBlocked(r.id)&&(TF==="all"||(TF==="fav"?isFav(r.id):TF==="apk"?(p=>p&&p.city==="Rīga"&&p.apk===myApk())(profileOf(r.id)):cityOf(r)===S.city))));
+  const tchips=`<div class="tfilt">${[["all","🇱🇻 Visi"],["city","📍 "+esc(S.city||"Pilsēta")],...(S.city==="Rīga"?[["apk","🏘️ "+esc(myApk())]]:[]),["fav",`⭐ Izlase ${(S.favs||[]).length}`]].map(([k,l])=>`<button class="${TF===k?"on":""}" onclick="S.topF='${k}';render()">${l}</button>`).join("")}</div>`;
   const rows=tchips+(shown.length<2&&TF==="fav"?`<div class="sub2" style="padding:10px 4px">Izlasē vēl neviena. Atver kāda profilu un spied „☆ Pievienot izlasei”.</div>`:"")+shown.map(([r,i])=>`<div class="rank ${r.me?"me":""} click" onclick="openPlayer('${r.id}')"><div class="pl">${["🥇","🥈","🥉"][i]||i+1}</div><div class="av" style="background:${r.c}">${r.a}</div>
     <div style="min-width:0;flex:1"><div class="nm">${isFav(r.id)?"⭐ ":""}${esc(r.n)} <span class="lvchip">${r.lvl}. līm.</span></div><div class="fun">${r.fun}</div></div><div class="pr ${r.p>=0?"pos":"neg"}">${eur(r.p)}${PRZ[i]?`<small>balva ${eur(PRZ[i])}</small>`:""}</div></div>`).join("");
   return `<h2 class="t">Tops</h2><p class="lead">Šīs nedēļas peļņa. Nedēļa beigsies pēc ${cd(S.weekStart+DAY_MS*7)}. Pieskaries placim, lai to apskatītu.</p>
   <div class="two toptwo"><div class="panel">${place}${rows}</div>
   <div><div class="panel"><h3>📊 Mana statistika</h3><div class="stiles">${tiles.map(([l,v])=>`<div><b>${v}</b><span>${l}</span></div>`).join("")}</div></div>
-    <div class="panel"><div class="row between"><h3>🗺️ Karte · ${esc(S.city||"")}</h3><button class="btn ghost sm" onclick="askLotName()">✏️ ${esc(lotName())}</button></div>${mapSvg(list)}<div class="sub2" style="margin-top:6px">Tavs placis ir oranžā adata. Pārējie ir konkurenti.</div></div>${visInHtml()}</div></div>`;
+    <div class="panel"><div class="row between"><h3>🗺️ Karte · ${esc(S.city||"")}</h3><button class="btn ghost sm" onclick="askLotName()">✏️ ${esc(lotName())}</button></div>${mapToggle()}${mapSvg(list)}<div class="row between" style="margin-top:6px"><span class="sub2">Tavs placis ir oranžā adata. Pieskaries placim, lai to apciemotu.</span><button class="btn ghost sm" onclick="setTab('map')">Lielā karte →</button></div></div>${visInHtml()}</div></div>`;
 }
 function vBiz(){
   const T=TIERS[S.tier],rt=rating();
@@ -3263,7 +3554,7 @@ function openCar(cid,keep){
   if(keep){const sh=document.querySelector(".sheet");if(sh)scroll=sh.scrollTop;pv=document.getElementById("priceIn")?.value;hv=document.getElementById("hagIn")?.value;hon=document.getElementById("honIn")?.checked;au=document.getElementById("autoIn")?.checked}
   S.open=cid;
   const kv=value(c,"known"),kn=kmNote(c),rk=riskLevel(c);
-  const tiles=Object.entries(METHOD).map(([k,M])=>{const done=c.insp[k],ok=methodOk(k,c);const why=!ok?(c.auction&&!mine&&k!=="look"?"izsolē nevar":M.build&&!has(M.build)&&S.level>=M.lvl?"vajag būvi":M.lvl+". līmenī"):"";
+  const tiles=Object.entries(METHOD).map(([k,M])=>{const done=c.insp[k],ok=methodOk(k,c);const why=!ok?((c.auction||c.eu)&&!mine&&k!=="look"?(c.eu?"tikai bildes":"izsolē nevar"):M.build&&!has(M.build)&&S.level>=M.lvl?"vajag būvi":M.lvl+". līmenī"):"";
     return `<button class="tile ${done?"done":""}" ${done||!ok||c.arrive?"disabled":""} onclick="inspect('${c.id}','${k}')"><div class="e">${!ok?"🔒":done?"✅":M.e}</div><div class="a">${M.name}</div><div class="b">${!ok?why:done?"pārbaudīts":"⚡"+M.energy+" · "+M.desc}</div></button>`}).join("");
   const known=c.faults.filter(f=>f.known);
   const freeSt=busy()<stations();
@@ -3277,10 +3568,10 @@ function openCar(cid,keep){
         :fixOptsHtml(c,fa,f)}
     </div>`}).join(""):`<div class="sub2">${rk[2]>0?"Vainas vēl nav atrastas. Pārbaudi auto!":"Neko neatradi. Varbūt tiešām labs auto?"}</div>`;
   let h=`<div class="sheet-bg" onclick="if(event.target===this){closeSheet();render()}"><div class="sheet ${keep?"noanim":""}">
-    <div class="sheet-head"><div class="grab"></div><div style="flex:1;min-width:0"><h2>${c.make} ${c.model}</h2><div class="sub2">${c.year} · ${c.km.toLocaleString("lv-LV")} km · 🧽 ${c.clean}%${mine?"":` · ${c.seller}`}</div></div>
+    <div class="sheet-head"><div class="grab"></div><div style="flex:1;min-width:0"><h2>${c.make} ${c.model}</h2><div class="sub2">${c.year} · ${c.km.toLocaleString("lv-LV")} km · 🧽 ${c.clean}%${mine?"":` · ${c.seller}`}</div>${c.loc&&(!mine||c.arrive)?`<div class="sub2">📍 ${locName(c.loc)} · ${locKm(c.loc)} km${c.eu?" · piegāde cenā":""} <button class="linkbtn" onclick="showOnMap('${c.id}')">🗺️ Rādīt kartē</button></div>`:""}</div>
       <button class="iconbtn" onclick="closeSheet();render()">✕</button></div>
     <div class="hero">${carSvg(c,330)}</div>
-    <div class="tags">${c.orig&&c.orig!=="lv"?`<span class="tag ${c.reg?"good":"blue"}">${ORIG[c.orig].ic} ${c.reg?"reģistrēts LV":ORIG[c.orig].n}</span>`:`<span class="tag">🇱🇻 LV</span>`}${c.ta?`<span class="tag good">✅ svaiga TA</span>`:""}${kn[1]?`<span class="tag ${kn[1]}">${kn[0]}</span>`:""}<span class="tag">${{sedan:"sedans",hatch:"hečbeks",wagon:"universālis",suv:"apvidus"}[c.body]}</span>
+    <div class="tags">${c.orig&&c.orig!=="lv"?`<span class="tag ${c.reg?"good":"blue"}">${oInfo(c).ic} ${c.reg?"reģistrēts LV":oInfo(c).n}</span>`:`<span class="tag">🇱🇻 LV</span>`}${c.ta?`<span class="tag good">✅ svaiga TA</span>`:""}${kn[1]?`<span class="tag ${kn[1]}">${kn[0]}</span>`:""}<span class="tag">${{sedan:"sedans",hatch:"hečbeks",wagon:"universālis",suv:"apvidus"}[c.body]}</span>
       ${S.pulse.body===c.body?`<span class="tag blue">📈 šodien pieprasīts</span>`:""}
       ${!mine?`<span class="tag">⏳ ${cd(c.exp)}</span>`:c.arrive?`<span class="tag blue">🚚 atbrauks pēc ${cd(c.arrive)}</span>${skipBtn("arr",c.id)}`:""}</div>
     ${!mine&&!c.auction?`<div class="quote" style="font-size:14px;margin-top:8px">💬 „${c.claim}” · ${c.seller}</div>`:""}${c.story?`<div class="sub2" style="margin-top:6px">📜 ${c.story}</div>`:""}
@@ -3323,6 +3614,7 @@ function openCar(cid,keep){
       <label class="switch" style="margin-top:2px;display:block"><span><span class="sub2">${unf?"":"Zināmo nesalaboto vainu nav, nav ko slēpt."}</span>
         ${unf?`<br><span class="sub2" style="color:#ff9aaa">🚨 Klusējot par zināmām vainām, aug policijas uzmanība${c.faults.some(f=>f.key==="odo"&&f.known)?". <b>Attīts nobraukums ir krāpšana!</b>":"."}</span>`:""}</span></label>
       ${promoHtml(c)}
+      <button class="opt wide ${c.serious?"sel":""}" style="margin-top:10px" onclick="toggleSerious('${c.id}')"><div class="a">${c.serious?"✓":"📵"} „Tikai nopietniem pircējiem”</div><div class="b">Zvanu −25%, bet laika zagļu krietni mazāk. Tagad laika zagļi: ~${Math.round(twRate(c)*100)}% zvanu.</div></button>
       <label class="switch" style="margin-top:10px"><input type="checkbox" id="autoIn" ${(au??!!c.auto)?"checked":""} onchange="updList('${c.id}')"><span class="tg"></span>
         <span><b>Pārdot pašam, kamēr esi prom</b><br><span class="sub2" id="autoTx"></span></span></label>
       <button class="btn pri block" style="margin-top:12px" onclick="list('${c.id}')">${(()=>{const nw=adsOf(c).filter(k=>!(c.paidAds||[]).includes(k)),cost=nw.reduce((s,k)=>s+ADS[k].cost,0);return c.listed?`🔄 Atjaunot sludinājumu${cost?" · "+eur(cost):""}`:`📰 Ielikt sludinājumu · ${cost?eur(cost):"bez maksas"} · ⚡1`})()}</button>
@@ -3496,7 +3788,7 @@ function oaHtml(c){const top=oaTop(),me=top&&top.uid===FB.user.uid,list=[...OA.b
       <button class="btn" style="flex:1" ${me?"disabled":""} onclick="oaBid(S.market.find(x=>x.id==='${c.id}'),5)">+${eur(c.step*5)}</button></div>
     ${list.length?`<div class="oalist">${list.map((b,i)=>`<div class="${b.uid===FB.user.uid?"me":""}"><span>${i===0?"👑":"·"} ${esc(clean(b.nm))}</span><b>${eur(b.amt)}</b></div>`).join("")}</div>`:""}
     <div class="sub2" style="margin-top:6px">Šo auto redz un sola visi A-PLACIS spēlētāji. Uzvar augstākā likme beigu brīdī. Jauna izsole ik pēc 15 min.</div></div></div>`}
-function publicProfile(){const rt=rating();return{name:S.player||"",lot:S.lotName||"",city:S.city||"",level:S.level,week:Math.round(S.week.profit),profit:Math.round(S.stats.profit),
+function publicProfile(){const rt=rating();return{name:S.player||"",lot:S.lotName||"",city:S.city||"",apk:S.city==="Rīga"?myApk():"",level:S.level,week:Math.round(S.week.profit),profit:Math.round(S.stats.profit),
   sold:S.stats.sold,rating:rt===null?0:Math.round(rt*10)/10,tier:S.tier,t:Date.now(),ob:S.ob&&S.ob.s>=oaSlot(Date.now())-1?S.ob:null,...pmPub(),...socialPub(),...adPub(),...refPub()}}
 /* ===== Spēlētāju tirgus: auto, ko pārdod citi spēlētāji =====
    Katrs raksta tikai savā publiskajā profilā (players/{uid}), tāpēc Firestore noteikumi nav jāmaina:
@@ -3660,13 +3952,13 @@ function botProfile(i){const r=S.rivals&&S.rivals[i];if(!r)return null;const R=s
   const builds=Object.entries(BUILDS).filter(([k,B])=>B.tier<=tier&&B.lvl<=r.lvl&&R()<.6).map(([k])=>k).slice(0,TIERS[tier].builds);
   const sold=Math.round(r.lvl*22+R()*160),P3=3*3600e3,s0=Math.floor(Date.now()/P3)*P3;
   const work=Array.from({length:Math.floor(R()*3)},()=>{const st=pk(["fix","fix","wash","wait"]);let end=s0+(.2+R()*.8)*P3;if(end<Date.now())end+=P3;return{...mk(pk(pool)),st,end:st==="wait"?0:Math.round(end)}});
-  return{work,id:"b"+i,kind:"bot",nm:r.n,who:pk(SELLERS),city:pk(CITIES),a:r.a,c:r.c,lvl:r.lvl,tier,week:row.p,sold,profit:Math.round(sold*(260+R()*420)),best:Math.round(600+R()*r.lvl*700),
+  return{work,id:"b"+i,kind:"bot",nm:r.n,who:pk(SELLERS),city:R()<.5?"Rīga":pk(CITIES),apk:pk(APKN),a:r.a,c:r.c,lvl:r.lvl,tier,week:row.p,sold,profit:Math.round(sold*(260+R()*420)),best:Math.round(600+R()*r.lvl*700),
     rating:Math.round((3.6+R()*1.3)*10)/10,ach:ACH.filter(a=>!["salon","empire"].includes(a.key)&&R()<.2+r.lvl*.06).map(a=>a.key),builds,cars,coll,
     hl:[FUN[r.fun](r.seed),FUN[r.fun2](r.seed*3),`pārdeva ${sold} auto`]}}
-function onlineProfile(p,uid){if(!p)return null;return{id:uid,kind:"pl",nm:clean(p.lot||p.name||"Spēlētājs"),who:clean(p.name),city:p.city||"",a:((p.name||"?")[0]||"?").toUpperCase(),c:plCol(p.name),
+function onlineProfile(p,uid){if(!p)return null;return{id:uid,kind:"pl",nm:clean(p.lot||p.name||"Spēlētājs"),who:clean(p.name),city:p.city||"",apk:p.apk||"",a:((p.name||"?")[0]||"?").toUpperCase(),c:plCol(p.name),
   lvl:p.level||1,tier:clamp(p.tier||0,0,TIERS.length-1),week:p.week||0,sold:p.sold||0,profit:p.profit||0,best:p.best||0,rating:p.rating||0,ach:p.ach||[],builds:(p.builds||[]).filter(k=>BUILDS[k]),
   cars:p.cars||[],work:p.work||[],coll:p.coll||[],hl:hlOf(p),pm:p.pm||[],t:p.t||0}}
-function meProfile(){const rt=rating();return{id:"me",kind:"me",nm:lotName(),who:S.player||"",city:S.city||"",a:((S.player||"?")[0]||"?").toUpperCase(),c:"#ff7a45",lvl:S.level,tier:S.tier,
+function meProfile(){const rt=rating();return{id:"me",kind:"me",nm:lotName(),who:S.player||"",city:S.city||"",apk:myApk(),a:((S.player||"?")[0]||"?").toUpperCase(),c:"#ff7a45",lvl:S.level,tier:S.tier,
   week:Math.round(S.week.profit),sold:S.stats.sold,profit:Math.round(S.stats.profit),best:S.stats.best||0,rating:rt===null?0:Math.round(rt*10)/10,ach:S.ach||[],builds:S.builds,
   cars:S.owned.filter(c=>c.listed&&!c.arrive).map(c=>({...visSnap(c),price:c.price})),work:workPub(),coll:S.coll.map(x=>visSnap(x.car)),
   hl:hlOf({sold:S.stats.sold,rp:S.stats.repairs,hon:S.stats.honest,auc:S.stats.auctions,tr:S.stats.trash})}}

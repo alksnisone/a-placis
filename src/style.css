@@ -104,7 +104,7 @@ h2.t{font-family:var(--display);font-weight:400;font-size:25px;margin:6px 0 2px}
 
 /* Navigācija */
 .nav{position:fixed;bottom:0;left:0;right:0;z-index:16;background:rgba(19,13,38,.94);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
-.nav-in{max-width:860px;margin:0 auto;display:grid;grid-template-columns:repeat(6,1fr)}
+.nav-in{max-width:860px;margin:0 auto;display:grid;grid-template-columns:repeat(7,1fr)}
 .nav button{padding:8px 0 9px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;font-weight:800;color:var(--dim);position:relative}
 .nav button .ic{font-size:20px;line-height:1;filter:grayscale(.7);transition:transform .15s}
 .nav button.on{color:var(--text)}
@@ -718,3 +718,38 @@ button.vcar{cursor:pointer}@media(hover:hover){button.vcar:hover{background:rgba
 .newsmotd{background:rgba(255,179,71,.14);border:1px solid var(--acc2);border-radius:12px;padding:8px 11px;font-weight:700}
 .banscr{position:fixed;inset:0;z-index:999;background:rgba(10,6,22,.96);display:flex;align-items:center;justify-content:center;padding:20px}
 .banscr .onb-card{max-width:380px;text-align:center}
+
+/* Karte */
+.citymap{width:100%;height:auto;display:block;border-radius:14px;background:#efe9da;box-shadow:inset 0 0 0 1px rgba(0,0,0,.18),0 6px 22px rgba(0,0,0,.25);user-select:none;-webkit-user-select:none}
+.citymap .mlab{font:800 8.5px var(--body,system-ui);letter-spacing:.6px;stroke-width:3px;paint-order:stroke;stroke-linejoin:round;pointer-events:none}
+.citymap .mlab.me{font-size:10px}
+.citymap .mlab.sm{font-size:7.5px;letter-spacing:.2px}
+.citymap .mlab.pin{font-size:7px;font-weight:700;letter-spacing:0}
+.citymap .mlab.big{font-size:11px;stroke-width:3.5px;letter-spacing:.2px}
+.citymap .mlab.sea{font-style:italic;font-weight:700;font-size:10px;letter-spacing:1.5px}
+.citymap .mlab.cty{font-size:10px;letter-spacing:3px}
+.citymap .mlot,.citymap .mcar,.citymap .mme,.citymap .mtruck{cursor:pointer}
+.citymap .mcar,.citymap .mlot{transition:opacity .2s}
+.citymap .mcar:hover,.citymap .mlot:hover{filter:brightness(1.15)}
+.citymap .mcar.foc{filter:drop-shadow(0 0 4px #6fc3ff)}
+.maptg{margin:6px 0 8px}
+.mapbar{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;margin-bottom:6px}
+.mapbar .tfilt{margin:4px 0}
+.mapgrid{display:grid;grid-template-columns:1fr;gap:14px}
+.mapside{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;align-items:start}
+.mappanel{padding:8px}
+.mleg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:var(--muted);padding:8px 4px 2px}
+.mleg i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px;border:1px solid rgba(255,255,255,.6)}
+.mrow{display:flex;align-items:center;gap:10px;padding:7px 4px;border-bottom:1px solid var(--line);cursor:pointer}
+.mrow:last-child{border-bottom:0}
+.mrow:hover{background:rgba(255,255,255,.04)}
+.mthumb{width:74px;flex:none}
+.mthumb svg{width:74px;height:auto;display:block}
+.mloc{margin-top:2px;color:var(--sky,#6fc3ff)}
+.linkbtn{background:none;border:0;color:var(--sky,#6fc3ff);font-weight:800;font-size:12px;padding:2px 4px;text-decoration:underline;cursor:pointer}
+.mapbox{position:relative}
+.mapscroll{overflow:auto;border-radius:14px;aspect-ratio:600/420;-webkit-overflow-scrolling:touch;scrollbar-width:thin;background:#e9e4d4;box-shadow:0 6px 22px rgba(0,0,0,.25)}
+.mapscroll .citymap{max-width:none;border-radius:0;box-shadow:none}
+.mapzoom{position:absolute;right:8px;top:8px;display:flex;flex-direction:column;gap:5px}
+.mapzoom button{width:34px;height:34px;border-radius:10px;background:rgba(19,13,38,.82);color:#fff;font-weight:900;font-size:18px;border:1px solid rgba(255,255,255,.25);display:grid;place-items:center}
+@media(max-width:560px){.mapbar{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.mapbar::-webkit-scrollbar{display:none}.mapbar .tfilt{flex:none;overflow:visible}.mapbar>button{flex:none}}
